@@ -463,7 +463,7 @@ function companionUI(c){renderCompanion(c||{});}
 function updateMetrics(x){
  twinLearningUI(x||{});
  updateEvolutionFromMetrics(x||{});
- const m=x?.state||{},mm=x?.metrics||{},row=skillRow(x?.mode),isNeon=x?.mode==='neon-lines',last=m.last||{},acts=x?.actions||[],name=i=>acts[Number(i)]?.label||`действие ${Number(i)+1}`,act=name(last.action),pm=x?.policyMode||policyMode;
+ const m=x?.state||{},mm=x?.metrics||{},row=skillRow(x?.mode),isNeon=x?.mode==='neon-lines',last=m.last||{},acts=x?.actions||[],name=i=>i==null||!Number.isFinite(Number(i))?'—':acts[Number(i)]?.label||`действие ${Number(i)+1}`,act=name(last.action),pm=x?.policyMode||policyMode;
  setText('#modeId',(current?.label||x?.mode||'—')+' · '+policyModeLabel(pm));
  setText('#outcomes',m.outcomes||0);setText('#performance',mm.performance==null?'—':mm.performance+'%');setText('#success',mm.success==null?'—':mm.success+'%');
  const experience=Number.isFinite(Number(mm.training))?Number(mm.training):Number(row?.trainingExperience)||0;setText('#skill',mm.performance==null?'—':mm.performance+'%');setText('#skillLabel','ТЕКУЩЕЕ КАЧЕСТВО · ТЕХНИЧЕСКОЕ');
@@ -513,7 +513,7 @@ async function showFlybox(){setWorkspace('flybox');await ensureFlybox();if(curre
 $('#brainWorkspaceBtn')?.addEventListener('click',showBrain);$('#flyboxWorkspaceBtn')?.addEventListener('click',showFlybox);
 $('#ccAddGame')?.addEventListener('click',async()=>{await showFlybox();setTimeout(()=>$('#connectGameBtn')?.click(),80)});
 for(const b of document.querySelectorAll('[data-brain-scroll]'))b.onclick=()=>{closeProjectDetail();const id=b.dataset.brainScroll;document.querySelectorAll('.brainDetailSection').forEach(x=>x.classList.remove('brainDetailActive'));app.classList.toggle('brain-detail-view',['brainProjectsSection','brainTasksSection'].includes(id));if(['brainProjectsSection','brainTasksSection'].includes(id))document.getElementById(id)?.classList.add('brainDetailActive');document.querySelector('.railNav .active')?.classList.remove('active');document.querySelector(`.railNav [data-brain-scroll="${id}"]`)?.classList.add('active');document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})};
-showBrain();
+showFlybox();
 
 
 async function pollDiagnostics(){
@@ -635,7 +635,7 @@ $('#brainAdvancedToggle')?.addEventListener('click',()=>{app.classList.toggle('b
 
 try{globalThis.__FLYBOX_UI_READY__=true;globalThis.dispatchEvent?.(new CustomEvent('flybox-ui-ready'))}catch{}
 
-// v53 · ШКОЛА МУХИ. Сергей: «чтобы она сама училась и всё играть».
+// v53 · ШКОЛА МУХИ: муха сама учится и проверяет себя во всех играх.
 // The Fly goes through every bundled game on its own: a lesson is real
 // TRAIN outcomes in that game, then the same frozen ZERO ↔ LEARNED check
 // as the «СРАВНИТЬ ДО / ПОСЛЕ» button. The diary keeps only what the games

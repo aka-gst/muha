@@ -228,9 +228,8 @@ body.tet .lead{margin-bottom:8px}
 .tet-controls[hidden]{display:none}
 .tet-controls button{min-height:54px;cursor:pointer;border:1px solid var(--ecto);background:#000;color:#d9fff0;font:700 24px var(--term);text-shadow:0 0 8px var(--ecto);box-shadow:inset 0 0 14px -8px var(--ecto);touch-action:manipulation}
 .tet-controls button:active{transform:translateY(1px);background:#42ffb01a}
-/* ══ Один экран (Сергей 22.10: «скролл вертикальный, как я ненавижу»; «всё мелкое, по бокам пусто»;
-   «надписи налезают»). Страница — ровно окно: поле считается от высоты окна, ширина — 94% окна,
-   шрифт растёт с экраном (~/dev/___trash/obo-mne/SHIRINA-EKRANA.md). Пояснения — в окне «?». ══ */
+/* ══ Один экран без вертикального скролла. Страница — ровно окно: поле считается от высоты окна,
+   ширина — 94% окна, шрифт растёт с экраном. Пояснения — в окне «?». ══ */
 :root{--top:3.6rem;--gap:clamp(10px,1.4vw,32px);--pad:clamp(6px,1.2vh,16px);--wrap:min(2400px,94vw)}
 html{font-size:clamp(15px,calc(.45vw + 9px),21px)}
 body{font-size:1rem;min-height:0}

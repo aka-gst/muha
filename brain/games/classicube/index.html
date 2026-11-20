@@ -9,6 +9,8 @@ if(flyboxEmbedded){
   // does not need it, and Chrome rejects the request without a human gesture.
   try{Object.defineProperty(canvas,'requestPointerLock',{configurable:true,value:()=>Promise.resolve()})}catch{}
 }
+// Скин игрока ClassiCube тянет с cdn.classicube.net (отвечает 403) — в локальной сборке в сеть не ходим: запрос уходит в пустой локальный ответ, игра берёт встроенный скин.
+(()=>{const open=XMLHttpRequest.prototype.open,bad=u=>/^https?:\/\/cdn\.classicube\.net\//i.test(String(u));XMLHttpRequest.prototype.open=function(m,u,...r){return open.call(this,m,bad(u)?'data:application/octet-stream,':u,...r)};const f=window.fetch;if(f)window.fetch=function(u,...r){return f.call(this,bad(u&&u.url||u)?'data:application/octet-stream,':u,...r)};const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get:d.get,set(v){d.set.call(this,bad(v)?'data:image/gif;base64,R0lGODlhAQABAAAAACw=':v)}})})();
 window.Module={preRun:[resize],postRun:[()=>document.documentElement.classList.add('ready')],arguments:['FlyBox'],canvas,elementPointerLock:!flyboxEmbedded,print:t=>console.log(t),printErr:t=>console.error(t),setStatus:t=>{document.getElementById('logmsg').textContent=t||'';bootText.textContent=t||'загрузка…'},totalDependencies:0,monitorRunDependencies(left){this.totalDependencies=Math.max(this.totalDependencies,left);this.setStatus(left?`подготовка ${this.totalDependencies-left}/${this.totalDependencies}`:'готово')}};
 </script>
 <script src="ClassiCube.js" onerror="bootText.innerHTML='Встроенный ClassiCube.js не найден.<br>Переустанови текущую сборку FlyBox.'"></script>
