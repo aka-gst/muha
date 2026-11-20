@@ -1,0 +1,83 @@
+{
+  "id": "v2-harness-demo",
+  "policy": {
+    "max_steps": 20,
+    "max_parallel": 2,
+    "max_model_calls": 4,
+    "max_estimated_cost_usd": 2.0
+  },
+  "task_contract": {
+    "objective": "Demonstrate bounded autonomous research with evidence, memory proposal, and human approval",
+    "non_goals": ["publish", "deploy", "spend money"],
+    "constraints": ["machine evidence before success", "memory remains pending until separate human decision"],
+    "allowed_capabilities": [],
+    "required_evidence": ["research_a.md", "research_b.md", "verify"],
+    "authority": "advisory",
+    "harness_mode": "full"
+  },
+  "nodes": [
+    {
+      "id": "research_a",
+      "kind": "model",
+      "input": {"prompt": "Research branch A for ${goal}"},
+      "config": {"artifact_name": "research_a.md"},
+      "transitions": {}
+    },
+    {
+      "id": "research_b",
+      "kind": "model",
+      "input": {"prompt": "Research branch B for ${goal}"},
+      "config": {"artifact_name": "research_b.md"},
+      "transitions": {}
+    },
+    {
+      "id": "merge",
+      "kind": "merge",
+      "depends_on": ["research_a", "research_b"],
+      "transitions": {}
+    },
+    {
+      "id": "verify",
+      "kind": "check",
+      "depends_on": ["merge"],
+      "input": {"type": "artifact_constraints", "source": "run_artifacts", "min_count": 2},
+      "config": {"context_mode": "independent"},
+      "transitions": {
+        "success": {
+          "target": "memory",
+          "requires": [
+            {"type": "artifact_from", "node": "research_a"},
+            {"type": "artifact_from", "node": "research_b"},
+            {"type": "check_passed", "node": "verify"}
+          ]
+        },
+        "failure": "END_FAILURE"
+      }
+    },
+    {
+      "id": "memory",
+      "kind": "memory_write",
+      "depends_on": ["verify"],
+      "input": {
+        "key": "demo.lesson",
+        "value": {"lesson": "parallel research must be evidence-gated"},
+        "rationale": "Verified demo procedure"
+      },
+      "transitions": {
+        "success": {
+          "target": "gate",
+          "requires": [
+            {"type": "node_succeeded", "node": "memory"},
+            {"type": "check_passed", "node": "verify"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "human_gate",
+      "depends_on": ["memory"],
+      "transitions": {"success": "END_SUCCESS", "rejected": "END_FAILURE"}
+    }
+  ]
+}

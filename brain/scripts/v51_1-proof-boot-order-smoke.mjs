@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const ui=await fsp.readFile(path.join(ROOT,'ui.js'),'utf8');
+const proof=ui.indexOf('let proofRun=null;const quickProof=new Map();');
+const earlyLog=ui.indexOf("if(modeInventory?.missing?.length)addLog(");
+const consumer=ui.indexOf('function consumeProofOutcome');
+assert.ok(proof>=0,'proofRun declaration missing');
+assert.ok(earlyLog>=0,'expected early mode-missing log missing');
+assert.ok(proof<earlyLog,'proofRun must initialize before any boot-time addLog');
+assert.ok(proof<consumer,'proofRun must initialize before proof consumer');
+assert.equal((ui.match(/let proofRun=null;const quickProof=new Map\(\);/g)||[]).length,1,'proof state must be declared once');
+console.log('v51.1 proof boot-order regression: PASS');

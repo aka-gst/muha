@@ -1,0 +1,29 @@
+name: CapaTrail nightly capability catalog
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - name: Record configured targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .capatrail public
+          # Replace these with repository-local agent/skill directories.
+          capatrail watch ./skills --db .capatrail/history.db --name skills --format json || true
+          capatrail catalog --db .capatrail/history.db --format html --output public/index.html
+          capatrail catalog --db .capatrail/history.db --format json --output public/catalog.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capatrail-catalog
+          path: public/

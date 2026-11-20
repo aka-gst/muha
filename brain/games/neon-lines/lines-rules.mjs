@@ -1,0 +1,10 @@
+// Neon Lines environment rules only. This module validates state and enumerates legal actions.
+// It contains no ranking, recommendation, heuristic policy or learner.
+export const BOARD_SIZE=9;
+export const WILD=7,BOMB=8,STONE=9;
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]],AXES=[[1,0],[0,1],[1,1],[1,-1]],valid=(x,y)=>x>=0&&y>=0&&x<BOARD_SIZE&&y<BOARD_SIZE;
+export function validateBoard(board){return Array.isArray(board)&&board.length===BOARD_SIZE&&board.every(row=>Array.isArray(row)&&row.length===BOARD_SIZE&&row.every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=STONE)))}
+export function legalMoves(board){if(!validateBoard(board))return [];const moves=[];for(let sy=0;sy<BOARD_SIZE;sy++)for(let sx=0;sx<BOARD_SIZE;sx++){const color=board[sy][sx];if(color===null||color===STONE)continue;const seen=new Set([sy*BOARD_SIZE+sx]),queue=[[sx,sy,0]];for(let i=0;i<queue.length;i++){const[x,y,dist]=queue[i];for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,key=ny*BOARD_SIZE+nx;if(!valid(nx,ny)||seen.has(key)||board[ny][nx]!==null)continue;seen.add(key);queue.push([nx,ny,dist+1]);moves.push({from:[sx,sy],to:[nx,ny],color,pathLength:dist+1})}}}return moves}
+export function countEmpty(board){let n=0;for(const row of board)for(const v of row)if(v===null)n++;return n}
+export function findLines(board){const found=new Set();for(let y=0;y<BOARD_SIZE;y++)for(let x=0;x<BOARD_SIZE;x++)for(const[dx,dy]of AXES){let fixed=null,run=[];for(let k=0;k<BOARD_SIZE;k++){const px=x+dx*k,py=y+dy*k;if(!valid(px,py))break;const v=board[py][px];if(v===null||v>=BOMB)break;if(v!==WILD){if(fixed!==null&&v!==fixed)break;fixed=v}run.push(py*BOARD_SIZE+px)}if(run.length>=5&&fixed!==null)run.forEach(i=>found.add(i))}return found}
+export function situation(board,lines=0){const free=countEmpty(board),occupied=81-free,specials=board.flat().some(c=>c>=WILD&&c<STONE),bomb=board.flat().includes(BOMB),space=free<16?'critical':free<35?'tight':free<56?'mid':'open',lineStage=lines<10?'1':lines<22?'2':'3';return {context:`space:${space}|stage:${lineStage}|special:${bomb?'bomb':specials?'wild':'normal'}`,features:[free/81,occupied/81,Math.min(1,lines/30),bomb?1:0,specials?1:0],free,occupied}}

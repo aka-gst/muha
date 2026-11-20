@@ -1,0 +1,29 @@
+name: CapaTrail monitored scan
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *"
+
+jobs:
+  capatrail:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install capatrail==1.0.0
+      - name: Scan locally and push sanitized result
+        env:
+          CAPATRAIL_API_KEY: ${{ secrets.CAPATRAIL_API_KEY }}
+          CAPATRAIL_ENDPOINT: ${{ secrets.CAPATRAIL_ENDPOINT }}
+        run: |
+          capatrail push . \
+            --name "${{ github.repository }}" \
+            --source-url "https://github.com/${{ github.repository }}" \
+            --endpoint "$CAPATRAIL_ENDPOINT" \
+            --fail-on-risk-increase

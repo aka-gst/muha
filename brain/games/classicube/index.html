@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><head><script src="/core/game-telemetry.js?v=46.0.0" data-mode="classicube"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClassiCube · FlyBox</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:system-ui;color:#fff}#canvas{display:block;width:100%;height:100%;background:#000;image-rendering:pixelated;outline:none}#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#07101d;color:#dcecff;z-index:5}#boot small{display:block;color:#8296ad;max-width:620px;margin-top:8px}.ready #boot{display:none}#logmsg{position:fixed;left:10px;bottom:10px;padding:5px 7px;border-radius:6px;background:#07101dcc;color:#a8bad0;font:10px ui-monospace;pointer-events:none}.ready #logmsg:empty{display:none}</style></head><body>
+<canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas><div id="boot"><b>CLASSICUBE</b><small id="bootText">проверяю runtime…</small></div><span id="logmsg"></span>
+<script>
+const canvas=document.getElementById('canvas'),bootText=document.getElementById('bootText');
+function resize(){const d=Math.min(2,devicePixelRatio||1);canvas.width=Math.max(640,Math.round(innerWidth*d));canvas.height=Math.max(360,Math.round(innerHeight*d))}addEventListener('resize',resize);resize();
+const flyboxEmbedded=new URLSearchParams(location.search).has('flybox');
+if(flyboxEmbedded){
+  // ClassiCube normally asks Chrome for pointer-lock. An autonomous native bridge
+  // does not need it, and Chrome rejects the request without a human gesture.
+  try{Object.defineProperty(canvas,'requestPointerLock',{configurable:true,value:()=>Promise.resolve()})}catch{}
+}
+window.Module={preRun:[resize],postRun:[()=>document.documentElement.classList.add('ready')],arguments:['FlyBox'],canvas,elementPointerLock:!flyboxEmbedded,print:t=>console.log(t),printErr:t=>console.error(t),setStatus:t=>{document.getElementById('logmsg').textContent=t||'';bootText.textContent=t||'загрузка…'},totalDependencies:0,monitorRunDependencies(left){this.totalDependencies=Math.max(this.totalDependencies,left);this.setStatus(left?`подготовка ${this.totalDependencies-left}/${this.totalDependencies}`:'готово')}};
+</script>
+<script src="ClassiCube.js" onerror="bootText.innerHTML='Встроенный ClassiCube.js не найден.<br>Переустанови текущую сборку FlyBox.'"></script>
+<script src="flybox-adapter.js"></script></body></html>

@@ -1,0 +1,9 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),file=process.argv[2]||path.join(ROOT,'logs/flybox-v24-session.ndjson');
+if(!fs.existsSync(file)){console.error('No trace:',file);process.exit(1)}
+const lines=fs.readFileSync(file,'utf8').trim().split(/\n/).filter(Boolean),events=[];for(const l of lines)try{events.push(JSON.parse(l))}catch{}
+const stages=['observe','brain-score','choose','act','game-adapter-act-return','game-adapter-evaluate-return','outcome','learn','save'];const by=new Map(),errors=[],counts={};
+for(const e of events){counts[e.event]=(counts[e.event]||0)+1;if(e.level==='error'||/error|offline|failed|crash|rejected|missing/i.test(e.event||''))errors.push(e);if(!e.id)continue;let x=by.get(e.id);if(!x)by.set(e.id,x={id:e.id,mode:e.mode||'',events:[]});x.events.push(e)}
+let complete=0,broken=[];for(const x of by.values()){const names=new Set(x.events.map(e=>e.event)),done=names.has('decision-complete');if(done&&stages.every(s=>names.has(s)))complete++;else if(done||names.has('decision-abort'))broken.push({id:x.id,mode:x.mode,missing:stages.filter(s=>!names.has(s)),last:x.events.at(-1)?.event})}
+const modes={};for(const e of events)if(e.mode){const m=modes[e.mode]||(modes[e.mode]={events:0,learn:0,reward:0,errors:0,choose:0,cnsOverrides:0,qOverrides:0});m.events++;if(e.event==='learn')m.learn++;if(e.event==='outcome')m.reward+=(Number(e.reward)||0);if(e.event==='choose'){m.choose++;if(e.reason==='learned Q overrides CNS')m.qOverrides++;if(e.cnsWinner===e.action)m.cnsOverrides++}if(e.level==='error'||/error|failed|crash/i.test(e.event||''))m.errors++}
+console.log(JSON.stringify({file,events:events.length,decisions:by.size,complete,broken:broken.slice(-50),errors:errors.slice(-80),modes,counts},null,2));

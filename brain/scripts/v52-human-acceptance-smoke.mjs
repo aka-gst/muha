@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=rel=>fsp.readFile(path.join(ROOT,rel),'utf8');
+const [html,ui,css,pkg,server]=await Promise.all([read('index.html'),read('ui.js'),read('ui.css'),read('package.json'),read('scripts/server.mjs')]);
+assert.match(html,/id="humanGoal"/);assert.match(html,/id="humanExecutor"/);assert.match(html,/id="humanStatus"/);assert.match(html,/id="humanEvidence"/);
+assert.match(html,/1 · ЦЕЛЬ/);assert.match(html,/2 · МУХА СЕЙЧАС/);assert.match(html,/3 · РЕЗУЛЬТАТ/);assert.match(html,/4 · ДОКАЗАТЕЛЬСТВО/);
+assert.match(html,/id="simpleResult"/);assert.match(html,/class="techBrainAction"/);assert.equal((html.match(/>ДИАГНОСТИКА<\/a>/g)||[]).length,1);
+assert.match(css,/v52 STABILITY \+ HUMAN ACCEPTANCE/);assert.match(css,/flybox-mode:not\(\.flybox-advanced\) \.techFlyInline/);assert.match(css,/\.techBrainAction\{display:none!important\}/);
+assert.match(ui,/humanGoal/);assert.match(ui,/simpleResult/);assert.match(ui,/v=56\.0\.0/);assert.match(ui,/ui-v53/);
+assert.equal(JSON.parse(pkg).version,'56.0.0');assert.match(server,/56\.0\.0-school-insight/);
+console.log('v52 HUMAN ACCEPTANCE smoke: PASS · Center = goal→executor→status→evidence · FlyBox = goal→now→result→proof');

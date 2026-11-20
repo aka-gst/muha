@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jev + Lava + Local Gateway · Project Brain</title>
+<link rel="stylesheet" href="/ui.css?v=56.0.0">
+</head>
+<body>
+<div class="app brain-mode" id="app">
+  <header class="header">
+    <div class="brand">
+      <span class="brandMark" id="workspaceMark">◆</span>
+      <div><b id="workspaceBrand">ЦЕНТР</b><small id="workspaceSubtitle">ставит задачи агентам и проверяет результат</small></div>
+    </div>
+    <div class="workspaceSwitch" role="tablist" aria-label="Рабочее пространство">
+      <button id="brainWorkspaceBtn" class="workspaceBtn active">◆ ЗАДАЧИ</button>
+      <button id="flyboxWorkspaceBtn" class="workspaceBtn">✣ МУХА</button>
+    </div>
+    <div class="headerBrainStatus">
+      <span id="brainProviderHeader" class="pill info">ROUTER…</span>
+      <span id="brainTaskHeader" class="pill">0 ЗАДАЧ</span>
+      <span id="brainProjectHeader" class="pill">0 ПРОЕКТОВ</span>
+    </div>
+    <div class="headerFlyboxStatus">
+      <span id="buildBadge" class="pill warn">СБОРКА · ПРОВЕРКА…</span>
+      <span id="errorBadge" class="pill">ОШИБКИ 0</span>
+      <span id="storageBadge" class="pill warn">ПАМЯТЬ…</span>
+      <span id="cnsBadge" class="pill ok">FLYBRAIN · LOCAL ONLY</span>
+      <button id="soundBtn" class="primary">▶ ЗАПУСТИТЬ / ЗВУК</button>
+    </div>
+  </header>
+
+  <section id="brainView" class="brainWorkspace active">
+    <aside class="brainRail">
+      <div class="railBrand"><span>◆</span><div><strong>Центр задач</strong><small>Jev · Lava · Муха · QA</small></div></div>
+      <nav class="railNav">
+        <button class="active" data-brain-scroll="brainInbox">⌁ Inbox</button>
+        <button data-brain-scroll="brainProjectsSection">▦ Проекты</button>
+        <button data-brain-scroll="brainTasksSection">✓ Задачи</button>
+        <button data-brain-scroll="brainReportsSection">◫ Отчёты</button>
+        <button data-brain-scroll="brainGatewaySection">⬡ LOCAL GATEWAY</button>
+      </nav>
+      <div class="railHint"><b>Зачем это:</b> здесь ты ставишь цель. Jev выбирает исполнителя, Brain следит за прогрессом, а готовым считается только проверенный результат. Муха — один из исполнителей.</div>
+      <div class="railFooter"><span class="statusDot"></span><span id="brainRailStatus">LOCAL CONTROL CENTER</span></div>
+    </aside>
+
+    <main class="brainCanvas" id="brainHomeCanvas">
+      <section class="brainHero" id="brainInbox">
+        <div>
+          <div class="eyebrow">ЦЕНТР УПРАВЛЕНИЯ</div>
+          <h1>Одна цель → один исполнитель → проверенный результат</h1>
+          <p>Поставь цель. <b>Jev</b> выберет исполнителя, <b>Brain</b> покажет статус и примет результат только вместе с доказательством.</p><button id="brainAdvancedToggle" class="ghostBtn" type="button">ПОКАЗАТЬ ТЕХНИКУ</button>
+        </div>
+        <div id="brainProvider" class="brainProvider">ROUTER…</div>
+      </section>
+
+      <section class="brainHumanFlow" aria-label="Текущая задача">
+        <article><small>1 · ЦЕЛЬ</small><strong id="humanGoal">Новая цель</strong><span id="humanGoalDetail">Напиши, что нужно сделать.</span></article>
+        <article><small>2 · ИСПОЛНИТЕЛЬ</small><strong id="humanExecutor">Jev выберет</strong><span id="humanExecutorDetail">FlyBox, Lava, Coding Agent или человек.</span></article>
+        <article><small>3 · СТАТУС</small><strong id="humanStatus">ГОТОВ</strong><span id="humanStatusDetail">Очередь пуста.</span></article>
+        <article><small>4 · ДОКАЗАТЕЛЬСТВО</small><strong id="humanEvidence">НУЖНО ДЛЯ ГОТОВО</strong><span id="humanEvidenceDetail">Без проверяемого результата задача не закрывается как verified.</span></article>
+      </section>
+      <section class="commandPipeline" id="commandPipeline">
+        <article><small>1 · BRAIN</small><strong id="ccBrain">ЦЕЛЬ</strong><span>задача, контекст, ограничения</span></article>
+        <article><small>2 · JEV</small><strong id="ccJev">ROUTE</strong><span>executor / abstain / risk</span></article>
+        <article><small>3 · EXECUTOR</small><strong id="ccExecutor">WAIT</strong><span>Lava / Coding / FlyBox / Human</span></article>
+        <article><small>4 · VERIFY</small><strong id="ccVerify">EVIDENCE</strong><span>AGO + QA + EIE verdict</span></article>
+        <article><small>5 · MEMORY</small><strong id="ccMemory">VERIFIED ONLY</strong><span>факт с доказательством</span></article>
+      </section>
+      <div class="commandSummary" id="commandSummary">Система проверяет Jev, Lava, AGO/EIE, FlyBox и очередь задач…</div>
+      <section class="commandUseCases">
+        <article><small>ПРИМЕР · FLYBOX</small><strong>«Научи Муху этой HTML-игре»</strong><span>Brain создаёт задачу → Jev выбирает FlyBox → auto-adapter находит entry/actions/reward → ONE FlyBrain учится → ZERO/LEARNED доказывают улучшение.</span></article>
+        <article><small>ПРИМЕР · LAVA</small><strong>«Сделай внешнее действие»</strong><span>Jev формирует action envelope → approval → Lava driver → проверка результата. Без verification задача не закрывается.</span></article>
+        <article><small>ПРИМЕР · CODING</small><strong>«Исправь код проекта»</strong><span>Task contract → Coding Agent/Codex → commit/tests/checks → EIE evidence → verified memory.</span></article>
+      </section>
+      <div class="commandActions"><button id="ccFocusGoal" class="primary">+ НОВАЯ ЗАДАЧА</button><button id="ccAddGame" class="primary">НАУЧИТЬ МУХУ НОВОЙ ИГРЕ</button><button id="ccOpenFlybox">ОТКРЫТЬ МУХУ</button><a id="ccMuhaDuel" class="primary" href="/muha/" style="display:inline-flex;align-items:center;text-decoration:none">🪰 СЫГРАТЬ ПРОТИВ МУХИ</a><button id="ccApprovals" class="techBrainAction">APPROVALS / LAVA</button><button id="ccQa" class="techBrainAction">QA / EVIDENCE</button><button id="ccCapabilities" class="techBrainAction">CAPABILITIES</button></div>
+
+      <section class="brainComposer">
+        <textarea id="brainInput" placeholder="Например: Foto3D плохо строит руки; доделать экспорт GLB; исследовать память для агента; ответить клиенту и поставить встречу…"></textarea>
+        <div class="composerBottom">
+          <span>⌘ Enter — добавить</span>
+          <button id="brainSubmit" class="primary big">РАЗОБРАТЬ И ДОБАВИТЬ →</button>
+        </div>
+        <div id="brainDecision" class="brainDecision">Готов принять первую задачу.</div>
+      </section>
+
+      <section class="brainTruthBoard">
+        <article><small>NOW</small><strong id="brainNowTruth">ПРОВЕРЯЮ…</strong><span id="brainNowDetail">реальное состояние систем</span></article>
+        <article><small>NEXT</small><strong id="brainNextTruth">—</strong><span id="brainNextDetail">следующий доказуемый шаг</span></article>
+        <article><small>SKILLS</small><strong id="brainSkillsTruth">—</strong><span id="brainSkillsDetail">base / learned gain / evidence</span></article>
+      </section>
+      <div class="brainHomeActions"><button data-brain-scroll="brainProjectsSection">ПРОЕКТЫ</button><button data-brain-scroll="brainTasksSection">ЗАДАЧИ</button></div>
+      <section class="brainStats brainTechStats">
+        <article><small>ОТКРЫТЫЕ ЗАДАЧИ</small><strong id="brainOpenCount">0</strong><span>NOW + NEXT + LATER</span></article>
+        <article><small>ПРОЕКТЫ</small><strong id="brainProjectCount">0</strong><span>подключённые модули</span></article>
+        <article><small>JEV / ROUTER</small><strong id="brainJevState">LOCAL</strong><span>режим принятия решений</span></article>
+        <article><small>LAVA QUEUE</small><strong id="brainLavaStat">0</strong><span>ждут подтверждения</span></article>
+      </section>
+
+      <section class="brainSection" id="brainGatewaySection">
+        <div class="sectionHead"><div><span class="eyebrow">JEV × LAVA × LOCAL AGENT GATEWAY</span><h2>Центр принятия решений и локальных моделей</h2></div><p>Реальный Gateway из твоего репозитория. Jev — отдельно; локальная модель даёт второе мнение, но ничего не исполняет сама.</p></div>
+        <div class="bridgePanel">
+          <div class="bridgeStatusRow">
+            <span class="bridgeChip" id="bridgeGatewayState">GATEWAY · ПРОВЕРКА…</span>
+            <span class="bridgeChip" id="bridgeOllamaState">OLLAMA · ПРОВЕРКА…</span>
+            <span class="bridgeChip" id="bridgeModelCount">МОДЕЛИ · —</span>
+            <span class="bridgeChip" id="bridgeBrokerState">BROKER · —</span>
+            <button id="bridgeRefresh">ОБНОВИТЬ СТАТУС</button>
+          </div>
+          <p id="bridgeHint" class="bridgeHint">Шлюз слушает только 127.0.0.1. Секрет никогда не передаётся странице.</p>
+          <div class="jevFabric" id="jevFabric">
+            <div><small>JEV RUNTIME</small><b id="jevFabricRuntime">ПРОВЕРКА…</b></div>
+            <div><small>DECISION LEDGER</small><b id="jevFabricLedger">0 РЕШЕНИЙ</b></div>
+            <div><small>ПОСЛЕДНИЙ ROUTE</small><b id="jevFabricLast">—</b></div>
+            <div><small>BASELINE AGREEMENT</small><b id="jevFabricAgreement">—</b></div>
+            <div><small>DOWNSTREAM VERIFIED</small><b id="jevFabricDownstream">—</b></div>
+            <div><small>ABSTAIN RATE</small><b id="jevFabricAbstain">—</b></div>
+            <div><small>SKILL REGISTRY</small><b id="jevFabricSkills">—</b></div>
+            <div><small>BRAIN MEMORY</small><b id="jevFabricMemory">—</b></div>
+          </div>
+          <div class="bridgeForm">
+            <label>МОДЕЛЬ <select id="bridgeModel"><option>Сканирую локальные модели…</option></select></label>
+            <label>BACKEND <select id="bridgeBackend"><option value="ollama">Ollama</option><option value="mlx">MLX-LM</option></select></label>
+          </div>
+          <textarea id="bridgePrompt" rows="3" maxlength="12000" placeholder="Спроси локальную модель или попроси сравнить план. Она ответит через защищённый Gateway, не через Jev."></textarea>
+          <div class="bridgeButtons"><button class="primary" id="bridgeAsk">СПРОСИТЬ ЛОКАЛЬНУЮ МОДЕЛЬ</button><button id="bridgeReview">ПРОВЕРИТЬ ПОСЛЕДНЮЮ ЗАДАЧУ</button><a href="http://127.0.0.1:8642/demo" target="_blank" rel="noopener noreferrer" id="bridgeDemo">QA CONSOLE ↗</a></div>
+          <div id="bridgeResponse" class="bridgeResponse">Здесь появится ответ модели с указанием источника и задержки. Он не считается выполнением задачи.</div>
+          <small class="bridgeDisclaimer">Lava — action envelope с optional authenticated local driver и ручным fallback; Gateway — model broker с benchmark/runtime профилями; Jev — direct TypeSafe provider с fallback и verified feedback.</small>
+        </div>
+      </section>
+
+      <section class="brainSection" id="corePlatformSection">
+        <div class="sectionHead"><div><span class="eyebrow">AGO × EIE × CAPATRAIL</span><h2>Core Agent Platform</h2></div><p>Task graph, capability policy и evidence verdicts. Эта панель наблюдает ядро; она не подменяет выполнение.</p></div>
+        <div class="workflowPanel corePlatformPanel">
+          <div class="workflowMeta"><span id="corePlatformState" class="bridgeChip">CORE · ПРОВЕРКА…</span><span id="coreAgoRuns" class="bridgeChip">AGO · —</span><span id="coreEieVerdicts" class="bridgeChip">EIE · —</span><span id="coreMemory" class="bridgeChip">MEMORY · —</span></div>
+          <div class="workflowRunRow"><label>CAPABILITY TARGET <select id="coreCapabilityTarget"><option value="brain">Project Brain</option><option value="flybox">FlyBox</option><option value="lava">Lava</option><option value="coding_agent">Coding Agent</option><option value="gateway">Gateway</option></select></label><button id="coreCapabilityScan">ПРОВЕРИТЬ CAPABILITIES</button><button id="coreMigrateTasks">СИНХРОНИЗИРОВАТЬ TASK GRAPH</button></div>
+          <div id="corePlatformOutput" class="workflowOutput" aria-live="polite">Ядро загружается…</div>
+        </div>
+      </section>
+
+
+      <section class="brainSection" id="workflowSection">
+        <div class="sectionHead"><div><span class="eyebrow">REAL CHECKS · NO SHELL FROM AI</span><h2>QA Observatory · Evidence Ledger · Codex</h2></div><p>Запускай только фиксированные тесты, сохраняй SHA-256 и передавай проверяемые результаты в задачу. Jev только решает. Lava может исполнять только через явно настроенный локальный driver после approval; Coding Agent считается выполненным только после проверяемого GitHub/QA evidence.</p></div>
+        <div class="workflowPanel">
+          <div class="workflowMeta"><span id="workflowIntegrity" class="bridgeChip">LEDGER · ЗАГРУЗКА</span><span id="workflowRunState" class="bridgeChip">QA · ГОТОВ</span><span id="workflowTotal" class="bridgeChip">ПРОВЕРКИ · 0</span><span id="workflowQaState" class="bridgeChip">OBSERVATORY · …</span><span id="workflowBlockers" class="bridgeChip">BLOCKERS · …</span><button id="workflowSnapshot">СНИМОК QA</button><button id="workflowRefresh">ОБНОВИТЬ</button></div>
+          <div class="workflowRunRow">
+            <label>ФИКСИРОВАННАЯ ПРОВЕРКА <select id="workflowSuite"><option>Загрузка списка…</option></select></label>
+            <button class="primary" id="workflowRun">▶ ЗАПУСТИТЬ ВЫБРАННЫЙ ТЕСТ</button>
+          </div>
+          <p class="workflowNote">Каждый тест запускается только по твоему нажатию. Проверка синтаксиса не равна работающему Gateway; настоящий pytest требует установленных тестовых зависимостей. При ошибке она записывается как FAILED, а не как успех.</p>
+          <div class="workflowRunRow">
+            <label>ЗАДАЧА BRAIN <select id="workflowTask"><option>Задачи загружаются…</option></select></label>
+            <label>УСПЕШНАЯ ПРОВЕРКА <select id="workflowProof"><option>Сначала запусти проверку</option></select></label>
+          </div>
+          <div class="workflowButtons"><button id="workflowAttach">ПРИКРЕПИТЬ QA К ЗАДАЧЕ</button><button id="workflowHandoff">СКАЧАТЬ ЗАДАНИЕ ДЛЯ CODEX</button><button id="workflowCopy">КОПИРОВАТЬ ДЛЯ CODEX</button></div>
+          <div class="workflowRunRow githubEvidenceRow">
+            <label>GITHUB REPO <input id="workflowRepo" autocomplete="off" placeholder="owner/repo"></label>
+            <label>COMMIT SHA <input id="workflowCommit" autocomplete="off" placeholder="abcdef123…"></label>
+            <label>PR URL · ОПЦИОНАЛЬНО <input id="workflowPr" autocomplete="off" placeholder="https://github.com/owner/repo/pull/123"></label>
+            <button id="workflowVerifyGitHub">ПРОВЕРИТЬ GITHUB EVIDENCE</button>
+          </div>
+          <p class="workflowNote">GitHub verifier только читает: ветки, commit и PR здесь не создаются. Автозакрытие coding-задачи возможно только когда commit/PR подтверждены и найденные GitHub check-runs завершились допустимым успешным результатом.</p>
+          <div class="workflowOutput" id="workflowOutput" aria-live="polite">Журнал появится здесь. Даже пройденный тест не закрывает задачу автоматически.</div>
+          <div class="workflowHistory" id="workflowHistory"><small>История проверок загружается…</small></div>
+        </div>
+      </section>
+
+      <section class="brainSection brainDetailSection" id="brainProjectsSection">
+        <div class="sectionHead"><div><span class="eyebrow">PROJECTS</span><h2>Твои проекты</h2></div><p>Запускай, подключай папки и смотри последнее состояние без перехода в Муху.</p></div>
+        <div id="projectHub" class="projectHub brainProjectGrid">Загрузка проектов…</div>
+      </section>
+
+      <section class="brainSection brainDetailSection" id="brainTasksSection">
+        <div class="sectionHead"><div><span class="eyebrow">PRIORITY BOARD</span><h2>Что делать</h2></div><p>Порядок считается отдельно от текста модели: важность, риск и исполнитель видны сразу.</p></div>
+        <div class="brainGrid">
+          <section><h3>🔥 NOW</h3><div id="tasksNOW" class="taskList"></div></section>
+          <section><h3>🟢 NEXT</h3><div id="tasksNEXT" class="taskList"></div></section>
+          <section><h3>🧊 LATER / PARKED</h3><div id="tasksLATER" class="taskList"></div></section>
+        </div>
+      </section>
+
+      <section class="brainBottomGrid" id="brainReportsSection">
+        <article class="brainCard">
+          <div class="panelHead"><span>CONTROL CENTER · СВОДКА</span><span id="reportHealth" class="live">…</span></div>
+          <div id="reportSummary" class="systemLine">Собираю состояние проектов…</div>
+        </article>
+        <article class="brainCard lavaCard">
+          <div class="panelHead"><span>LAVA · ACTION QUEUE</span><span id="lavaCount" class="pill">0</span></div>
+          <p>Здесь только подготовленные внешние действия. Ничего не отправляется и не меняется без подтверждения.</p>
+          <div id="lavaQueue" class="lavaQueue"></div>
+        </article>
+      </section>
+    </main>
+
+    <main id="projectDetailCanvas" class="brainCanvas projectDetailCanvas hidden">
+      <section class="projectDetailHero">
+        <button id="projectBackBtn" class="ghostBtn">← ВСЕ ПРОЕКТЫ</button>
+        <div class="projectDetailTitleRow">
+          <div>
+            <div class="eyebrow" id="projectDetailKind">PROJECT</div>
+            <h1 id="projectDetailName">Проект</h1>
+            <p id="projectDetailDescription">—</p>
+          </div>
+          <div class="projectDetailStatus" id="projectDetailStatus">—</div>
+        </div>
+        <div class="projectDetailActions">
+          <button id="projectDetailLaunch" class="primary">ЗАПУСТИТЬ</button>
+          <button id="projectDetailOpen">ОТКРЫТЬ ПРИЛОЖЕНИЕ</button>
+          <button id="projectDetailLink">ПОДКЛЮЧИТЬ ПАПКУ</button>
+          <button id="projectDetailNewTask">+ НОВАЯ ЗАДАЧА</button>
+        </div>
+      </section>
+
+      <section class="projectKpis">
+        <article><small>ОТКРЫТЫЕ ЗАДАЧИ</small><strong id="projectOpenTasks">0</strong><span>что ещё надо сделать</span></article>
+        <article><small>СОБЫТИЯ</small><strong id="projectEventCount">0</strong><span>последняя активность</span></article>
+        <article><small>АРТЕФАКТЫ</small><strong id="projectArtifactCount">0</strong><span>GLB / STL / preview / файлы</span></article>
+        <article><small>RUNTIME</small><strong id="projectRuntimeState">—</strong><span id="projectRuntimeHint">локальный сервис</span></article>
+      </section>
+
+      <section class="projectDetailGrid">
+        <article class="projectNextCard">
+          <div class="panelHead"><span>JEV · ЧТО ДЕЛАТЬ СЛЕДУЮЩИМ</span><span id="projectNextProvider" class="pill">—</span></div>
+          <div id="projectNextAction" class="nextActionMain">Нажми «ОЦЕНИТЬ», чтобы Brain посмотрел задачи, события и последний результат.</div>
+          <div id="projectNextReason" class="systemLine">—</div>
+          <button id="projectNextBtn" class="primary">ОЦЕНИТЬ СЛЕДУЮЩИЙ ШАГ</button>
+        </article>
+        <article class="projectRuntimeCard">
+          <div class="panelHead"><span>ПОСЛЕДНЕЕ СОСТОЯНИЕ</span><span id="projectLastWhen">—</span></div>
+          <div id="projectLastSummary" class="projectLastSummary">Событий пока нет.</div>
+          <div id="projectRuntimeMeta" class="systemLine">—</div>
+        </article>
+      </section>
+
+      <section class="brainSection">
+        <div class="sectionHead"><div><span class="eyebrow">WORK</span><h2>Задачи проекта</h2></div><p>Только задачи этого проекта — без общего шума.</p></div>
+        <div id="projectTaskList" class="projectTaskBoard"></div>
+      </section>
+
+      <section class="brainSection" id="projectArtifactsSection">
+        <div class="sectionHead"><div><span class="eyebrow">OUTPUTS</span><h2>Последние результаты</h2></div><p id="projectArtifactsHint">Готовые файлы и генерации проекта.</p></div>
+        <div id="projectArtifacts" class="projectArtifacts"></div>
+      </section>
+
+      <section class="brainSection">
+        <div class="sectionHead"><div><span class="eyebrow">ACTIVITY</span><h2>Лента проекта</h2></div><p>События, которые проект сам отправил в Project Brain.</p></div>
+        <div id="projectEventList" class="projectEventList"></div>
+      </section>
+    </main>
+  </section>
+
+  <div id="bootErrorBanner" class="bootErrorBanner" hidden>
+    <strong>UI НЕ ЗАПУСТИЛСЯ</strong>
+    <span id="bootErrorText">Основной интерфейс не загрузился.</span>
+  </div>
+  <a id="emergencyDiagnostic" class="emergencyDiagnostic" href="/api/diagnostic-export" download="flybox-diagnostic.json">ДИАГНОСТИКА</a>
+
+  <section id="flyboxShell" class="flyboxShell">
+    <nav id="modeNav" class="nav"><a id="muhaLink" class="connectGameBtn" href="/muha/">🪰 МУХА ТЕБЯ ОБЫГРАЕТ</a><button id="connectGameBtn" class="connectGameBtn">➕ ПОДКЛЮЧИТЬ ИГРУ</button></nav>
+    <main class="main">
+      <section class="stage">
+        <div id="statusBar" class="status"><span class="dot"></span><b id="statusText">выбери игру</b><span id="statusDetail"></span></div>
+        <div class="frameWrap">
+          <iframe id="gameFrame" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock" referrerpolicy="no-referrer"></iframe>
+          <div id="loading" class="loading">FLYBOX LAB<br><small>вижу → решаю → действую → проверяю результат → учусь</small></div>
+          <div id="neonResult" class="neonResult neonHud" style="display:none">NEON LINES · ожидание игры</div>
+          <div id="neonDebugPanel" class="neonDebugPanel collapsed" style="display:none">
+            <div class="neonDebugHead"><b>REAL LOOP</b><span id="neonEvidenceState">0/50 реальных партий</span><button id="neonDebugToggle" type="button">DEBUG ▾</button></div>
+            <div class="neonDebugDetails">
+              <div class="neonDebugBody"><pre id="neonBoard">·········
+·········
+·········
+·········
+·········
+·········
+·········
+·········
+·········</pre><div class="neonDebugFacts"><span>ход <b id="neonMove">—</b></span><span>legal <b id="neonLegal">—</b></span><span>policy <b id="neonPolicy">—</b></span><span>reward <b id="neonReward">—</b></span><span>score <b id="neonScoreDelta">—</b></span><span>lines <b id="neonLinesDelta">—</b></span></div></div>
+              <div id="neonEvidenceStats" class="neonEvidenceStats">Реальные завершённые партии ещё не накоплены.</div>
+              <div id="neonRecentGames" class="neonRecentGames"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stageFooter"><span id="gameLabel">—</span><span id="gameSource">—</span><button id="fullscreenBtn">НА ВЕСЬ ЭКРАН</button></div>
+      </section>
+      <aside class="side">
+        <section class="panel schoolPanel" id="schoolPanel">
+          <div class="panelHead"><span>ШКОЛА МУХИ</span><span class="pill">НАУЧИЛАСЬ <b id="schoolScore">0/0</b></span></div>
+          <button id="schoolBtn" class="primary big schoolBtn">▶ МУХА УЧИТСЯ САМА</button>
+          <div id="schoolNow" class="schoolNow">—</div>
+          <ul id="schoolDiary" class="schoolDiary"></ul>
+        </section>
+        <section class="panel simpleFlyPanel">
+          <div class="panelHead"><span>ЧТО ПРОИСХОДИТ</span><span class="live">LIVE</span></div>
+          <div class="brainProofChip">ИГРАЕТ НАШ ONE FLYBRAIN · ГОТОВОЙ СТРАТЕГИИ НЕТ</div>
+          <div id="gameGoal" class="gameGoal humanStep"><small>1 · ЦЕЛЬ</small><b>Выбери игру</b><span>Здесь будет простая цель текущей среды.</span></div>
+          <div id="gameLegend" class="gameLegend">Синяя = наша Муха. Стратегию выбирает ONE FlyBrain.</div>
+          <div id="simpleNow" class="simpleNow humanStep"><small>2 · МУХА СЕЙЧАС</small><b>Ждёт игру</b><span>После запуска здесь будет текущее действие.</span></div>
+          <div id="simpleResult" class="simpleResult humanStep"><small>3 · РЕЗУЛЬТАТ</small><b>Пока нет исходов</b><span>Покажем только результат, который вернула сама игра.</span></div>
+          <div class="proofHero humanStep"><small>4 · ДОКАЗАТЕЛЬСТВО</small><strong id="proofState">ПОКА НЕ ДОКАЗАНО</strong><span id="proofDetail">Сначала Муха учится. Потом одной кнопкой сравниваем случайную и выученную policy.</span></div>
+          <div class="humanMetrics techFlyInline"><div><small>ПОПЫТОК</small><b id="simpleOutcomes">0</b></div><div><small>МОЗГ МЕНЯЕТСЯ</small><b id="simpleTraining">НЕТ</b></div></div>
+          <label class="simpleSpeed techFlyInline">КАК БЫСТРО УЧИТЬ МОЗГ <select id="simpleTrainingBoost"><option value="1">ОБЫЧНО</option><option value="4">×4</option><option value="12">×12</option><option value="32">×32 ТУРБО</option></select></label>
+          <div class="simpleButtons"><button id="resetBtn" class="primary">НАЧАТЬ С НУЛЯ</button><button id="proofBtn">ДОКАЖИ, ЧТО ТЫ НАУЧИЛАСЬ</button><button id="flyboxAdvancedToggle">ПОКАЗАТЬ ТЕХНИКУ</button></div><div class="proofExplain">Навык считается доказанным только через одинаковый frozen-тест ZERO ↔ LEARNED.</div>
+        </section>
+        <section class="panel twinLearningPanel">
+  <div class="panelHead">
+    <span>ДВА САМООБУЧАЮЩИХСЯ ИИ</span>
+    <span class="pill info">ONLINE LEARNING</span>
+  </div>
+  <div class="twinGrid">
+    <article class="learnerCard flyLearnerCard">
+      <div class="learnerTitle">
+        <strong>✣ ONE FlyBrain</strong>
+        <span id="flyExperienceOrigin" class="pill">ЖДУ РЕЖИМ</span>
+      </div>
+      <p>Управляет Мухой. Учится выбирать действия по reward.</p>
+      <div class="experienceGrid">
+        <span>Старый опыт до запуска</span><b id="flyOldExperience">—</b>
+        <span>Новый опыт этой сессии</span><b id="flyNewExperience">—</b>
+        <span>Старые обновления весов</span><b id="flyOldUpdates">—</b>
+        <span>Новые обновления сейчас</span><b id="flyNewUpdates">—</b>
+      </div>
+      <div id="flyExperienceNote" class="learnerNote">После выбора игры здесь будет явно показано, новый это мозг или продолжение сохранённого опыта.</div>
+    </article>
+
+    <article class="learnerCard analystLearnerCard">
+      <div class="learnerTitle">
+        <strong>◉ AI Аналитик</strong>
+        <span id="analystExperienceOrigin" class="pill">ЖДУ ДАННЫЕ</span>
+      </div>
+      <p>Не управляет Мухой. Сам учится предсказывать reward и успех по состоянию + действию.</p>
+      <div class="experienceGrid">
+        <span>Старые примеры до запуска</span><b id="analystOldExperience">—</b>
+        <span>Новые примеры этой сессии</span><b id="analystNewExperience">—</b>
+        <span>Точность успеха</span><b id="analystAccuracy">—</b>
+        <span>Ошибка reward</span><b id="analystMae">—</b>
+      </div>
+      <div id="analystPrediction" class="analystPrediction">
+        <b>Прогноз:</b> появится после первого решения Мухи.
+      </div>
+      <div id="analystExperienceNote" class="learnerNote">Эта модель обучается отдельно и не подсказывает FlyBrain, какое действие выбрать.</div>
+    </article>
+  </div>
+  <div class="truthBanner">
+    <strong>Почему это честно:</strong>
+    FlyBrain и AI Аналитик получают один и тот же реальный опыт, но решают разные задачи и имеют раздельные веса.
+    Ни одна система не получает заранее правильное действие.
+  </div>
+
+  <article class="llmExplainerCard">
+    <div class="learnerTitle">
+      <strong>◆ Локальный LLM-объяснитель</strong>
+      <span id="llmExplainState" class="pill">GATEWAY · ПРОВЕРКА</span>
+    </div>
+    <p>
+      Не обучает Муху и не меняет predictive-модель. Читает только уже измеренные цифры,
+      свежие инсайты и provenance опыта, затем объясняет их человеку.
+    </p>
+    <div class="llmExplainActions">
+      <button id="llmExplainBtn" class="primary" disabled>ОБЪЯСНИТЬ ТЕКУЩИЙ ПРОГРЕСС</button>
+      <label>Модель
+        <select id="llmExplainModel"><option value="">AUTO</option></select>
+      </label>
+      <label>Backend
+        <select id="llmExplainBackend">
+          <option value="ollama">Ollama</option>
+          <option value="mlx">MLX-LM</option>
+        </select>
+      </label>
+    </div>
+    <div id="llmExplainOutput" class="llmExplainOutput">
+      Локальная модель ещё ничего не объясняла. Даже без неё обе обучающиеся системы продолжают работать.
+    </div>
+    <div class="learnerNote">
+      LLM здесь — генеративный интерпретатор evidence, а не третья самообучающаяся модель.
+      Поэтому его ответ всегда помечается как объяснение, а не доказательство.
+    </div>
+  </article>
+</section>
+<section class="panel insightPanel">
+          <div class="panelHead"><span>ЧТО МУХА ПОНЯЛА</span><span id="insightConfidence" class="pill">ЖДУ ОПЫТ</span></div>
+          <div id="insightCurrent" class="insightCurrent">
+            <strong>Пока нет доказанного инсайта.</strong>
+            <span>Муха начнёт с исследования и будет показывать только выводы, подтверждённые реальными исходами игры.</span>
+          </div>
+          <div id="insightHistory" class="insightHistory"></div>
+          <div class="proofExplain">Это не текст LLM: инсайты строятся из Q-изменений, reward, повторов контекста, epsilon и измеренных метрик FlyBrain.</div>
+
+</section>
+<section class="panel evolutionPanel">
+  <div class="panelHead"><span>ЭВОЛЮЦИЯ ЭТОЙ СЕССИИ</span><span id="evolutionState" class="pill">ЖДУ ИГРУ</span></div>
+  <div id="evolutionSummary" class="evolutionSummary">Выбери игру. Здесь появится хронология: откуда взялся опыт, первые реальные исходы, инсайты и proof.</div>
+  <div id="evolutionTimeline" class="evolutionTimeline"></div>
+  <div class="evidenceActions">
+    <button id="exportEvidenceBtn">ЭКСПОРТ EVIDENCE JSON</button>
+    <button id="exportEvidenceMdBtn">ЭКСПОРТ ОТЧЁТА .MD</button>
+  </div>
+  <div id="adapterValidationLine" class="adapterValidationLine">Адаптер: ещё не проверен.</div>
+</section>
+<section class="panel externalPanel techFlyPanel"><div class="panelHead"><span>МОИ ИГРЫ</span><span id="externalGameCount" class="pill">0</span></div><div id="externalGames" class="externalGames"><small>Пока игр не подключено.</small></div><div id="gameConnectStatus" class="systemLine">Добавление игр находится только здесь, в FlyBox Lab.</div></section>
+        <section class="panel learnPanel compactTruth techFlyPanel"><div class="panelHead"><span>ТЕХНИЧЕСКОЕ · FLYBRAIN</span><span class="live">LOCAL</span></div><div class="truthMode"><code id="modeId">—</code><strong id="skill">—</strong><small id="skillLabel">ТЕКУЩАЯ ОЦЕНКА</small></div><div class="truthMetrics skillTruthMetrics"><div><small>ZERO</small><b id="zeroSkill">—</b></div><div><small>LEARNED Δ</small><b id="learnedGain">—</b></div><div><small>ОБУЧЕНИЕ СЕТИ</small><b id="skillExperience">0%</b></div><div><small>ДОКАЗАНО</small><b id="skillEvidence">—</b></div><div><small>РЕАЛЬНЫЕ ИСХОДЫ</small><b id="realOutcomes">0</b></div><div><small>GRADIENT UPDATES</small><b id="gradientUpdates">0</b></div></div><label class="policySelect">РЕЖИМ <select id="policyModeSelect"><option value="train">TRAIN · УЧИТЬСЯ</option><option value="learned">LEARNED TEST · НЕ УЧИТСЯ</option><option value="zero">ZERO TEST · RANDOM · НЕ УЧИТСЯ</option></select></label><label class="policySelect">REPLAY <select id="trainingBoostSelect"><option value="1">x1</option><option value="4">x4</option><option value="12">x12</option><option value="32">x32</option></select></label><div id="policyHealth" class="health neutral">Политика: данных пока нет.</div><div id="learningHealth" class="health neutral">Жду реальные исходы игры.</div><div id="learningTrend" class="health neutral">LIVE TREND: нужно минимум 12 исходов.</div><div class="buttons"><button id="zeroBtn">ZERO</button><button id="learnedBtn">LEARNED</button><button id="resetAllBrainsBtn">ОБНУЛИТЬ ВСЮ МУХУ</button></div><div class="devOnly"><span id="decisions">0</span><span id="performance">—</span><span id="success">—</span><span id="contexts">0</span><span id="revisit">0%</span><span id="explore">—</span><span id="reward">0.000</span><span id="confidence">0%</span><i id="skillBar"></i><div id="learned"></div><div id="evalMini" class="evalMini">EVAL: —</div></div></section>
+        <section class="panel compact metaPanel"><div class="panelHead"><span>JEV · META-CONTROLLER</span><span id="metaProvider" class="live">LOCAL</span></div><div id="metaDecision" class="systemLine"><strong>Meta:</strong> ждёт достаточно опыта.</div><div id="metaTransfer" class="systemLine">Перенос навыка: —</div></section>
+        <section class="panel compact systemPanel"><div class="panelHead"><span>СИСТЕМА</span></div><div id="cnsText" class="systemLine">FlyBrain: локальный мозг…</div><div id="storageText" class="systemLine">Память: проверка…</div><div id="traceText" class="systemLine">Трассировка: запуск…</div></section>
+        <section class="panel logPanel collapsed" id="logPanel"><div class="panelHead"><span>ЖУРНАЛ ОБУЧЕНИЯ</span><span id="logCount">0</span></div><div class="logTools"><button data-filter="all" class="active">ВСЕ</button><button data-filter="errors">ОШИБКИ</button><button data-filter="learn">ОБУЧЕНИЕ</button><button data-filter="network">СЕТЬ</button><button data-filter="game">ИГРА</button></div><div class="diagTools one"><button id="clearLog">ОЧИСТИТЬ ЖУРНАЛ</button></div><div id="logList" class="log"></div></section>
+      </aside>
+    </main>
+  </section>
+</div>
+<script>
+(function(){
+  window.__FLYBOX_UI_READY__=false;
+  const showFailure=(msg)=>{const b=document.getElementById('bootErrorBanner'),t=document.getElementById('bootErrorText');if(t)t.textContent=String(msg||'Ошибка запуска UI');if(b)b.hidden=false;};
+  window.addEventListener('error',e=>showFailure(e.error?.stack||e.message||'JavaScript error'));
+  window.addEventListener('unhandledrejection',e=>showFailure(e.reason?.stack||e.reason||'Promise rejection'));
+  const emergencyWorkspace=(mode)=>{const app=document.getElementById('app');if(!app)return;const brain=mode==='brain';app.classList.toggle('brain-mode',brain);app.classList.toggle('flybox-mode',!brain);document.getElementById('brainWorkspaceBtn')?.classList.toggle('active',brain);document.getElementById('flyboxWorkspaceBtn')?.classList.toggle('active',!brain);};
+  document.getElementById('brainWorkspaceBtn')?.addEventListener('click',()=>{if(!window.__FLYBOX_UI_READY__)emergencyWorkspace('brain')});
+  document.getElementById('flyboxWorkspaceBtn')?.addEventListener('click',()=>{if(!window.__FLYBOX_UI_READY__)emergencyWorkspace('flybox')});
+  setTimeout(()=>{if(!window.__FLYBOX_UI_READY__)showFailure('Основной ui.js не завершил запуск. Нажми «ДИАГНОСТИКА» справа внизу и пришли файл.')},3500);
+})();
+</script>
+<script type="module" src="/ui.js?v=56.0.0"></script>
+<script type="module" src="/bridge-ui.js?v=56.0.0"></script>
+<script type="module" src="/workflow-ui.js?v=56.0.0"></script>
+<script type="module" src="/core-platform-ui.js?v=56.0.0"></script>
+</body></html>

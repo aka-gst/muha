@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fsp from 'node:fs/promises';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Learner,blankState,migrate,metrics,FLYBRAIN_INFO} from '../core/learner.js';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=r=>fsp.readFile(path.join(ROOT,r),'utf8');
+const actions=[{id:'bad',label:'bad',features:[0]},{id:'good',label:'good',features:[1]}],features=[.2,.4,.1],context='fixture';
+assert.equal(FLYBRAIN_INFO.engine,'flybrain-dqn-local/1');
+assert.equal(blankState().version,44);assert.deepEqual(Object.keys(blankState().modes),[]);
+const legacy=migrate({version:43,engine:'old-q',modes:{neon:{outcomes:999}}});assert.equal(legacy.version,44);assert.equal(legacy.migration.legacyBrainsUsed,false);assert.deepEqual(legacy.modes,{});
+const l=new Learner(blankState()),oldRandom=Math.random;
+for(let i=0;i<120;i++){
+ Math.random=()=>.01;let c=l.choose('fixture',features,context,actions,{policyVariant:'zero',frozenEvaluation:true});l.learn('fixture',features,context,c,-1,features,context,actions,{success:false,performance:0});
+ Math.random=()=>.99;c=l.choose('fixture',features,context,actions,{policyVariant:'zero',frozenEvaluation:true});l.learn('fixture',features,context,c,1,features,context,actions,{success:true,performance:1});
+}
+Math.random=oldRandom;
+let learned=l.choose('fixture',features,context,actions,{policyVariant:'learned',frozenEvaluation:true});assert.equal(learned.selectedAction.id,'good',JSON.stringify(learned));
+const mm=metrics(l.mode('fixture',2));assert.ok(mm.training>0);assert.ok(mm.replay>0);assert.ok(mm.updates>0);
+const persisted=l.export(),restored=new Learner(JSON.parse(JSON.stringify(persisted)));learned=restored.choose('fixture',features,context,actions,{policyVariant:'learned',frozenEvaluation:true});assert.equal(learned.selectedAction.id,'good','learned behavior must survive restart serialization');
+restored.resetAll();assert.equal(Object.keys(restored.export().modes).length,0);assert.equal(restored.export().migration.legacyBrainsUsed,false);
+const [controller,storage,ui,html,neon,rules,tetris,flight,rubik,server,launcher]=await Promise.all(['core/controller.js','core/storage.js','ui.js','index.html','games/neon-lines/flybox-adapter.mjs','games/neon-lines/lines-rules.mjs','games/brain/game.js','games/surf/index.html','games/rubik/flybox-adapter.js','scripts/server.mjs','../start.sh'].map(read));
+assert.doesNotMatch(controller,/CNSProxy|cns-score|\.score\(.*CNS/i);assert.match(controller,/brain-score/);assert.match(controller,/resetAllBrains/);
+assert.match(storage,/flybox-v44-one-brain/);assert.doesNotMatch(storage,/v43|v40-state|learning-v40/);
+assert.match(neon,/getActions/);assert.match(neon,/central-flybrain/);assert.doesNotMatch(neon,/recommend\s*\(|rankMoves|MODEL_KEY|moveModel/);
+assert.doesNotMatch(rules,/recommend\s*\(|rankMoves|export\s+function\s+recommend|utility\s*[:=]/);assert.match(rules,/legalMoves/);
+assert.match(tetris,/learningRevision:44/);assert.match(flight,/learningRevision:44/);assert.match(rubik,/learningRevision:44/);assert.doesNotMatch(rubik,/features:\[[^\]]*expected\(\)/);
+assert.match(ui,/FLYBRAIN · LOCAL ONLY/);assert.match(ui,/mm\.training/);assert.doesNotMatch(ui,/MALECNS · РЕАЛЬНЫЙ|cns-score/);assert.doesNotMatch(html,/value="baseline"/);assert.match(html,/ОБНУЛИТЬ ВСЮ МУХУ/);
+assert.match(server,/version:44/);assert.match(server,/engine:'flybrain-dqn-local\/1'/);assert.doesNotMatch(server,/createNeonBenchmark|maleCnsInfo/);
+assert.match(launcher,/for owned in neon-lines brain surf rubik hexapod/);assert.doesNotMatch(launcher,/ln -s .*malecns/);
+assert.ok(!fs.existsSync(path.join(ROOT,'core/cns.js')));assert.ok(!fs.existsSync(path.join(ROOT,'games/neon-lines/lines-solver.mjs')));
+console.log('V44 ONE FLYBRAIN SMOKE OK · clean v44 namespace · learns · persists · reset-all · no CNS/solver decision path');

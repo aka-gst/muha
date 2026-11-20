@@ -1,0 +1,92 @@
+{
+  "id": "demo",
+  "policy": {
+    "max_steps": 20,
+    "max_model_calls": 4,
+    "max_estimated_cost_usd": 1.0
+  },
+  "nodes": [
+    {
+      "id": "research",
+      "kind": "model",
+      "depends_on": [],
+      "input": {
+        "prompt": "Research: ${goal}"
+      },
+      "transitions": {},
+      "max_runs": 1,
+      "config": {
+        "artifact_name": "research.txt"
+      }
+    },
+    {
+      "id": "draft",
+      "kind": "model",
+      "depends_on": [],
+      "input": {
+        "prompt": "Draft: ${goal}"
+      },
+      "transitions": {},
+      "max_runs": 1,
+      "config": {
+        "artifact_name": "draft.txt"
+      }
+    },
+    {
+      "id": "merge",
+      "kind": "merge",
+      "depends_on": [
+        "research",
+        "draft"
+      ],
+      "input": {},
+      "transitions": {},
+      "max_runs": 1
+    },
+    {
+      "id": "verify",
+      "kind": "check",
+      "depends_on": [
+        "merge"
+      ],
+      "input": {
+        "type": "contains",
+        "source_node": "current_text",
+        "patterns": [
+          "VERIFIED"
+        ]
+      },
+      "transitions": {
+        "success": "gate",
+        "failure": "repair"
+      },
+      "max_runs": 2
+    },
+    {
+      "id": "repair",
+      "kind": "model",
+      "depends_on": [],
+      "input": {
+        "prompt": "Repair and include VERIFIED"
+      },
+      "transitions": {
+        "success": "verify"
+      },
+      "max_runs": 1,
+      "config": {
+        "artifact_name": "repair.txt"
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "human_gate",
+      "depends_on": [],
+      "input": {},
+      "transitions": {
+        "success": "END_SUCCESS",
+        "rejected": "END_FAILURE"
+      },
+      "max_runs": 1
+    }
+  ]
+}

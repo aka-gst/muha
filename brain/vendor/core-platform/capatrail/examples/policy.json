@@ -1,0 +1,15 @@
+{
+  "deny": [
+    "secrets.credentials",
+    "filesystem.read_sensitive",
+    "persistence.modify",
+    "network.upload"
+  ],
+  "warn": [
+    "shell.execute",
+    "filesystem.delete",
+    "permissions.change",
+    "packages.install"
+  ],
+  "max_severity": "critical"
+}

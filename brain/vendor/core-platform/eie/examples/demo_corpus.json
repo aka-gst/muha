@@ -1,0 +1,71 @@
+{
+  "sources": [
+    {
+      "id": "src_openai_release",
+      "url": "https://openai.com/research/agents-sdk?utm_source=x",
+      "kind": "official",
+      "publisher": "OpenAI",
+      "title": "Agents SDK update",
+      "text": "Agents SDK supports controlled sandbox environments and durable agent work.",
+      "published_at": "2026-09-08T12:00:00Z",
+      "authority": 0.95,
+      "primary": 1.0,
+      "independence": 0.6,
+      "completeness": 0.9,
+      "claims": [
+        {"subject":"Agents SDK","predicate":"sandbox support","object":"available","observed_at":"2026-09-08T12:00:00Z"},
+        {"subject":"Agents SDK","predicate":"max persistent sessions","object":"100","value":100,"unit":"sessions","observed_at":"2026-09-08T12:00:00Z"}
+      ]
+    },
+    {
+      "id": "src_github_repo",
+      "url": "https://github.com/example/harness-evals",
+      "kind": "repository",
+      "publisher": "Harness Evals",
+      "title": "Harness Evals README",
+      "text": "Normalized metrics and explicit thresholds are used for agent evaluation.",
+      "published_at": "2026-09-09T10:00:00Z",
+      "authority": 0.72,
+      "primary": 0.9,
+      "independence": 0.8,
+      "completeness": 0.85,
+      "claims": [
+        {"subject":"Agent evals","predicate":"scoring model","object":"normalized metrics"},
+        {"subject":"Agents SDK","predicate":"sandbox support","object":"available"}
+      ]
+    },
+    {
+      "id": "src_x_post",
+      "url": "https://x.com/example/status/1?s=46&utm_medium=social",
+      "kind": "social",
+      "publisher": "Independent post",
+      "title": "Viral agent claim",
+      "text": "A viral post says Agents SDK supports no sandbox and 1000 persistent sessions.",
+      "published_at": "2026-09-09T11:00:00Z",
+      "authority": 0.25,
+      "primary": 0.0,
+      "independence": 0.4,
+      "completeness": 0.4,
+      "claims": [
+        {"subject":"Agents SDK","predicate":"sandbox support","object":"available","polarity":-1,"observed_at":"2026-09-09T11:00:00Z"},
+        {"subject":"Agents SDK","predicate":"max persistent sessions","object":"1000","value":1000,"unit":"sessions","observed_at":"2026-09-09T11:00:00Z"}
+      ]
+    },
+    {
+      "id": "src_later_release",
+      "url": "https://openai.com/research/agents-sdk-limits",
+      "kind": "official",
+      "publisher": "OpenAI",
+      "title": "Updated limits",
+      "text": "A later update raises persistent sessions to 250.",
+      "published_at": "2026-09-10T08:00:00Z",
+      "authority": 0.95,
+      "primary": 1.0,
+      "independence": 0.6,
+      "completeness": 0.9,
+      "claims": [
+        {"subject":"Agents SDK","predicate":"max persistent sessions","object":"250","value":250,"unit":"sessions","observed_at":"2026-09-10T08:00:00Z"}
+      ]
+    }
+  ]
+}

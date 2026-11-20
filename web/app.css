@@ -1,0 +1,524 @@
+/* Кибернекромантия: чистый чёрный, кость, пыль и три неона со смыслом —
+   эктоплазма (муха, жизнь, обучение), ультрафиолет (ритуальная геометрия),
+   кровь (сторона модели). Книжная кириллица Monomakh — только заголовки,
+   имена и кнопка; всё остальное — терминал. */
+@font-face{font-family:Monomakh;font-display:swap;src:url(fonts/Monomakh-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Monomakh;font-display:swap;src:url(fonts/Monomakh-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --void:#000;--bone:#ece6da;--dust:#837c96;--grid:#1a1526;
+  --ecto:#42ffb0;--ecto-dim:#42ffb033;--hex:#a970ff;--hex-dim:#a970ff2e;--blood:#ff3d6e;--blood-dim:#ff3d6e2e;
+  --rite:'Monomakh','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --term:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--void)}
+body{margin:0;min-height:100dvh;color:var(--bone);font:14px/1.5 var(--term);touch-action:manipulation;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -6%,#a970ff1f,transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 108%,#42ffb012,transparent 70%),
+    var(--void)}
+/* Строки развёртки — едва видны, как у старого монитора. */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;
+  background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px)}
+main{max-width:980px;margin:0 auto;padding:6px 16px 48px}
+a{color:var(--hex)}
+:focus-visible{outline:2px solid var(--ecto);outline-offset:3px}
+
+.top{position:sticky;top:0;z-index:10;padding:6px 16px;background:#000c;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--grid)}
+.top-in{max-width:980px;margin:0 auto}
+.home{display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:44px;padding:0 14px;
+  border:1px solid #3a3150;color:var(--bone);font:600 12px var(--term);letter-spacing:.14em;text-decoration:none;
+  background:linear-gradient(#0b0912,#000);box-shadow:inset 0 0 0 1px #000,0 0 14px #a970ff1a}
+.home:hover{border-color:var(--hex);color:#fff}
+.home:active{transform:translateY(1px)}
+
+.head h1{margin:14px 0 6px;font:400 clamp(34px,9.6vw,64px)/.95 var(--rite);letter-spacing:.01em;color:#d9fff0;
+  text-shadow:0 0 1px #fff,0 0 8px var(--ecto),0 0 26px #42ffb066,0 0 60px #a970ff40}
+.lead{margin:0 0 14px;max-width:62ch;color:var(--dust);font-size:12.5px}
+.lead b{color:var(--bone);font-weight:600}
+
+/* Две стороны — как два круга призыва: тонкая рамка, неон в углах. */
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side{--c:var(--ecto);--cd:var(--ecto-dim);position:relative;min-width:0;padding:5px;border:1px solid var(--cd);background:#000;box-shadow:0 0 22px -8px var(--c) inset}
+.side.llm{--c:var(--blood);--cd:var(--blood-dim)}
+.side::before,.side::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--c);pointer-events:none;filter:drop-shadow(0 0 4px var(--c))}
+.side::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.side::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.who{display:flex;flex-direction:column;margin:2px 2px 6px;min-height:40px}
+.who b{font:400 22px/1 var(--rite);color:var(--c);text-shadow:0 0 10px var(--c)}
+.who span{margin-top:3px;color:var(--dust);font-size:10.5px;line-height:1.25}
+.board{position:relative;width:100%;max-width:max(180px,calc(100dvh - 520px));margin:0 auto;aspect-ratio:1;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);
+  background:#030305;border:1px solid var(--c);box-shadow:0 0 0 1px #000,0 0 18px -4px var(--c)}
+.cell{position:relative;min-width:0;border:1px solid #0e0b16;background:transparent}
+.cell.from{background:#a970ff1c}
+.cell.to{background:#42ffb01a;box-shadow:inset 0 0 8px #42ffb055}
+.side.llm .cell.to{background:#ff3d6e14;box-shadow:inset 0 0 8px #ff3d6e44}
+.cell.bad{background:#ff3d6e33;box-shadow:inset 0 0 10px var(--blood)}
+.cell.burn{animation:burn .5s ease-out}
+@keyframes burn{from{background:#42ffb066}to{background:transparent}}
+.line{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin:6px 2px 1px;min-height:30px;font-size:11px;color:var(--dust)}
+.line b{color:var(--c);font-size:16px;text-shadow:0 0 8px var(--c)}
+.line span:last-child{text-align:right}
+
+/* Кнопка-заклинание. */
+.go{position:relative;display:block;width:100%;min-height:58px;margin:14px 0 6px;cursor:pointer;
+  border:1px solid var(--ecto);background:radial-gradient(ellipse at 50% 120%,#42ffb02e,#000 70%);
+  color:#d9fff0;font:400 26px/1 var(--rite);letter-spacing:.02em;text-shadow:0 0 10px var(--ecto);
+  box-shadow:0 0 0 1px #000,0 0 24px -6px var(--ecto),inset 0 0 18px -8px var(--ecto)}
+.go:hover{box-shadow:0 0 0 1px #000,0 0 34px -4px var(--ecto),inset 0 0 22px -6px var(--ecto)}
+.go:active{transform:translateY(1px)}
+.go:disabled{cursor:default;border-color:#2a5a46;color:#8fcfb4;text-shadow:none;font:500 15px/1 var(--term);letter-spacing:.12em;background:#000}
+.phase{min-height:38px;margin:2px 0 8px;color:var(--dust);font-size:12px}
+
+/* Итог: сигил и числа. */
+.result{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:6px;margin-top:6px;padding:14px 12px 12px;border-top:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.sigil{width:min(232px,64vw);height:auto;overflow:visible}
+.sigil .ring-base{fill:none;stroke:var(--hex-dim);stroke-width:1}
+.sigil .ring-inner{fill:none;stroke:#a970ff1f;stroke-width:1;stroke-dasharray:1 3}
+.sigil .ring-fill{fill:none;stroke:var(--ecto);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:0 100;filter:drop-shadow(0 0 4px var(--ecto));transition:stroke-dasharray .25s linear}
+.sigil .tick{stroke:#a970ff66;stroke-width:1}
+.sigil .chord{stroke:var(--hex);stroke-width:.7;fill:none}
+.sigil .node{fill:var(--ecto)}
+.sigil .core{font:700 22px var(--term);fill:var(--bone);opacity:.85}
+.sigil.lit .ring-fill{animation:ignite 1.2s ease-out 1}
+@keyframes ignite{0%{filter:drop-shadow(0 0 2px var(--ecto))}35%{filter:drop-shadow(0 0 14px var(--ecto)) brightness(1.6)}100%{filter:drop-shadow(0 0 4px var(--ecto))}}
+.ba{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;width:100%;max-width:520px;text-align:center}
+.ba small{display:block;color:var(--dust);font-size:11px}
+.ba strong{display:block;font:800 clamp(38px,12vw,66px)/1 var(--term);letter-spacing:-.03em;color:var(--bone)}
+#after{color:#d9fff0;text-shadow:0 0 10px var(--ecto),0 0 30px #42ffb055}
+.arrow{font-size:26px;color:var(--hex);padding:0 10px 8px;text-shadow:0 0 8px var(--hex)}
+/* Статус — терминалом: прописные Monomakh читаются с запинкой («Н» похоже на N). */
+.badge{min-height:24px;margin:4px 0 0;font:700 17px/1.2 var(--term);letter-spacing:.05em;text-align:center}
+.badge.ok{color:var(--ecto);text-shadow:0 0 10px var(--ecto)}.badge.warn{color:#ffe76a}.badge.bad{color:var(--blood)}
+.unit{max-width:60ch;margin:2px 0 0;color:var(--dust);font-size:11px;text-align:center}
+.facts{max-width:64ch;margin:6px 0 0;font-size:12px;text-align:center;color:#cfc8da}
+.facts b{color:var(--ecto)}
+.curve{display:block;width:100%;height:56px;margin-top:8px;background:repeating-linear-gradient(90deg,#a970ff0d 0 1px,transparent 1px 30px);border-bottom:1px solid var(--grid)}
+.curve polyline{fill:none;stroke:var(--ecto);stroke-width:1.6;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px var(--ecto))}
+.curve-note{width:100%;margin:4px 0 0;color:var(--dust);font-size:10.5px}
+
+.duel{margin-top:18px}
+.duel h2,.how h3{font:400 23px/1.1 var(--rite);color:#e9dcff;text-shadow:0 0 12px #a970ff88;margin:0 0 8px}
+.duel table{width:100%;border-collapse:collapse;font-size:12px}
+.duel th,.duel td{padding:5px 6px;border-bottom:1px solid var(--grid);text-align:right}
+.duel th{color:var(--dust);font-weight:500}
+.duel th:first-child,.duel td:first-child{text-align:left;color:var(--dust)}
+.duel td.win{color:var(--ecto);font-weight:700;text-shadow:0 0 8px #42ffb088}
+.duel-sum{margin:10px 0 0;font-size:12.5px;color:#cfc8da}
+.duel-sum b{color:var(--bone)}
+
+details{margin-top:18px;border:1px solid var(--grid);background:#000}
+summary{min-height:44px;padding:12px;cursor:pointer;font-size:13px;color:#d6cdf0}
+summary::marker{color:var(--hex)}
+.how{padding:0 12px 14px;font-size:12.5px}
+.how h3{font-size:20px;margin:18px 0 6px}
+.how p,.how li{color:#cfc8da;max-width:78ch}
+.how code{color:var(--ecto)}
+.how ul{padding-left:18px}
+
+@media(min-width:760px){
+  main{padding-top:8px}
+  .side{padding:10px}
+  .who b{font-size:28px}.who span{font-size:12px}
+  .line{font-size:12px}.line b{font-size:19px}
+  .lead{font-size:14px;max-width:80ch}
+  .head h1{margin-top:8px}
+  .result{grid-template-columns:auto 1fr;justify-items:start;align-items:center;column-gap:28px;padding:18px 8px}
+  .sigil{grid-row:span 5;width:248px}
+  .ba{justify-self:stretch}
+  .badge,.unit,.facts{justify-self:center}
+}
+@media(prefers-reduced-motion:reduce){.cell.burn,.sigil.lit .ring-fill{animation:none}.sigil .ring-fill{transition:none}}
+@media(min-width:760px){.sigil{grid-row:1/5}.curve,.curve-note{grid-column:1/-1}}
+
+/* ── поединок ── */
+.fight-cta{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--hex-dim);box-shadow:inset 0 0 18px -10px var(--hex)}
+.fight-cta p{margin:0;color:#d6cdf0;font-size:12.5px}
+.fight-cta div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fight-cta button,.arena-again button,.arena-quit{min-height:44px;padding:0 10px;cursor:pointer;border:1px solid var(--hex);background:#000;color:#e9dcff;font:400 19px/1 var(--rite);text-shadow:0 0 8px var(--hex);box-shadow:inset 0 0 14px -8px var(--hex)}
+.arena-again button{font-size:16px}
+.fight-cta button:hover,.arena-again button:hover{box-shadow:inset 0 0 18px -6px var(--hex),0 0 16px -6px var(--hex)}
+.fight-cta button:disabled{opacity:.4;cursor:default}
+body.in-fight .lead{display:none}
+body.in-fight .head h1{margin:6px 0 8px;font-size:30px}
+body.in-fight .head .go,body.in-fight .go-alt,body.in-fight .why,body.in-fight .versus,body.in-fight .go-row,body.in-fight .go,body.in-fight .phase,body.in-fight .fight-cta,body.in-fight .result,body.in-fight .duel,body.in-fight details{display:none}
+.arena{--c:var(--ecto);margin:4px 0 0}
+.arena-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin-bottom:8px}
+.arena-you,.arena-fly{display:flex;flex-direction:column;min-width:0}
+.arena-fly{flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:6px;text-align:right}
+.arena-fly-score{display:flex;flex-direction:column;align-items:flex-end}
+.arena-head small{color:var(--dust);font-size:11px}
+.arena-you b{font:800 34px/1 var(--term);color:#d9fff0;text-shadow:0 0 10px var(--ecto)}
+.arena-fly b{font:800 34px/1 var(--term);color:#ffd6e1;text-shadow:0 0 10px var(--blood)}
+.arena-clock{display:flex;flex-direction:column;align-items:center;padding-bottom:2px}
+.arena-clock b{font:400 38px/1 var(--rite);color:#e9dcff;text-shadow:0 0 12px var(--hex)}
+.arena-clock.low b{color:#ffd6e1;text-shadow:0 0 12px var(--blood)}
+.board.mini{--c:var(--blood);flex:0 0 auto;width:74px;max-width:74px;margin:0;border-width:1px}
+.board.mini .cell{border-width:0}
+.board.big{--c:var(--ecto);max-width:min(100%,560px)}
+.board.big .cell{cursor:pointer}
+.board.big .cell.selected{background:#42ffb02a;box-shadow:inset 0 0 12px var(--ecto)}
+.arena-msg{min-height:22px;margin:8px 0 6px;color:var(--dust);font-size:12.5px;text-align:center}
+.arena-end{margin:4px 0 8px;padding:12px;border:1px solid var(--hex-dim);text-align:center}
+.arena-verdict{margin:0;font:400 28px/1.1 var(--rite);color:#e9dcff;text-shadow:0 0 12px var(--hex)}
+.arena-detail{margin:6px 0 10px;color:#cfc8da;font-size:12.5px}
+.arena-again{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arena-quit{display:block;width:100%;margin-top:6px;border-color:#3a3150;color:var(--dust);font:500 13px var(--term);text-shadow:none;box-shadow:none}
+@media(min-width:760px){
+  .arena-head{grid-template-columns:1fr auto 1fr}
+  .board.mini{width:96px;max-width:96px}
+  .board.big{max-width:min(100%,calc(100dvh - 460px))}
+  /* Шапка партии — по ширине поля, а не страницы: иначе «ты» и «муха» разъезжаются по краям. */
+  .arena{max-width:max(360px,calc(100dvh - 460px));margin-left:auto;margin-right:auto}
+}
+
+/* Две главные кнопки в одном ряду, одного размера (свод, п.13): учёба и поединок. */
+.go-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 6px}
+.go-row .go{margin:0;font-size:17px;padding:0 4px;white-space:nowrap}
+.go.fight{border-color:var(--hex);color:#efe4ff;text-shadow:0 0 10px var(--hex);background:radial-gradient(ellipse at 50% 120%,#a970ff33,#000 70%);
+  box-shadow:0 0 0 1px #000,0 0 24px -6px var(--hex),inset 0 0 18px -8px var(--hex)}
+.go.fight:hover{box-shadow:0 0 0 1px #000,0 0 34px -4px var(--hex),inset 0 0 22px -6px var(--hex)}
+.go.fight:disabled{border-color:#43355e;color:#a99bc4;text-shadow:none;background:#000}
+.arena-start{display:flex;justify-content:center;margin:0 0 6px}
+.arena-start[hidden]{display:none}
+.arena-start button{min-height:44px;padding:0 16px;cursor:pointer;border:1px solid var(--hex);background:#000;color:#e9dcff;font:400 18px/1 var(--rite);text-shadow:0 0 8px var(--hex)}
+@media(min-width:760px){.go-row .go{font-size:26px}}
+
+/* Первый экран 03.10: главное — партия против мухи; учёбу «просто посмотреть» — второй строкой. */
+.head .go.fight{display:block;width:100%;min-height:60px;margin:12px 0 6px;font-size:25px}
+.go-alt{display:block;width:100%;min-height:44px;margin:0 0 12px;cursor:pointer;border:1px solid #23463a;background:#000;color:#9fe9c8;font:500 13px var(--term);letter-spacing:.02em}
+.go-alt:hover{border-color:var(--ecto);color:#d9fff0}
+.go-alt:disabled{cursor:default;color:#5d8a76;border-color:#1a2f27}
+.head .why{margin:0 0 10px}
+.why{margin:8px 0 6px;padding:6px 10px;border-left:2px solid var(--blood);color:#d8c9d0;font-size:12px;background:linear-gradient(90deg,#ff3d6e12,transparent 70%)}
+.why b{color:#ffd6e1}
+.arena-iq{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;margin:0 0 8px;font-size:12px}
+.arena-iq small{color:var(--dust)}
+.arena-iq b{font:700 14px var(--term);color:#d9fff0;text-shadow:0 0 8px var(--ecto);white-space:nowrap}
+.iq-bar{position:relative;height:6px;border:1px solid #23463a;background:#000}
+.iq-bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ecto);box-shadow:0 0 8px var(--ecto);transition:width .6s ease}
+@media(min-width:760px){.head .go.fight{font-size:30px;min-height:62px}.go-alt{font-size:14px}.why{font-size:13px}}
+
+/* 03.10: страница открывается партией «ты против мухи»; сравнение с нейросетью — ниже. */
+.watch-h{margin:22px 0 8px;font:400 24px/1.1 var(--rite);color:#e9dcff;text-shadow:0 0 12px #a970ff88}
+.arena .arena-quit[hidden]{display:none}
+button.pending{opacity:.8;animation:pending 1s ease-in-out infinite alternate}
+@keyframes pending{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){button.pending{animation:none}}
+
+/* Выбор игры и Тетколор (03.10). Палитра кубиков — как в самой игре (PALETTE в tetcolor-columns). */
+.game-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.game-tabs button{min-height:44px;cursor:pointer;border:1px solid #3a3150;background:#000;color:var(--dust);font:400 19px/1 var(--rite)}
+.game-tabs button.on{border-color:var(--hex);color:#efe4ff;text-shadow:0 0 10px var(--hex);box-shadow:inset 0 0 16px -8px var(--hex)}
+.game-tabs button:disabled{cursor:default;opacity:.55}
+.board.tet{aspect-ratio:7/16;grid-template:repeat(16,1fr)/repeat(7,1fr)}
+/* В Тетколоре строка про qwen не к месту (модель играла только Линии), а высокий стакан должен влезть целиком. */
+body.tet .why{display:none}
+body.tet .head h1{margin:6px 0 4px;font-size:clamp(28px,7.5vw,44px)}
+body.tet .lead{margin-bottom:8px}
+.arena-boards.tet{display:flex;justify-content:center;align-items:flex-end;gap:10px}
+.board.big.tet{width:auto;height:min(calc(100dvh - 380px),560px);max-width:none;margin:0}
+.board.mini.tet{width:auto;max-width:none;height:min(calc(50dvh - 190px),280px);opacity:.92}
+@media(min-width:760px){.board.big.tet{height:min(calc(100dvh - 395px),620px)}.board.mini.tet{height:min(calc(50dvh - 198px),310px)}}
+.board.tet .cell{border-color:#0d0a14}
+.blk{position:absolute;inset:6%;border-radius:3px;background:currentColor;box-shadow:0 0 6px currentColor,inset 0 0 0 1px #0006}
+.blk.ghost{background:transparent;opacity:.55;box-shadow:inset 0 0 0 2px currentColor,0 0 8px -2px currentColor}
+.t0{color:#ff2bd6}.t1{color:#efff00}.t2{color:#00ff85}.t3{color:#00d9ff}.t4{color:#9b5cff}
+.tet-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px auto 0;max-width:420px}
+.tet-controls[hidden]{display:none}
+.tet-controls button{min-height:54px;cursor:pointer;border:1px solid var(--ecto);background:#000;color:#d9fff0;font:700 24px var(--term);text-shadow:0 0 8px var(--ecto);box-shadow:inset 0 0 14px -8px var(--ecto);touch-action:manipulation}
+.tet-controls button:active{transform:translateY(1px);background:#42ffb01a}
+/* ══ Один экран (Сергей 22.10: «скролл вертикальный, как я ненавижу»; «всё мелкое, по бокам пусто»;
+   «надписи налезают»). Страница — ровно окно: поле считается от высоты окна, ширина — 94% окна,
+   шрифт растёт с экраном (~/dev/___trash/obo-mne/SHIRINA-EKRANA.md). Пояснения — в окне «?». ══ */
+:root{--top:3.6rem;--gap:clamp(10px,1.4vw,32px);--pad:clamp(6px,1.2vh,16px);--wrap:min(2400px,94vw)}
+html{font-size:clamp(15px,calc(.45vw + 9px),21px)}
+body{font-size:1rem;min-height:0}
+/* Клетка держит шар посередине, как клетка-кнопка в Линиях; размер, форму, свечение и анимации шара задают
+   стили Линий в конце файла. */
+.board .cell{display:flex}
+
+.top{position:relative;height:var(--top);padding:0;display:flex;align-items:center}
+.top-in{max-width:none;width:var(--wrap);height:100%;margin:0 auto;display:flex;align-items:center;gap:var(--gap)}
+.top .home{flex:0 0 auto;font-size:.75rem}
+.title{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font:400 min(1.9rem,5vh)/1.2 var(--rite);color:#d9fff0;letter-spacing:.01em;
+  text-shadow:0 0 1px #fff,0 0 8px var(--ecto),0 0 22px #42ffb055}
+/* Два вида — кнопки одного размера (свод, п.13). */
+.views{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-left:auto}
+.views button{min-height:44px;padding:0 1em;cursor:pointer;white-space:nowrap;border:1px solid #3a3150;background:#000;color:var(--dust);font:500 .8rem/1.2 var(--term);letter-spacing:.04em}
+.views button:hover{color:var(--bone);border-color:var(--hex)}
+.views button[aria-selected="true"]{border-color:var(--ecto);color:#d9fff0;box-shadow:inset 0 0 14px -6px var(--ecto),0 0 12px -6px var(--ecto)}
+.help-open{flex:0 0 auto;width:44px;height:44px;cursor:pointer;border:1px solid var(--hex);border-radius:50%;background:#000;color:#e9dcff;font:400 1.3rem/1 var(--rite);text-shadow:0 0 8px var(--hex)}
+.help-open:hover{box-shadow:0 0 14px -4px var(--hex)}
+
+main{max-width:none;width:var(--wrap);height:calc(100dvh - var(--top));margin:0 auto;padding:var(--pad) 0}
+body[data-view="fight"] .watch,body[data-view="watch"] .arena{display:none}
+
+/* ── поединок: слева твоё поле во всю высоту, справа поле мухи и всё остальное ── */
+.arena{--S:min(calc(100dvh - var(--top) - 2 * var(--pad) - 7.6rem),calc(var(--wrap) * .56));
+  display:grid;grid-template-columns:var(--S) minmax(0,1fr);gap:var(--gap);max-width:none;height:100%;margin:0}
+.arena-play{display:flex;flex-direction:column;min-width:0}
+.arena-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem;height:auto;min-height:3.6rem;margin:0 0 .4rem}
+.arena-you,.arena-fly-score{display:flex;flex-direction:column;min-width:0}
+.arena-fly-score{align-items:flex-end;text-align:right}
+.arena-head small{font-size:.75rem;line-height:1.3;color:var(--dust)}
+.arena-you b,.arena-fly-score b{font:800 2rem/1.2 var(--term)}
+.arena-you b{color:#d9fff0;text-shadow:0 0 10px var(--ecto)}
+.arena-fly-score b{color:#ffd6e1;text-shadow:0 0 10px var(--blood)}
+.arena-clock{padding:0}
+.arena-clock b{font-size:2.2rem;line-height:1.35}
+.arena-clock small{font-size:.75rem;line-height:1.3;color:var(--dust)}
+.board.big{width:var(--S);max-width:none;margin:0}
+.arena-msg{min-height:2.6rem;margin:.4rem 0 0;font-size:.85rem;line-height:1.3}
+.arena-side{display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;min-width:0;padding-top:.3rem}
+.board.mini{width:min(100%,calc(var(--S) * .62));max-width:none;margin:0}
+.board.mini .cell{border-width:1px}
+.arena-iq{width:min(100%,calc(var(--S) * .62));margin:0;font-size:.8rem}
+.arena-iq b{font-size:.9rem}
+.arena-side .lead,.arena-side .why{max-width:72ch;margin:0;font-size:.9rem;line-height:1.45}
+.arena-side .lead{color:var(--dust)}
+.arena-start{margin:0;justify-content:flex-start}
+.arena-start button{font-size:1.1rem}
+.arena-end{width:min(100%,40rem);margin:0;padding:.7rem .9rem;text-align:left}
+.arena-verdict{font-size:1.6rem;line-height:1.2}
+.arena-detail{margin:.4rem 0 .6rem;font-size:.85rem;line-height:1.4}
+.arena-again button{font-size:1rem}
+.arena-quit{display:inline-flex;align-items:center;width:auto;margin:0;padding:0 1.2em;font-size:.8rem}
+/* Итог матча занимает место пояснения, а не толкает поле вниз. */
+.arena-side:has(#fightEnd:not([hidden])) .lead{display:none}
+
+/* ── муха против нейросети: два поля рядом, справа учёба и итог ── */
+.watch{--side:clamp(300px,24vw,640px);
+  --S2:min(calc(100dvh - var(--top) - 2 * var(--pad) - 7rem),calc((var(--wrap) - var(--side) - 2 * var(--gap)) / 2));
+  display:grid;grid-template-columns:calc(2 * var(--S2) + var(--gap)) minmax(0,1fr);grid-template-rows:auto 1fr;gap:.6rem var(--gap);height:100%}
+.watch-side{grid-column:2;grid-row:1/3}
+.watch>.duel-sum{grid-column:1;grid-row:2;align-self:start;max-width:none}
+.versus{display:grid;grid-template-columns:var(--S2) var(--S2);gap:var(--gap);align-items:start}
+.side{padding:.45rem}
+.side .board{width:100%;max-width:none}
+.who{min-height:0;margin:0 0 .4rem}
+.who b{font-size:1.5rem;line-height:1.2}
+.who span{font-size:.75rem;line-height:1.3}
+.line{min-height:0;margin:.4rem 0 0;font-size:.8rem;line-height:1.3}
+.line b{font-size:1.1rem;line-height:1.2}
+.watch-side{display:flex;flex-direction:column;gap:.55rem;min-width:0}
+.go-alt{margin:0;min-height:44px;font-size:.85rem}
+.phase{min-height:0;margin:0;font-size:.8rem;line-height:1.4}
+.result{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:.35rem;margin:0;padding:.5rem 0}
+.sigil{width:min(9rem,17vh);grid-row:auto}
+.ba{width:100%;max-width:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.ba small{font-size:.7rem}
+.ba strong{font-size:min(2.6rem,6vh);line-height:1.15}
+.arrow{font-size:1.4rem;line-height:1.2;padding:0 .5rem .4rem}
+.badge{min-height:1.4rem;margin:0;font-size:.95rem;line-height:1.3;justify-self:center}
+.result .unit{max-width:none;margin:0;font-size:.7rem;line-height:1.35;text-align:center;justify-self:center}
+.facts{grid-column:1/-1;max-width:none;margin:0;font-size:.78rem;line-height:1.4;text-align:left;justify-self:stretch}
+.curve{grid-column:1/-1;height:min(52px,6vh);margin-top:.2rem}
+.curve-note{grid-column:1/-1;margin:0;font-size:.7rem;line-height:1.35}
+.duel-sum{margin:0;font-size:.8rem;line-height:1.4}
+
+/* ── окно «?»: прокрутка только внутри окна ── */
+.help{width:min(60rem,94vw);max-width:none;max-height:90dvh;padding:0;border:1px solid var(--hex);background:#000;color:var(--bone);box-shadow:0 0 40px -10px var(--hex)}
+.help::backdrop{background:#000000d0}
+.help-in{max-height:calc(90dvh - 2px);overflow:auto;padding:0 1.2rem 1.2rem}
+.help-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 0;background:#000;border-bottom:1px solid var(--grid)}
+.help-bar h2{margin:0;font:400 1.6rem/1.2 var(--rite);color:#e9dcff;text-shadow:0 0 12px #a970ff88}
+.help-close{flex:0 0 auto;width:44px;height:44px;cursor:pointer;border:1px solid #3a3150;background:#000;color:var(--bone);font:400 1.4rem/1 var(--term)}
+.help .lead{margin:.8rem 0 .4rem;max-width:none;font-size:.95rem}
+.help .unit{max-width:none;margin:.4rem 0;text-align:left;font-size:.85rem}
+.help .duel{margin-top:1rem}
+.help details{margin-top:1rem}
+.help .how{font-size:.9rem}
+
+/* ── телефон и любое высокое окно: всё в столбик, поле во всю ширину ── */
+@media (max-aspect-ratio:1/1){
+  :root{--top:auto}
+  .top{height:auto;padding:6px 0}
+  .top-in{flex-wrap:wrap;row-gap:6px}
+  .title{flex:1 1 0;font-size:min(1.45rem,7vw)}
+  .views{order:4;flex:1 0 100%;margin:0}
+  .views button{padding:0 .4em;font-size:.75rem}
+  main{height:auto;padding:6px 0 0}
+  .arena{--S:min(var(--wrap),calc(100dvh - 26.5rem));display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"tabs tabs" "head fly" "iq iq" "board board" "tctl tctl" "msg msg" "ctl ctl" "why why";gap:.45rem .6rem;height:auto;justify-items:center}
+  .arena-play,.arena-side{display:contents}
+  .arena-head{grid-area:head;justify-self:stretch;height:auto;margin:0}
+  .board.mini{grid-area:fly;width:4.8rem;align-self:end}
+  .arena-iq{grid-area:iq;width:100%}
+  /* Выбор игры и кнопки Тетколора (слияние с 0ccd104): свои области сетки; стаканы Тетколора считаются от высоты окна. */
+  .game-tabs{grid-area:tabs;justify-self:stretch;margin:0}
+  .tet-controls{grid-area:tctl;margin:0;width:100%}
+  body.tet .board.big.tet{height:max(14rem,calc(100dvh - 31rem));width:auto;max-width:100%}
+  body.tet .board.mini.tet{height:5.6rem;width:auto;max-width:none}
+  .board.big{grid-area:board}
+  .arena-msg{grid-area:msg;min-height:2.3rem;margin:0}
+  #fightStartOpts,#fightEnd,#fightQuit{grid-area:ctl}
+  .arena-end{width:100%;padding:.5rem .6rem;text-align:center}
+  .arena-verdict{font-size:1.3rem}
+  .arena-detail{margin:.3rem 0 .4rem;font-size:.78rem}
+  .arena-side .lead{display:none}
+  .arena-side .why{grid-area:why;justify-self:stretch;font-size:.8rem;line-height:1.4}
+  /* Итог матча на телефоне занимает место строки про модель. */
+  .arena:has(#fightEnd:not([hidden])) .why{display:none}
+  .watch{display:flex;flex-direction:column;gap:.45rem;height:auto}
+  .watch-side{display:contents}
+  #go{order:0}.versus{order:1}.phase{order:2}.result{order:3}.duel-sum{order:4}
+  .versus{grid-template-columns:1fr 1fr;gap:.45rem}
+  .side{padding:.3rem}
+  .who b{font-size:1.15rem}.who span{font-size:.68rem}
+  .line{font-size:.7rem}.line b{font-size:.95rem}
+  .phase{font-size:.75rem}
+  .result{grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:.2rem .6rem;padding:.3rem 0}
+  .sigil{width:5.5rem;grid-row:1/3}
+  .ba{grid-column:2}.badge{grid-column:2;justify-self:start}
+  .result .unit,.facts{grid-column:1/-1;text-align:left}
+  .ba strong{font-size:2rem}
+  .facts{font-size:.72rem}
+  .result .unit{font-size:.62rem;justify-self:start}
+  .curve,.curve-note{display:none}
+  .duel-sum{font-size:.72rem}
+}
+
+/* ══ Шар «Неон Линий» — ДОСЛОВНО из ~/dev/_games/neon-lines@92b7d17 styles.css sha256:adf1f5ed2ca40047, android.css sha256:f8a55fcaaa5883ff.
+   Здесь не править: пересобирается shar-liniy.py (muha-fix). Временная копия до общего модуля шара (свод, п.38а). ══ */
+/* — styles.css: 75 правил — */
+.ball{--ball:#fff;width:92%;aspect-ratio:1;display:block;margin:auto;background-position:center;background-size:contain;background-repeat:no-repeat}
+.selected .ball{animation:selected .52s ease-in-out infinite alternate}
+.cell.born{z-index:3;overflow:visible}
+.cell.born .ball{animation:born .52s cubic-bezier(.15,.85,.25,1) both}
+.cell.clearing .ball{animation:clear .42s ease-in both}
+.route-ball{position:absolute;z-index:5;width:calc(100%/var(--size,9)*.86);margin:0;left:calc(var(--x)*100%/var(--size,9) + 100%/var(--size,9)*.07);top:calc(var(--y)*100%/var(--size,9) + 100%/var(--size,9)*.07);transition:left 90ms linear,top 90ms linear;animation:step-hop 90ms ease-in-out infinite alternate;pointer-events:none}
+.cell.ghost .ball{visibility:hidden}
+body[data-ball-style] .ball{border-radius:50%;background:var(--ball)}
+body[data-ball-style] .ball.wild{
+  position:relative;border:0;border-radius:50%;clip-path:none;
+  background:conic-gradient(from 0deg,#ef4356,#ffd13a,#42d574,#42aef5,#bd67e8,#ff70ad,#ff9138,#ef4356);
+  box-shadow:0 0 10px #ffffffaa,0 0 20px #bd67e8cc;
+  animation:wild-spin 3.6s linear infinite;
+}
+body[data-ball-style] .ball.wild::after{
+  content:'';position:absolute;inset:30%;border-radius:50%;
+  background:radial-gradient(circle at 38% 33%,#fff,#ffffffd9 45%,#ffffff40 72%,transparent);
+}
+body[data-ball-style] .ball.wild.fading{animation:wild-spin 3.6s linear infinite,wild-blink .9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){body[data-ball-style] .ball.wild,body[data-ball-style] .ball.wild.fading{animation:none}body[data-ball-style] .ball.wild.fading{opacity:.55}}
+body[data-ball-style] .ball.bomb{
+  position:relative;border:0;border-radius:50%;clip-path:none;
+  background:
+    radial-gradient(circle at 50% 50%,#ff9138 0 6%,transparent 7%),
+    radial-gradient(circle at 30% 26%,#6a5040,#2b1c18 44%,#0b0608 76%);
+  box-shadow:0 0 12px #ff913899,0 0 26px #ef435666,inset -5px -6px 11px #000;
+  animation:bomb-pulse 1.1s ease-in-out infinite;
+}
+body[data-ball-style] .ball.bomb::before{
+  content:'';position:absolute;inset:14%;border-radius:50%;pointer-events:none;
+  background:
+    linear-gradient(58deg,transparent 44%,#ff9138 47%,#ffd13a 50%,#ff9138 53%,transparent 56%),
+    linear-gradient(-34deg,transparent 46%,#ef4356 49%,#ff9138 51%,transparent 54%);
+  opacity:.85;mix-blend-mode:screen;
+}
+body[data-ball-style] .ball.bomb::after{
+  content:'';position:absolute;left:56%;top:-20%;width:16%;height:30%;
+  border-radius:50% 50% 40% 40%;background:linear-gradient(#fff,#ffd13a 40%,#ff9138);
+  box-shadow:0 0 9px #ffd13a,0 0 18px #ff9138;
+  animation:fuse .42s ease-in-out infinite alternate;
+}
+body[data-ball-style] .ball.stone{
+  border:0;border-radius:22%;clip-path:none;
+  background:linear-gradient(150deg,#4a4d58,#2a2c34 52%,#15161c);
+  box-shadow:inset 2px 2px 0 #5d616e,inset -3px -3px 0 #0d0e12;
+}
+.selected .ball{animation:hop .62s ease-in-out infinite!important}
+.route-ball{animation:step-hop-real .18s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){.selected .ball,.route-ball{animation:none!important}}
+body[data-ball-style] .ball.route-ball{position:absolute}
+body[data-ball-style] .ball{border-radius:50%;background:center/contain no-repeat}
+body[data-ball-style='glass'] .ball[data-colour='red']{background-image:url(art/ball-glass-red.png)}
+body[data-ball-style='glass'] .ball[data-colour='yellow']{background-image:url(art/ball-glass-yellow.png)}
+body[data-ball-style='glass'] .ball[data-colour='green']{background-image:url(art/ball-glass-green.png)}
+body[data-ball-style='glass'] .ball[data-colour='blue']{background-image:url(art/ball-glass-blue.png)}
+body[data-ball-style='glass'] .ball[data-colour='violet']{background-image:url(art/ball-glass-violet.png)}
+body[data-ball-style='glass'] .ball[data-colour='pink']{background-image:url(art/ball-glass-pink.png)}
+body[data-ball-style='glass'] .ball[data-colour='orange']{background-image:url(art/ball-glass-orange.png)}
+body[data-ball-style='core'] .ball[data-colour='red']{background-image:url(art/ball-core-red.png)}
+body[data-ball-style='core'] .ball[data-colour='yellow']{background-image:url(art/ball-core-yellow.png)}
+body[data-ball-style='core'] .ball[data-colour='green']{background-image:url(art/ball-core-green.png)}
+body[data-ball-style='core'] .ball[data-colour='blue']{background-image:url(art/ball-core-blue.png)}
+body[data-ball-style='core'] .ball[data-colour='violet']{background-image:url(art/ball-core-violet.png)}
+body[data-ball-style='core'] .ball[data-colour='pink']{background-image:url(art/ball-core-pink.png)}
+body[data-ball-style='core'] .ball[data-colour='orange']{background-image:url(art/ball-core-orange.png)}
+body[data-ball-style='crystal'] .ball[data-colour='red']{background-image:url(art/ball-crystal-red.png)}
+body[data-ball-style='crystal'] .ball[data-colour='yellow']{background-image:url(art/ball-crystal-yellow.png)}
+body[data-ball-style='crystal'] .ball[data-colour='green']{background-image:url(art/ball-crystal-green.png)}
+body[data-ball-style='crystal'] .ball[data-colour='blue']{background-image:url(art/ball-crystal-blue.png)}
+body[data-ball-style='crystal'] .ball[data-colour='violet']{background-image:url(art/ball-crystal-violet.png)}
+body[data-ball-style='crystal'] .ball[data-colour='pink']{background-image:url(art/ball-crystal-pink.png)}
+body[data-ball-style='crystal'] .ball[data-colour='orange']{background-image:url(art/ball-crystal-orange.png)}
+body[data-ball-style='plasma'] .ball[data-colour='red']{background-image:url(art/ball-plasma-red.png)}
+body[data-ball-style='plasma'] .ball[data-colour='yellow']{background-image:url(art/ball-plasma-yellow.png)}
+body[data-ball-style='plasma'] .ball[data-colour='green']{background-image:url(art/ball-plasma-green.png)}
+body[data-ball-style='plasma'] .ball[data-colour='blue']{background-image:url(art/ball-plasma-blue.png)}
+body[data-ball-style='plasma'] .ball[data-colour='violet']{background-image:url(art/ball-plasma-violet.png)}
+body[data-ball-style='plasma'] .ball[data-colour='pink']{background-image:url(art/ball-plasma-pink.png)}
+body[data-ball-style='plasma'] .ball[data-colour='orange']{background-image:url(art/ball-plasma-orange.png)}
+body[data-ball-style] .ball.wild{background:url(art/ball-wild.png) center/contain no-repeat;border:0;border-radius:50%;clip-path:none;box-shadow:none;position:relative;animation:none}
+body[data-ball-style] .ball.wild::before,body[data-ball-style] .ball.wild::after{content:none}
+body[data-ball-style] .ball.bomb{background:url(art/ball-bomb.png) center/contain no-repeat;border:0;border-radius:50%;clip-path:none;box-shadow:none;position:relative;animation:none}
+body[data-ball-style] .ball.bomb::before,body[data-ball-style] .ball.bomb::after{content:none}
+body[data-ball-style] .ball.stone{background:url(art/ball-stone.png) center/contain no-repeat;border:0;border-radius:50%;clip-path:none;box-shadow:none;position:relative;animation:none}
+body[data-ball-style] .ball.stone::before,body[data-ball-style] .ball.stone::after{content:none}
+body[data-ball-style] .ball[data-colour]:not(.route-ball){
+  position:relative;overflow:hidden;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.62))}
+body[data-ball-style] .ball[data-colour]:not(.route-ball)::before{
+  content:'';position:absolute;inset:-40%;pointer-events:none;
+  background:linear-gradient(72deg,transparent 41%,rgba(255,255,255,.62) 47.5%,rgba(255,255,255,.1) 51.5%,transparent 57%);
+  transform:translateX(-130%);
+  animation:glint 9s linear infinite}
+body[data-ball-style] .cell:nth-child(7n+1) .ball[data-colour]:not(.route-ball)::before{animation-delay:-.4s}
+body[data-ball-style] .cell:nth-child(7n+2) .ball[data-colour]:not(.route-ball)::before{animation-delay:-1.7s}
+body[data-ball-style] .cell:nth-child(7n+3) .ball[data-colour]:not(.route-ball)::before{animation-delay:-3.1s}
+body[data-ball-style] .cell:nth-child(7n+4) .ball[data-colour]:not(.route-ball)::before{animation-delay:-4.6s}
+body[data-ball-style] .cell:nth-child(7n+5) .ball[data-colour]:not(.route-ball)::before{animation-delay:-5.9s}
+body[data-ball-style] .cell:nth-child(7n+6) .ball[data-colour]:not(.route-ball)::before{animation-delay:-7.2s}
+body[data-ball-style] .cell:nth-child(7n+7) .ball[data-colour]:not(.route-ball)::before{animation-delay:-8.5s}
+body[data-ball-style] .cell:nth-child(5n+1) .ball[data-colour]:not(.route-ball)::before{animation-duration:9s}
+body[data-ball-style] .cell:nth-child(5n+2) .ball[data-colour]:not(.route-ball)::before{animation-duration:10.4s}
+body[data-ball-style] .cell:nth-child(5n+3) .ball[data-colour]:not(.route-ball)::before{animation-duration:11.9s}
+body[data-ball-style] .cell:nth-child(5n+4) .ball[data-colour]:not(.route-ball)::before{animation-duration:13.1s}
+body[data-ball-style] .cell:nth-child(5n+5) .ball[data-colour]:not(.route-ball)::before{animation-duration:14.6s}
+@media(prefers-reduced-motion:reduce){body[data-ball-style] .ball[data-colour]:not(.route-ball)::before{animation:none;opacity:0}}
+body[data-ball-style] .ball.route-ball{position:absolute}
+body[data-ball-style] .ball[data-colour='red']{border-radius:0;clip-path:polygon(50% 1%,91% 25%,91% 75%,50% 99%,9% 75%,9% 25%)}
+body[data-ball-style] .ball[data-colour='red']::after{content:'';position:absolute;inset:17%;background:linear-gradient(90deg,transparent 43%,#fff9 47% 53%,transparent 57%);mix-blend-mode:screen;pointer-events:none}
+body[data-ball-style] .ball[data-colour='pink']{border-radius:34% 66% 34% 66%/66% 34% 66% 34%}
+body[data-ball-style] .ball[data-colour='pink']::after{content:'';position:absolute;inset:21%;border:2px solid #fff9;border-radius:50%;box-shadow:0 0 5px #ffb5d8;pointer-events:none}
+/* — android.css: 1 правил — */
+@supports not (color: color-mix(in srgb, #fff, #000)){.ball {
+    background: radial-gradient(circle at 29% 21%, #fff9 0 7%, transparent 8%), var(--ball);
+  }}
+/* — @keyframes из Линий: 11 — */
+@keyframes selected{to{transform:translateY(-17%) scale(1.07);filter:brightness(1.18)}}
+@keyframes step-hop{to{transform:translateY(-22%) scale(1.05)}}
+@keyframes born{from{transform:scale(.04);filter:brightness(3)}65%{transform:scale(1.2)}}
+@keyframes clear{to{transform:scale(.02) rotate(120deg);opacity:0;filter:brightness(3)}}
+@keyframes wild-spin{to{transform:rotate(360deg)}}
+@keyframes wild-blink{50%{opacity:.3;box-shadow:0 0 4px #ffffff66}}
+@keyframes fuse{to{opacity:.4;transform:scale(.72) translateY(8%)}}
+@keyframes bomb-pulse{50%{box-shadow:0 0 18px #ff9138cc,0 0 34px #ef435699,inset -5px -6px 11px #000}}
+@keyframes hop{
+  0%,58%,100%{transform:translateY(0) scale(1,1)}
+  9%{transform:translateY(0) scale(1.1,.86)}
+  32%{transform:translateY(-36%) scale(.95,1.07)}
+  50%{transform:translateY(0) scale(1.07,.93)}
+}
+@keyframes step-hop-real{
+  0%,100%{transform:translateY(0) scale(1,1)}
+  40%{transform:translateY(-30%) scale(.96,1.05)}
+}
+@keyframes glint{0%,90%{transform:translateX(-130%)}97%,100%{transform:translateX(130%)}}
+/* ══ конец шара «Неон Линий» ══ */
+
+/* ══ Клетка поля «Неон Линий», вид «сетка» — ДОСЛОВНО из ~/dev/_games/neon-lines@92b7d17 styles.css sha256:adf1f5ed2ca40047 (последнее из 2 правил .cell).
+   Решение Сергея 27.10: клетка как в Линиях, неоновые рамки полей остаются. Здесь не править: shar-liniy.py. ══ */
+.cell{border:1px solid #334661;background:linear-gradient(145deg,#111a29,#09101d);box-shadow:inset 0 0 0 1px #18243a}

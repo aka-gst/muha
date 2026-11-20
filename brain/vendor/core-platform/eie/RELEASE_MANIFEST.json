@@ -1,0 +1,15 @@
+{
+  "demo_digest": "efa84ff828f57738ef66845b045b1d45d2cbd75eb21c4b9715665dc2d9ef140e",
+  "name": "Evidence Intelligence Engine",
+  "runtime": "Python >=3.11",
+  "runtime_dependencies": [],
+  "source_commit": "b2a287ba8f2efa768451c77367cb6c88f0f1e6c9",
+  "verification": [
+    "unittest",
+    "compileall",
+    "safety_scan",
+    "double deterministic demo",
+    "unpacked release verification"
+  ],
+  "version": "0.1.0"
+}

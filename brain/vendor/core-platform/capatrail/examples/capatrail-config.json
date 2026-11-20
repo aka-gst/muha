@@ -1,0 +1,15 @@
+{
+  "ignore": [
+    "vendor/**",
+    "generated/**"
+  ],
+  "disabled_rules": [],
+  "suppressions": [
+    {
+      "rule_id": "CT004",
+      "path": "examples/http_client.py",
+      "reason": "Expected outbound call to the documented product API",
+      "expires": "2026-12-31"
+    }
+  ]
+}

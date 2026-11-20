@@ -1,0 +1,17 @@
+{
+  "name": "jev-lava-project-brain",
+  "version": "56.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/server.mjs --open",
+    "test": "node scripts/v56-merge-smoke.mjs && node scripts/v53-fly-school-smoke.mjs && node scripts/v53-reward-truth-smoke.mjs && node scripts/v52-human-acceptance-smoke.mjs && node scripts/v51-human-ui-smoke.mjs && node scripts/v49-runtime-reward-proof-smoke.mjs && node scripts/v49-learning-curve-smoke.mjs && node scripts/v48-folder-autoadapt-smoke.mjs && node scripts/v48-learning-proof-smoke.mjs && node scripts/v53-companion-learning-smoke.mjs && node scripts/v54-llm-explainer-smoke.mjs && node scripts/v54-three-layer-ui-smoke.mjs && node scripts/v55-adapter-sdk-smoke.mjs && node scripts/v55-adaptive-play-v1-smoke.mjs",
+    "health": "node scripts/preflight.mjs",
+    "trace": "node scripts/trace-report.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "test:release": "node scripts/release-smoke.mjs",
+    "test:server": "node scripts/v45-server-persistence-smoke.mjs",
+    "test:workbench": "node --test scripts/workflow-lab.test.mjs",
+    "test:http-gates": "node scripts/v49-http-autogame-smoke.mjs && node scripts/v43-http-core-smoke.mjs && node scripts/v37-contracts-smoke.mjs && node scripts/v37-gateway-capabilities-smoke.mjs"
+  }
+}

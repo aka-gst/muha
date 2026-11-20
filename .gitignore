@@ -1,0 +1,10 @@
+node_modules/
+data/
+logs/
+reports/
+.env
+.env.*
+*.zip
+!brain/static/default.zip
+.DS_Store
+trash/
