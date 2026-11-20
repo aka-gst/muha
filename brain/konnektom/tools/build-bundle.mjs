@@ -56,7 +56,9 @@ const neurons={n,minSyn:MIN_SYN,m:mm,license:'MaleCNS v1.0 — HHMI Janelia FlyE
  ntFix,signNote:'ACh+, GABA−, Glu−, His−, DA/5HT/OA 0, unknown +; KC→ACh, R1–R8→His',
  types:d.types,typeIdx:Array.from(d.typeIdx),sides:d.sides,sideIdx:Array.from(d.sideIdx),groups,
  photoPos,photoSide,anterior:{front,back,alCount:al.length},
- pos:{}};
+ pos:{},
+ // класс клетки для глобальных усилений: 0 — оптическая доля (ol_*, visual_*), 1 — остальное
+ cls:Array.from({length:n},(_,i)=>/^(ol_|visual_)/.test(sc(i))?0:1)};
 for(const g of ['descending','mbon','lc','dnSteer'])for(const i of groups[g])if(hasC(i))neurons.pos[i]=[d.pos[i*3],d.pos[i*3+1],d.pos[i*3+2]];
 const head=new Uint32Array([0x4b4f4e35,1,n,mm]);
 const bin=Buffer.concat([Buffer.from(head.buffer),Buffer.from(off2.buffer),Buffer.from(tg2.buffer),Buffer.from(w2.buffer),Buffer.from(sign.buffer)]);

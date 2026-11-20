@@ -5,7 +5,9 @@
 // Шаг событийный: распространяется только изменение Δr_j > eps, ток копится инкрементально.
 // norm=true: вход клетки делится на её общее число входных синапсов (вклад = доля входа).
 // Значения по умолчанию — из CALIBRATION.md (критерий без игры).
-export const DEFAULTS={gain:6,theta:0.2,alpha:0.5,eps:1e-3,norm:true,kappa:0,tauA:0.1};
+// classGain: [g_оптическая_доля, g_остальное] — множители к gain по классу клетки (вариант А, 21.11).
+// gInh — множитель тормозящих синапсов (ГАМК/Glu/His), глобальный (вариант А, параметр 3).
+export const DEFAULTS={gInh:1,classGain:null,gain:6,theta:0.2,alpha:0.5,eps:1e-3,norm:true,kappa:0,tauA:0.1};
 // kappa>0: адаптация (утомление) a_i ← a_i + tauA·(r_i − a_i), вход уменьшается на kappa·a_i.
 export function inNorm(g){if(g._inNorm)return g._inNorm;const t=new Float32Array(g.n);for(let e=0;e<g.m;e++)t[g.tg[e]]+=g.w[e];for(let i=0;i<g.n;i++)t[i]=t[i]>0?1/t[i]:0;g._inNorm=t;return t}
 
@@ -36,6 +38,7 @@ export class Brain{
     this.dirty=new Uint8Array(n);this.queue=new Uint32Array(n);this.qn=0;
     this.a=new Float32Array(n);this.sensorOnly=new Uint8Array(n);for(const i of g.meta.groups.photo)this.sensorOnly[i]=1;
     this.silenced=new Uint8Array(n);this.nrm=this.p.norm?inNorm(g):null;
+    this.gv=null;if(this.p.classGain){const c=g.meta.cls;this.gv=new Float32Array(n);for(let i=0;i<n;i++)this.gv[i]=this.p.classGain[c[i]]}
     this.wmod=null;   // множители весов отдельных связей (обучение KC→MBON): Map edgeIndex → множитель
     this.stats={updates:0,props:0};
   }
@@ -49,7 +52,7 @@ export class Brain{
     const n0=this.qn,list=this.queue.slice(0,n0);this.qn=0;
     const dr=new Float32Array(n0);let k=0;
     for(let q=0;q<n0;q++){const i=list[q];this.dirty[i]=0;
-      let target=0;if(!this.silenced[i]){const v=(this.sensorOnly[i]?0:gain*I[i]*(this.nrm?this.nrm[i]:1))+ext[i]-theta-kappa*A[i];target=v>0?Math.tanh(v):0}
+      let target=0;if(!this.silenced[i]){const v=(this.sensorOnly[i]?0:(this.gv?this.gv[i]:gain)*I[i]*(this.nrm?this.nrm[i]:1))+ext[i]-theta-kappa*A[i];target=v>0?Math.tanh(v):0}
       if(kappa){const da=tauA*(r[i]-A[i]);A[i]+=da;if(Math.abs(da)>eps)this.mark(i)}
       const d=alpha*(target-r[i]);
       if(Math.abs(d)>eps){r[i]+=d;dr[q]=d;list[k]=i;dr[k++]=d;this.mark(i)} // не сошлось — снова в очередь
@@ -57,7 +60,7 @@ export class Brain{
     }
     this.stats.updates+=n0;
     const wm=this.wmod;
-    for(let q=0;q<k;q++){const i=list[q],s=sign[i];if(!s)continue;const d=dr[q]*s;
+    for(let q=0;q<k;q++){const i=list[q],s=sign[i];if(!s)continue;const d=dr[q]*(s<0?s*this.p.gInh:s);
       for(let e=off[i],e1=off[i+1];e<e1;e++){const t=tg[e];let we=w[e];if(wm){const x=wm.get(e);if(x!==undefined)we*=x}I[t]+=d*we;this.mark(t)}
       this.stats.props+=off[i+1]-off[i];}
     return k;
