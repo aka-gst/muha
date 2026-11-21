@@ -1,0 +1,53 @@
+{
+ "at": "2026-11-20T23:23:08.440Z",
+ "NTR": 200,
+ "NEV": 50,
+ "random": {
+  "mean": 15.8,
+  "sd": 34.63,
+  "se": 4.9
+ },
+ "naive": {
+  "mean": 15.7,
+  "sd": 33.34,
+  "se": 4.71
+ },
+ "dopamineBlocked": {
+  "hashBefore": "c67f8d30",
+  "hashAfter": "c67f8d30",
+  "same": true
+ },
+ "curveReal": [
+  52.9,
+  144.3
+ ],
+ "trained": {
+  "mean": 173.4,
+  "sd": 138.53,
+  "se": 19.59
+ },
+ "noseRewired": {
+  "mean": 3.2,
+  "sd": 21.23,
+  "se": 3
+ },
+ "learnedShuffled": {
+  "mean": 11.1,
+  "sd": 18.11,
+  "se": 2.56
+ },
+ "naiveShufPNKC": {
+  "mean": 12.3,
+  "sd": 38.2,
+  "se": 5.4
+ },
+ "curveShuf": [
+  76.8,
+  142.7
+ ],
+ "trainedShufPNKC": {
+  "mean": 144.6,
+  "sd": 114.04,
+  "se": 16.13
+ }
+}
