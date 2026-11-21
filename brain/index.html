@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jev + Lava + Local Gateway · Project Brain</title>
-<link rel="stylesheet" href="/ui.css?v=56.0.0">
+<link rel="stylesheet" href="/ui.css?v=56.1.0">
 </head>
 <body>
 <div class="app brain-mode" id="app">
@@ -293,7 +293,9 @@
         </section>
         <section class="panel simpleFlyPanel">
           <div class="panelHead"><span>ЧТО ПРОИСХОДИТ</span><span class="live">LIVE</span></div>
-          <div class="brainProofChip">ИГРАЕТ НАШ ONE FLYBRAIN · ГОТОВОЙ СТРАТЕГИИ НЕТ</div>
+          <!-- Какой мозг играет (21.11): сеть 40 нейронов или грибовидное тело мухи из коннектома MaleCNS. -->
+          <div class="brainKindRow" role="tablist" aria-label="Какой мозг играет"><button type="button" role="tab" id="brainKindNet" aria-selected="true">СЕТЬ · 40 НЕЙРОНОВ</button><button type="button" role="tab" id="brainKindMb" aria-selected="false">МОЗГ МУХИ · ГРИБОВИДНОЕ ТЕЛО</button></div>
+          <div class="brainProofChip" id="brainProofChip">ИГРАЕТ НАШ ONE FLYBRAIN · ГОТОВОЙ СТРАТЕГИИ НЕТ</div>
           <div id="gameGoal" class="gameGoal humanStep"><small>1 · ЦЕЛЬ</small><b>Выбери игру</b><span>Здесь будет простая цель текущей среды.</span></div>
           <div id="gameLegend" class="gameLegend">Синяя = наша Муха. Стратегию выбирает ONE FlyBrain.</div>
           <div id="simpleNow" class="simpleNow humanStep"><small>2 · МУХА СЕЙЧАС</small><b>Ждёт игру</b><span>После запуска здесь будет текущее действие.</span></div>
@@ -419,7 +421,7 @@
   setTimeout(()=>{if(!window.__FLYBOX_UI_READY__)showFailure('Основной ui.js не завершил запуск. Нажми «ДИАГНОСТИКА» справа внизу и пришли файл.')},3500);
 })();
 </script>
-<script type="module" src="/ui.js?v=56.0.0"></script>
+<script type="module" src="/ui.js?v=56.1.2"></script>
 <script type="module" src="/bridge-ui.js?v=56.0.0"></script>
 <script type="module" src="/workflow-ui.js?v=56.0.0"></script>
 <script type="module" src="/core-platform-ui.js?v=56.0.0"></script>
