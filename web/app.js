@@ -7,6 +7,7 @@ import {fightStart,flyMove,playerCanMove} from './muha/fight.mjs';
 import {W as TW,H as TH,cells as tcells,canPlace as tcanPlace} from './muha/tet-sim.mjs';
 import {tetFlyMove} from './muha/tet-env.mjs';
 import {legalMoves} from './flybrain/lines-rules.mjs';
+import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=2';
 import {EVAL_SEEDS,summarize,arenaCriteria,newLearner,setNetwork,schoolVerdict,networkOf} from './muha/protocol.mjs';
 
 const Q=new URLSearchParams(location.search);
@@ -247,6 +248,10 @@ function duel(){
 // Муха учится с нуля с твоего первого хода; без фоновых потоков — готовая (только для Линий).
 const FIGHT_MS=(TEST&&Number(Q.get('fight'))>0?Math.min(60,Number(Q.get('fight'))):60)*1000;
 const fight={state:'off',game:'lines',from:'begin',kind:'ready',who:'',L:null,player:null,fly:null,sel:-1,moves:0,flyMoves:0,flyDone:false,t0:0,ready:null,tp:null,gTimer:0,view:null,flyView:null};
+// Какой мозг играет против тебя: 'net' — сеть 40 нейронов (учится в матче), 'mb-ready' — грибовидное тело мухи, обученное заранее,
+// 'mb-scratch' — грибовидное тело с нуля, учится в фоне во время матча.
+fight.brain='net';try{const b=localStorage.getItem('muha-brain');if(['net','mb-ready','mb-scratch'].includes(b))fight.brain=b}catch{}
+const isMB=()=>fight.brain!=='net';
 try{const g=localStorage.getItem('muha-game');if(g==='tetcolor'||g==='lines')fight.game=g}catch{}
 const clock=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const fightMsg=t=>{$('fightMsg').textContent=t};
@@ -279,6 +284,11 @@ function drawBoards(){
 // «Ум мухи» в арене: мера Школы её сети на первом ходу матча → сейчас; полоса — сейчас (до 50% — вся).
 const pct=v=>v==null?'—':`${Math.round(v*100)}%`;
 function fightIq(){
+  if(isMB()){const m=fight.mbInfo||{};
+    if(fight.brain==='mb-ready'){const d=m.trainGames;$('fightIq').textContent=d?`обучено: ${d} партий`:'загрузка…';$('fightIqFill').style.width=d?'100%':'0';return}
+    if(fight.state==='ready'){$('fightIq').textContent='с твоего первого хода';$('fightIqFill').style.width='0';return}
+    const ep=m.episode||0,rec=m.recent||[],avg=rec.length?Math.round(rec.reduce((a,b)=>a+b,0)/rec.length):null;
+    $('fightIq').textContent=ep?`партий в голове: ${ep}${avg!=null?` · последние ${avg} очк.`:''}`:'просыпается…';$('fightIqFill').style.width=`${Math.min(100,(m.elapsed||0)/550).toFixed(0)}%`;return}
   if(fight.kind!=='learning'){$('fightIq').textContent=fight.kind==='ready'?'готовая, не учится':'—';$('fightIqFill').style.width='0';return}
   if(fight.state==='ready'){$('fightIq').textContent='с твоего первого хода';$('fightIqFill').style.width='0';return}
   const now=run.iq.at(-1)??null,start=fight.iqStart??run.iq[0]??null;
@@ -289,7 +299,13 @@ function markSel(){if(fight.game!=='lines')return;[...$('fightBoard').children].
 function fightScores(){$('fightYou').textContent=fight.player.score;$('fightFly').textContent=fight.fly.score;$('fightMoves').textContent=fight.game==='tetcolor'?`тройка ${fight.moves}`:`ход ${fight.moves}`}
 function showTabs(){for(const[id,g]of[['gameLines','lines'],['gameTet','tetcolor']]){const b=$(id);b.setAttribute('aria-selected',String(fight.game===g));b.classList.toggle('on',fight.game===g);b.disabled=fight.state==='playing'}}
 async function fightOpen(from,game=fight.game){
-  clearTimeout(fight.gTimer);fight.game=game;let net;
+  clearTimeout(fight.gTimer);fight.game=game;let net;stopMB();showBrain();
+  if(isMB()){fightMsg('Загружаю мозг мухи…');try{const d=await loadMB();fight.mbInfo={trainGames:d.games[game==='tetcolor'?'tetcolor':'lines'].trainGames,loadMs:d.loadMs,bytes:d.bytes}}catch(e){console.warn(e);fightMsg('Мозг мухи не загрузился — обнови страницу.');return}
+    fight.mbFly=newMBFly(game,{trained:fight.brain==='mb-ready'});fight.kind=fight.brain;
+    fight.who=fight.brain==='mb-ready'?`грибовидное тело мухи, обученное на ${fight.mbInfo.trainGames} партиях`:'грибовидное тело мухи, которое училось с нуля во время партии';
+    if(fight.brain==='mb-scratch'&&typeof Worker==='undefined'){fightMsg('Этот браузер не умеет учить в фоне — выбери «Мозг мухи · обучен».');return}
+    net=networkOf(newLearner(game),game)}
+  else
   // Муха учится прямо во время партии — с твоего первого хода, свежая, с нуля.
   // Без фоновых потоков учиться негде — тогда против тебя готовая муха (её надо загрузить: говорим об этом).
   if(typeof Worker!=='undefined'){net=networkOf(newLearner(game),game);fight.kind='learning';fight.who='муха, которая училась прямо во время партии';fight.iqStart=null;fight.iqEnd=null}
@@ -297,18 +313,19 @@ async function fightOpen(from,game=fight.game){
   else{fightMsg('Этот браузер не умеет учить муху в фоне — выбери Неон Линии.');return}
   fight.L=newLearner(game);setNetwork(fight.L,net,game);
   const seed=(Math.random()*4294967295)>>>0,g=fightStart(seed,from,game);
-  Object.assign(fight,{state:'ready',from,player:g.player,fly:g.fly,sel:-1,moves:0,flyMoves:0,flyDone:false,t0:0});
+  Object.assign(fight,{state:'ready',from,player:g.player,fly:g.fly,sel:-1,moves:0,flyMoves:0,flyDone:false,t0:0,mbMs:[]});
   fight.tp=game==='tetcolor'?{...g.player.piece,colors:g.player.piece.colors.slice()}:null;
   makeViews();drawBoards();markSel();fightScores();showTabs();
   $('fightEnd').hidden=true;$('fightQuit').hidden=true;$('tetControls').hidden=game!=='tetcolor';
-  $('fightClock').textContent=clock(FIGHT_MS);$('fightClock').parentElement.classList.remove('low');$('fightFlyWho').textContent=fight.kind==='learning'?'муха':'готовая муха';fightIq();
+  $('fightClock').textContent=clock(FIGHT_MS);$('fightClock').parentElement.classList.remove('low');$('fightFlyWho').textContent=isMB()?'мозг мухи':fight.kind==='learning'?'муха':'готовая муха';fightIq();
   $('fightStartOpts').hidden=false;$('fightMiddle').textContent=from==='middle'?'Начать с начала':'Начать с середины игры';
   fightMsg(game==='tetcolor'?(from==='middle'?'Середина партии: стакан у вас один и тот же. ◀ ▶ — сдвиг, ⟳ — цвета, ⤓ — бросить.':`◀ ▶ — сдвиг, ⟳ — перекрутить цвета, ⤓ — бросить${matchMedia('(pointer:fine)').matches?' (или ← → ↑ и пробел)':''}. Минута пойдёт с первого нажатия.`)
     :(from==='middle'?'Середина партии: доска у вас одна и та же. Тапни шар, потом пустую клетку.':'Тапни шар, потом пустую клетку. Минута пойдёт с первого хода.'));
 }
 // Начало матча — первый ход (Линии) или первое нажатие (Тетколор): часы, учёба мухи с нуля, счётчик.
 function beginMatch(){
-  fight.state='playing';fight.t0=performance.now();tickFight();$('fightStartOpts').hidden=true;$('fightQuit').hidden=false;showTabs();
+  fight.state='playing';fight.t0=performance.now();tickFight();$('fightStartOpts').hidden=true;$('fightQuit').hidden=false;showTabs();showBrain();
+  if(fight.kind==='mb-scratch')startMB();
   if(fight.kind==='learning'){stopRun();if(fight.game==='lines')fly.L=newLearner();fight.L=newLearner(fight.game);start(true,fight.game)}
   fightIq();track('fight-start',{from:fight.from,fly:fight.kind,game:fight.game});
   if(fight.game==='tetcolor')fight.gTimer=setTimeout(tetGravity,fight.player.gravityMs());
@@ -323,6 +340,9 @@ function tickFight(){
 // ход мухи после твоего: ход за ходом
 function flyAnswer(){
   if(fight.flyDone)return;
+  if(isMB()){const tet=fight.game==='tetcolor',m=mbMove(fight.mbFly,fight.fly,fight.game);if(m){fight.flyMoves++;fight.mbMs.push(m.ms);
+      if(tet)fight.flyView.draw(fight.fly.board,null);else fight.flyView.draw(pack(fight.fly.board),{from:m.from[1]*9+m.from[0],to:m.to[1]*9+m.to[0],fading:wildFading(fight.fly)})}
+    if(!m||(tet?fight.fly.gameOver:!playerCanMove(fight.fly)))fight.flyDone=true;return}
   if(fight.game==='tetcolor'){const m=tetFlyMove(fight.L,fight.fly);if(m){fight.flyMoves++;fight.flyView.draw(fight.fly.board,null)}if(!m||fight.fly.gameOver)fight.flyDone=true;return}
   const m=flyMove(fight.L,fight.fly,SENSORS);if(m){fight.flyMoves++;fight.flyView.draw(pack(fight.fly.board),{from:m.from[1]*9+m.from[0],to:m.to[1]*9+m.to[0],fading:wildFading(fight.fly)})}if(!m||!playerCanMove(fight.fly))fight.flyDone=true;
 }
@@ -368,7 +388,7 @@ function tetLand(){
 function fightEnd(reason){
   if(fight.state==='over'||fight.state==='off')return;
   clearTimeout(fight.gTimer);
-  const played=fight.state==='playing';fight.state='over';fight.sel=-1;markSel();showTabs();
+  stopMB();const played=fight.state==='playing';fight.state='over';showBrain();fight.sel=-1;markSel();showTabs();
   const you=fight.player.score,fl=fight.fly.score,sec=fight.t0?Math.round((performance.now()-fight.t0)/1000):0,tet=fight.game==='tetcolor';
   $('fightVerdict').textContent=you>fl?`Ты сильнее мухи на ${you-fl}`:fl>you?`Муха сильнее на ${fl-you}`:'Ничья';
   fight.iqStart=fight.iqStart??run.iq[0]??null;fight.iqEnd=run.iq.at(-1)??null;
@@ -384,6 +404,18 @@ addEventListener('keydown',e=>{
   if(fight.game!=='tetcolor'||(fight.state!=='ready'&&fight.state!=='playing')||e.target.closest?.('input,textarea'))return;
   const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'cycle',ArrowDown:'down',' ':'drop'};if(!map[e.key])return;e.preventDefault();tetAct(map[e.key]);
 });
+// Выбор мозга-соперника (до первого хода).
+const BRAINS=[['brainNet','net'],['brainMbReady','mb-ready'],['brainMbScratch','mb-scratch']];
+function showBrain(){for(const[id,b]of BRAINS){const el=$(id);el.classList.toggle('on',fight.brain===b);el.setAttribute('aria-selected',String(fight.brain===b));el.disabled=fight.state==='playing'}
+  document.body.classList.toggle('mb',isMB());  $('leadNet').hidden=isMB();$('leadMB').hidden=!isMB();$('mbProofOpen').hidden=!isMB()}
+for(const[id,b]of BRAINS)$(id).addEventListener('click',()=>{if(fight.state==='playing')return;fight.brain=b;try{localStorage.setItem('muha-brain',b)}catch{}track('fight-brain',{brain:b});fightOpen('begin')});
+// Учёба «с нуля» в фоне: веса приходят раз в 0,7 с, муха в поединке ходит текущими.
+function startMB(){stopMB();const w=new Worker(new URL('./muha/mb-worker.js?v=2',import.meta.url),{type:'module'});fight.mbW=w;fight.mbInfo={...fight.mbInfo,episode:0,recent:[]};
+  w.onmessage=e=>{const m=e.data;if(m.type!=='mbw'||fight.mbW!==w)return;fight.mbFly.w=m.w;Object.assign(fight.mbInfo,{episode:m.episode,elapsed:m.elapsed,recent:[...(fight.mbInfo.recent||[]),...(m.scores||[])].slice(-10)});fightIq()};
+  w.onerror=fail;w.postMessage({cmd:'train',game:fight.game,ms:55000,v:MB_V})}
+function stopMB(){if(fight.mbW){fight.mbW.terminate();fight.mbW=null}}
+$('mbProofOpen').addEventListener('click',async()=>{try{await loadMB()}catch{return}$('mbProofBody').innerHTML=proofHTML(fight.game);$('mbProofTitle').textContent=`Доказательство · ${fight.game==='tetcolor'?'Тетколор':'Неон Линии'}`;$('mbProof').showModal();track('mb-proof',{game:fight.game})});
+$('mbProofClose').addEventListener('click',()=>$('mbProof').close());
 for(const[id,g]of[['gameLines','lines'],['gameTet','tetcolor']])$(id).addEventListener('click',()=>{
   if(fight.state==='playing')return;try{localStorage.setItem('muha-game',g)}catch{}fightOpen('begin',g);$('arena').scrollIntoView({block:'start'});
 });
@@ -395,7 +427,7 @@ $('fightQuit').addEventListener('click',()=>{
   // Поединок идёт — выход обрывает его, спрашиваем (свод, п.29а); до первого хода и после итога — сразу.
   if(fight.state==='playing'&&confirm('Закончить матч? Он ещё идёт — результат пропадёт.'))fightEnd('quit');
 });
-window.__muha.fight=()=>({tp:fight.tp?{x:fight.tp.x,y:fight.tp.y,colors:fight.tp.colors.join('')}:null,game:fight.game,iqStart:fight.iqStart,iqEnd:fight.iqEnd,iqNow:run.iq.at(-1)??null,state:fight.state,from:fight.from,kind:fight.kind,you:fight.player?.score,fly:fight.fly?.score,moves:fight.moves,flyMoves:fight.flyMoves,
+window.__muha.fight=()=>({brain:fight.brain,mbMs:fight.mbMs||[],mbInfo:fight.mbInfo||null,tp:fight.tp?{x:fight.tp.x,y:fight.tp.y,colors:fight.tp.colors.join('')}:null,game:fight.game,iqStart:fight.iqStart,iqEnd:fight.iqEnd,iqNow:run.iq.at(-1)??null,state:fight.state,from:fight.from,kind:fight.kind,you:fight.player?.score,fly:fight.fly?.score,moves:fight.moves,flyMoves:fight.flyMoves,
   legal:(()=>{if(!fight.player||fight.game!=='lines')return null;const m=legalMoves(fight.player.board)[0];return m?[m.from[1]*9+m.from[0],m.to[1]*9+m.to[0]]:null})()});
 
 // ── кнопки ──

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Monomakh-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=6">
 <!-- Счётчик сайта. Заход с ?test не уходит вовсе: функция перед отправкой его отменяет
      (свод, п.30 — проверочное не оседает в боевых данных). -->
 <script>window.pulseFilter=function(type,payload){return new URLSearchParams(location.search).has('test')?null:payload}</script>
@@ -16,7 +16,7 @@
 <!-- Ранний тап не теряется (свод, п.7р; Глаза 03.10: кнопка видна раньше, чем привязан обработчик).
      Пока модули грузятся, нажатие запоминается и кнопка говорит, что ждёт; app.js выполнит его сам. -->
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-early]');if(!b||window.__muhaReady)return;e.preventDefault();window.__muhaEarly=b.id;b.dataset.label=b.textContent;b.textContent='Загружаю муху…';b.classList.add('pending')},true)</script>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=3"></script>
 </head>
 <body data-view="fight">
 <!-- Один экран (Сергей 22.10: «скролл вертикальный, как я ненавижу»). Сверху — выход, название,
@@ -51,10 +51,17 @@
         <button type="button" role="tab" id="gameLines" class="on" aria-selected="true">Неон Линии</button>
         <button type="button" role="tab" id="gameTet" aria-selected="false">Тетколор</button>
       </div>
+      <!-- Какой мозг играет против тебя (решение Сергея/Рта 21.11): маленькая сеть или грибовидное тело настоящей мухи. -->
+      <div class="game-tabs brain-tabs" role="tablist" aria-label="Какой мозг играет">
+        <button type="button" role="tab" id="brainNet" aria-selected="true">Сеть<small>40 нейронов</small></button>
+        <button type="button" role="tab" id="brainMbReady" aria-selected="false">Мозг мухи<small>обучен</small></button>
+        <button type="button" role="tab" id="brainMbScratch" aria-selected="false">Мозг мухи<small>с нуля</small></button>
+      </div>
       <div class="board mini" id="fightFlyBoard" role="img" aria-label="Поле мухи в поединке"></div>
       <!-- «Ум мухи» — мера Школы v53 её текущей сети: в начале матча → сейчас. Растёт, пока она учится. -->
       <div class="arena-iq"><small>ум мухи</small><b id="fightIq">—</b><span class="iq-bar"><i id="fightIqFill"></i></span></div>
-      <p class="lead">Минута в <span id="leadGame">Неон Линии</span>. У мухи <b>40 нейронов</b> — она учится с нуля прямо во время вашей партии, у тебя в браузере.</p>
+      <p class="lead" id="leadNet">Минута в <span id="leadGame">Неон Линии</span>. У мухи <b>40 нейронов</b> — она учится с нуля прямо во время вашей партии, у тебя в браузере.</p>
+      <p class="lead mb-lead" id="leadMB" hidden>Играет <b>грибовидное тело настоящей мухи</b>: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе. <button type="button" class="mb-proof-open" id="mbProofOpen" hidden>Доказать</button></p>
       <!-- Почему языковая модель проигрывает — числами из её записей (заполняется из zapis/llm.json). -->
       <p class="why" id="llmWhy">Языковая модель на 4,7 млрд параметров так не умеет: не учится по ходу игры и путает правила — сдалась в 10 партиях из 10 после 10 незаконных ходов подряд.</p>
       <!-- До первого хода можно переиграть старт: с начала или с середины партии. -->
@@ -112,6 +119,13 @@
   </section>
 </main>
 
+<!-- Окно «доказать» для мозга мухи: числа из прогонов. -->
+<dialog class="help mb-proof" id="mbProof" aria-labelledby="mbProofTitle">
+  <div class="help-in">
+    <div class="help-bar"><h2 id="mbProofTitle">Доказательство</h2><button type="button" class="help-close" id="mbProofClose" aria-label="Закрыть">×</button></div>
+    <div id="mbProofBody"></div>
+  </div>
+</dialog>
 <!-- Окно «?»: всё, что раньше лежало внизу страницы. Прокрутка — только внутри окна. -->
 <dialog class="help" id="help" aria-labelledby="helpTitle">
   <div class="help-in">
@@ -129,6 +143,10 @@
       <p>Мозг — <code>learner.js</code> из Jev Lava Project Brain v53, байт в байт: сеть 48 → <b>40</b> → 1, Q-обучение с повтором опыта (DQN), ускоритель повтора ×12 — штатная настройка Project Brain (1/4/12/32): каждый настоящий ход переигрывается больше раз, новых исходов не выдумывается. Обучение идёт здесь, в твоём браузере, в двух фоновых потоках — без сервера: один учится, второй тем временем меряет «до».</p>
       <p>Что муха видит: 11 чисел о доске и по 10 чисел о каждом законном ходе. <span id="sensorsNote"></span></p>
       <ul id="sensorsList"></ul>
+      <h3>Мозг мухи (грибовидное тело)</h3>
+      <p>Второй соперник — не придуманная сеть, а схема из настоящего мозга. Каждый возможный ход муха «нюхает»: признаки доски включают входные нейроны (PN), от них по связям из коннектома сигнал идёт на 4 064 клетки Кеньона, срабатывают 10% (как при торможении APL), дальше — 97 выходных нейронов памяти (MBON). Ход — тот, что «пахнет» лучше всего. Учатся только 33 496 синапсов клетки Кеньона → MBON: дофамин после хода ослабляет одни и усиливает другие — как у мухи, когда она запоминает запах. Какие выходы ведут к «приближению», а какие к «избеганию», тоже взято из коннектома (какие дофаминовые нейроны на них выходят).</p>
+      <p>Честно: программа перебирает ходы, муха только оценивает. Проводка от носа к клеткам Кеньона тут почти случайна: перемешанная учится так же (кнопка «Доказать»). Знание — в том, какие синапсы памяти изменились.</p>
+      <p>Данные: <b>MaleCNS v1.0</b> — HHMI Janelia FlyEM, Cambridge LMB (MRC), Google; лицензия CC BY 4.0. Схема обучения — по проекту 20fly8 (dtecx, MIT) на FlyWire.</p>
       <h3>Как меряем</h3>
       <p>Главное число — та же проверка, что ведёт дневник Школы Мухи в Project Brain v53: 30 ходов «наугад» (ZERO) и 30 ходов обученной сетью (LEARNED), обучение на это время заморожено. Каждый ход оценивает сама игра — очки/500 плюс то, насколько выстроены ряды; среднее в процентах. Разница больше +3 — «✓ НАУЧИЛАСЬ», как в дневнике. Отличие одно: оба замера начинаются с одного и того же расклада.</p>
       <p>Число в очках — по Evaluation Arena из Project Brain: 50 целых замороженных партий на каждую сторону на одних и тех же зёрнах случая; плюс необученная сеть — проверка, что очки дают не датчики, а обучение. Критерии арены: среднее выше, медиана выше, линий не меньше, незаконных ходов не больше. Чего нет из арены: повтора после перезапуска — здесь всё идёт за одну минуту в одном браузере.</p>
