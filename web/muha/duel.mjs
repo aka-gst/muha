@@ -16,7 +16,7 @@ function srcFor(who){const base=S.game==='lines'?'/lines/':'/tetcolor/';const p=
 function fit(f){const box=f.parentElement.getBoundingClientRect();let vw=box.width,vh=box.height;
   // широкая низкая ячейка: его страница высотой 560 и шириной по ячейке, но не уже 960 — уже 900 Тетколор считает себя телефоном лёжа
   // и закрывается «поверни телефон» (так было на Маке Сергея 1000×600 CSS-пикселей, 21.11)
-  if(vh<600||vw<360){[vw,vh]=box.width/box.height<1?[390,780]:[Math.max(960,box.width*560/box.height),560]}
+  if(vh<600||vw<360){[vw,vh]=box.width/box.height<1?[390,Math.max(640,box.height*390/box.width)]:[Math.max(960,box.width*560/box.height),560]}
   const k=Math.min(box.width/vw,box.height/vh);f.style.width=vw+'px';f.style.height=vh+'px';f.style.transform=k<1?`scale(${k})`:'';
   f.style.left=Math.max(0,(box.width-vw*k)/2)+'px';f.dataset.scale=k.toFixed(3)}
 function fitFly(){fit($('fYou'));fit($('fFly'))}
@@ -41,11 +41,12 @@ async function tetLoop(tok){const f=$('fFly');let done=-1;
     for(let n=0;n<8;n++){const cur=hookOf(f).state();if(cur.pieces!==done||cur.piece.x===x)break;hookOf(f).move(Math.sign(x-cur.piece.x));await sleep(KEY_MS)}
     if(hookOf(f).state().pieces===done)hookOf(f).hardDrop();S.moves++;await sleep(KEY_MS)}}
 // ── матч ──
-function setGame(g){if(S.state==='playing')return;think('ждёт старта');S.game=g;document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
+function setGame(g){if(S.state==='playing')return;think('ждёт старта');setTimeout(showPad,0);S.game=g;document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
   $('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent='СТАРТ'}
 async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent='ЖДУ…';
   try{await loadMB();S.fly=newMBFly(S.game,{trained:true});const [hy,hf]=await Promise.all([waitHook($('fYou')),waitHook($('fFly'))]);hy.start();hf.start()}
   catch(e){$('note').textContent='Поединок не начался: '+(e?.message||e);$('go').disabled=false;$('go').textContent='СТАРТ';return}
+  document.body.classList.add('playing');
   Object.assign(S,{state:'playing',t0:performance.now(),moves:0,flyMs:[],token:S.token+1});$('go').disabled=false;$('go').textContent='СДАТЬСЯ';
   for(const b of [$('gLines'),$('gTet')])b.disabled=true;try{$('fYou').contentWindow.focus()}catch{}
   tick();(S.game==='lines'?linesLoop:tetLoop)(S.token).catch(e=>{console.warn(e);$('note').textContent='Муха споткнулась: '+(e?.message||e)})}
@@ -53,17 +54,20 @@ function scores(){const a=hookOf($('fYou'))?.state(),b=hookOf($('fFly'))?.state(
 function tick(){if(S.state!=='playing')return;const s=scores(),left=Math.max(0,MATCH_MS-(performance.now()-S.t0));$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
   const sec=Math.ceil(left/1000);$('clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
   if(left<=0||(s.youOver&&s.flyOver))return finish(left<=0?'time':'both');S.timer=setTimeout(tick,200)}
-function finish(reason){if(S.state!=='playing')return;S.state='over';clearTimeout(S.timer);const s=scores();$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
+function finish(reason){if(S.state!=='playing')return;S.state='over';document.body.classList.remove('playing');clearTimeout(S.timer);const s=scores();$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
   for(const b of [$('gLines'),$('gTet')])b.disabled=false;$('go').textContent='СТАРТ';
   const ms=S.flyMs.slice().sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:0;
   $('verdict').textContent=s.you>s.fly?`Ты сильнее мухи на ${s.you-s.fly}`:s.fly>s.you?`Муха сильнее на ${s.fly-s.you}`:'Ничья';
   $('detail').textContent=`${reason==='time'?'Минута вышла':reason==='quit'?'Ты сдался':'Обе партии окончены'}: ты ${s.you}, муха ${s.fly}. Ходов мухи: ${S.moves}, думала над ходом ${Math.round(med)} мс.`;
   window.__duelReport={reason,...s,flyMoves:S.moves,thinkMedianMs:med};$('end').showModal()}
+// Свои стрелки для Тетколора: сенсорный экран лёжа (в этой раскладке у его игры их нет). Жмут его же move/cycle/hardDrop.
+function showPad(){$('pad').hidden=!(S.game==='tetcolor'&&matchMedia('(pointer:coarse)').matches&&matchMedia('(min-aspect-ratio:1/1)').matches)}
+for(const b of $('pad').querySelectorAll('button'))b.onclick=()=>{const h=hookOf($('fYou'));if(!h||S.state!=='playing')return;const k=b.dataset.k;if(k==='left')h.move(-1);else if(k==='right')h.move(1);else if(k==='cycle')h.cycle();else h.hardDrop()};
 $('gLines').onclick=()=>setGame('lines');$('gTet').onclick=()=>setGame('tetcolor');
 $('go').onclick=()=>S.state==='playing'?(confirm('Сдаться? Партия ещё идёт.')&&finish('quit')):start();
 $('again').onclick=()=>{$('end').close();setGame(S.game)};$('close').onclick=()=>$('end').close();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm('Уйти на сайт? Поединок ещё идёт — он пропадёт.'))e.preventDefault()};
 // «← Назад»: туда, откуда пришёл, если это наш сайт; иначе на главную.
 $('back').onclick=e=>{if(S.state==='playing'&&!confirm('Уйти? Поединок ещё идёт — он пропадёт.')){e.preventDefault();return}let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch{}if(same&&history.length>1){e.preventDefault();history.back()}};
-addEventListener('resize',fitFly);setGame(S.game);setTimeout(fitFly,0);
+addEventListener('resize',()=>{fitFly();showPad()});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame};

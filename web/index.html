@@ -9,8 +9,8 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=4">
-<script type="module" src="muha/duel.mjs?v=5"></script>
+<link rel="stylesheet" href="duel.css?v=6">
+<script type="module" src="muha/duel.mjs?v=6"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -24,14 +24,19 @@
   <div class="score fly"><small>муха</small><b id="sFly">0</b></div>
 </header>
 <main class="arena">
-  <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div></section>
+  <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div>
+    <!-- До старта рамки закрыты шторкой: старт один — сверху; заставки «НАЧАТЬ/СТАРТ» его игр не видны. -->
+    <div class="cover" id="coverYou"><b>Твоё поле</b><span>Жми СТАРТ сверху — минута пойдёт у обоих сразу</span></div>
+    <!-- Тетколор на сенсорном экране лёжа: у его игры в этой раскладке нет экранных стрелок — даём свои, они жмут его же клавиши. -->
+    <div class="pad" id="pad" hidden><button type="button" data-k="left" aria-label="Влево">◀</button><button type="button" data-k="cycle" aria-label="Цвета">⟳</button><button type="button" data-k="right" aria-label="Вправо">▶</button><button type="button" data-k="drop" aria-label="Бросить">⤓</button></div>
+  </section>
   <section class="side">
-    <div class="slot fly"><div class="label">МУХА · грибовидное тело<span id="think">ждёт старта</span></div><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
+    <div class="slot fly"><div class="label">МУХА · грибовидное тело<span id="think">ждёт старта</span></div><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div><div class="cover" id="coverFly"><b>Поле мухи</b></div></div>
     <div class="games" role="tablist" aria-label="Игра">
       <button type="button" role="tab" id="gLines" aria-selected="true">Неон Линии</button>
       <button type="button" role="tab" id="gTet" aria-selected="false">Тетколор</button>
     </div>
-    <p class="note" id="note"><b class="what-m">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</b> Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.</p>
+    <p class="note" id="note"><b class="what-m">Сверху играешь ты, снизу — мозг мухи. Минута. Кто больше.</b> Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.</p>
   </section>
 </main>
 <dialog id="end"><h2 id="verdict"></h2><p id="detail"></p><div class="row"><button type="button" id="again">Ещё раз</button><button type="button" id="close">Закрыть</button></div></dialog>
