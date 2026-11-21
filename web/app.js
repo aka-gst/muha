@@ -7,7 +7,7 @@ import {fightStart,flyMove,playerCanMove} from './muha/fight.mjs';
 import {W as TW,H as TH,cells as tcells,canPlace as tcanPlace} from './muha/tet-sim.mjs';
 import {tetFlyMove} from './muha/tet-env.mjs';
 import {legalMoves} from './flybrain/lines-rules.mjs';
-import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=3';
+import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=4';
 import {EVAL_SEEDS,summarize,arenaCriteria,newLearner,setNetwork,schoolVerdict,networkOf} from './muha/protocol.mjs';
 
 const Q=new URLSearchParams(location.search);
@@ -468,3 +468,6 @@ if(window.__muhaEarly){const b=$(window.__muhaEarly);if(b){b.textContent=b.datas
 flyNewGame();
 setInterval(()=>{if(!document.hidden)flyStep()},260);
 loadLlm();
+
+// Ссылка на поединок в настоящих играх — только если рядом есть его Линии (на сайте aka-gst.ru); в сборке для друга их нет.
+fetch('/lines/',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)$('viewReal').hidden=false}).catch(()=>{});

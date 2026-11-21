@@ -625,3 +625,9 @@ body.mb .arena-side .why{display:none}
   body.tet.mb .board.big.tet{height:max(9.3rem,calc(100dvh - 38rem))}
   body[data-brain="mb-ready"] .arena-iq{display:none}
 }
+
+/* «Настоящие игры» — ссылка в ряду видов, того же размера и вида, что кнопки. */
+.views .view-link{min-height:44px;padding:0 1em;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid #ff6b8a;background:#000;color:#ffc2cf;font:500 .8rem/1.2 var(--term);letter-spacing:.04em;text-decoration:none}
+.views .view-link[hidden]{display:none}
+@media (max-aspect-ratio:1/1){.views .view-link{padding:0 .4em;font-size:.75rem}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.views .view-link{font-size:.72rem;padding:0 .5em}}

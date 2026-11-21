@@ -31,3 +31,10 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
   .games{grid-template-columns:1fr}.games button{min-height:40px;font-size:12px}
   .note{font-size:10px;line-height:1.25}
 }
+
+/* Телефон лёжа: твоё поле шире, шапка ниже, подпись мельче. */
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  :root{--bar:48px}.bar{padding:2px 8px}.bar h1{font-size:15px}
+  .arena{grid-template-columns:66fr 34fr;gap:6px;padding:4px}
+  .games button{min-height:44px}.note{font-size:10px;line-height:1.2}
+}

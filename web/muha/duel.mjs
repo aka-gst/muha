@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly} from './mb-ui.mjs?v=2';import {TET,LINES} from './mb-noses.mjs?v=2';import {canPlace} from './tet-sim.mjs';
+import {loadMB,newMBFly} from './mb-ui.mjs?v=4';import {TET,LINES} from './mb-noses.mjs?v=2';import {canPlace} from './tet-sim.mjs';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const S={game:Q.get('game')==='tetcolor'?'tetcolor':'lines',state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
@@ -12,7 +12,8 @@ function srcFor(who){const base=S.game==='lines'?'/lines/':'/tetcolor/';const p=
 // Его страница рисуется в «родном» размере и целиком уменьшается под ячейку: на ячейке ниже 600 или уже 360 —
 // телефонный 390×780 (узкая) или 1000×700 (широкая); иначе — в натуральную величину.
 function fit(f){const box=f.parentElement.getBoundingClientRect();let vw=box.width,vh=box.height;
-  if(vh<600||vw<360){[vw,vh]=box.width/box.height<1?[390,780]:[1000,700]}
+  // широкая низкая ячейка (телефон лёжа): его страница высотой 560 и шириной по ячейке — уменьшение ~0.6, а не 0.4
+  if(vh<600||vw<360){[vw,vh]=box.width/box.height<1?[390,780]:[Math.max(700,box.width*560/box.height),560]}
   const k=Math.min(box.width/vw,box.height/vh);f.style.width=vw+'px';f.style.height=vh+'px';f.style.transform=k<1?`scale(${k})`:'';
   f.style.left=Math.max(0,(box.width-vw*k)/2)+'px';f.dataset.scale=k.toFixed(3)}
 function fitFly(){fit($('fYou'));fit($('fFly'))}

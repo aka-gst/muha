@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Monomakh-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <!-- Ранний тап не теряется (свод, п.7р; Глаза 03.10: кнопка видна раньше, чем привязан обработчик).
      Пока модули грузятся, нажатие запоминается и кнопка говорит, что ждёт; app.js выполнит его сам. -->
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-early]');if(!b||window.__muhaReady)return;e.preventDefault();window.__muhaEarly=b.id;b.dataset.label=b.textContent;b.textContent='Загружаю муху…';b.classList.add('pending')},true)</script>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </head>
 <body data-view="fight">
 <!-- Один экран без вертикального скролла. Сверху — выход, название,
@@ -23,6 +23,8 @@
   <div class="views" role="tablist" aria-label="Что на экране">
     <button type="button" role="tab" id="viewFight" aria-selected="true">Ты против мухи</button>
     <button type="button" role="tab" id="viewWatch" aria-selected="false">Муха против нейросети</button>
+    <!-- Поединок в настоящих играх (его Линии и Тетколор). Виден только там, где рядом есть /lines/ — на сайте. -->
+    <a class="view-link" id="viewReal" href="poedinok/" hidden>Настоящие игры</a>
   </div>
   <button type="button" class="help-open" id="helpOpen" aria-haspopup="dialog" aria-label="Как это устроено">?</button>
 </div></div>

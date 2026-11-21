@@ -3,7 +3,7 @@ import {fromData,MBFly,wFromB64} from './mb-fly.mjs?v=2';import {TET,LINES} from
 import {act as tetAct} from './tet-env.mjs';import {act as linesAct} from './neon-env.mjs';
 export const MB_V=1;
 let DATA=null,MB=null;
-export async function loadMB(){if(!DATA){const t0=performance.now();const r=await fetch(`muha/mb-data.json?v=${MB_V}`);if(!r.ok)throw new Error(`mb-data ${r.status}`);
+export async function loadMB(){if(!DATA){const t0=performance.now();const r=await fetch(new URL(`./mb-data.json?v=${MB_V}`,import.meta.url));if(!r.ok)throw new Error(`mb-data ${r.status}`);
   const txt=await r.text();DATA=JSON.parse(txt);MB=fromData(DATA.circuit);DATA.loadMs=performance.now()-t0;DATA.bytes=txt.length}return DATA}
 export const gameKey=g=>g==='tetcolor'?'tetcolor':'lines';
 export function newMBFly(game,{trained}){const N=game==='tetcolor'?TET:LINES,f=new MBFly(MB,{channels:N.channels,seed:(Math.random()*1e9)>>>0});
