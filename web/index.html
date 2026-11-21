@@ -9,46 +9,49 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=10">
+<link rel="stylesheet" href="duel.css?v=11">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=9"></script>
+<script type="module" src="muha/duel.mjs?v=10"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
      Слева ходишь ты, справа — мозг мухи теми же тапами и клавишами. Партии в поединке не трогают его сохранение и лидерборд (?fly). -->
 <header class="bar">
-  <a class="nav" id="back" href="/">← Назад</a>
-  <a class="nav home" id="home" href="/">НА САЙТ</a>
-  <p class="what">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</p>
-  <div class="score"><small>ты</small><b id="sYou">0</b></div>
-  <div class="clock"><b id="clock">1:00</b><button type="button" id="go">СТАРТ</button></div>
-  <div class="score fly"><small>муха</small><b id="sFly">0</b></div>
+  <a class="nav home" id="home" href="/" data-t="home">НА САЙТ</a>
+  <button type="button" class="nav lang" id="lang" data-t="langBtn" data-t-aria="langAria">EN</button>
+  <p class="what" data-t="what">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</p>
+  <div class="score"><small data-t="you">ты</small><b id="sYou">0</b></div>
+  <div class="clock"><b id="clock">1:00</b><button type="button" id="go" data-t="start">СТАРТ</button></div>
+  <div class="score fly"><small data-t="fly">муха</small><b id="sFly">0</b></div>
 </header>
 <main class="arena">
   <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div>
-    <!-- До старта рамки закрыты шторкой: старт один — сверху; заставки «НАЧАТЬ/СТАРТ» его игр не видны. -->
-    <div class="cover" id="coverYou"><b>Твоё поле</b><span>Жми СТАРТ сверху — минута пойдёт у обоих сразу</span></div>
-    <!-- Тетколор на сенсорном экране лёжа: у его игры в этой раскладке нет экранных стрелок — даём свои, они жмут его же клавиши. -->
-    <div class="pad" id="pad" hidden><button type="button" data-k="left" aria-label="Влево">◀</button><button type="button" data-k="cycle" aria-label="Цвета">⟳</button><button type="button" data-k="right" aria-label="Вправо">▶</button><button type="button" data-k="drop" aria-label="Бросить">⤓</button></div>
+    <!-- До старта (и после партии) поле закрыто шторкой: на ней выбор игры и мухи; заставки «НАЧАТЬ/СТАРТ» его игр под ней не видны. -->
+    <div class="cover" id="coverYou">
+      <div class="pick" id="pick">
+        <b data-t="coverYou">Твоё поле</b>
+        <div class="seg" role="tablist" aria-label="Игра"><button type="button" role="tab" id="gLines" aria-selected="true" data-t="lines">Неон Линии</button><button type="button" role="tab" id="gTet" aria-selected="false" data-t="tetcolor">Тетколор</button></div>
+        <div class="seg sila" role="radiogroup" aria-label="Муха"><button type="button" role="radio" data-s="novorozhdennaya" aria-checked="false" data-t="newborn">Новорождённая</button><button type="button" role="radio" data-s="obuchennaya" aria-checked="true" data-t="trained">Обученная</button></div>
+        <span data-t="coverHint">Выбери игру и муху, жми СТАРТ — минута пойдёт у обоих сразу</span>
+        <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details>
+      </div>
+      <div class="timeup" id="timeup"><b data-t="timeUp">Твоя минута вышла</b><span data-t="timeUpHint"></span></div>
+    </div>
+    <!-- Тетколор на низком экране лёжа: у его игры в этой раскладке нет экранных стрелок — даём свои, они жмут его же клавиши. -->
+    <div class="pad" id="pad" hidden><button type="button" data-k="left" data-t-aria="padLeft">◀</button><button type="button" data-k="cycle" data-t-aria="padCycle">⟳</button><button type="button" data-k="right" data-t-aria="padRight">▶</button><button type="button" data-k="drop" data-t-aria="padDrop">⤓</button></div>
   </section>
   <section class="side">
-    <!-- Какая муха играет: сила из данных её мозга (замер за минуту) и выбор силы. Над полем, не поверх его логотипа. -->
-    <div class="flyinfo"><p id="flyLine">Муха · загружаю мозг…</p>
-      <div class="sila" role="radiogroup" aria-label="Сила мухи"><button type="button" role="radio" data-s="novorozhdennaya" aria-checked="false">Новорождённая</button><button type="button" role="radio" data-s="obuchennaya" aria-checked="true">Обученная</button></div>
-      <span id="think">ждёт старта</span></div>
-    <div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div><div class="cover" id="coverFly"><b>Поле мухи</b></div></div>
-    <div class="games" role="tablist" aria-label="Игра">
-      <button type="button" role="tab" id="gLines" aria-selected="true">Неон Линии</button>
-      <button type="button" role="tab" id="gTet" aria-selected="false">Тетколор</button>
-    </div>
-    <p class="note" id="note"><b class="what-m">Сверху играешь ты, снизу — мозг мухи. Минута. Кто больше.</b> Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.</p>
+    <!-- Какая муха играет: сила из данных её мозга (замер за минуту). Над полем, не поверх его логотипа. -->
+    <div class="flyinfo"><p id="flyLine">Муха</p><span id="think"></span></div>
+    <div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div><div class="cover" id="coverFly"><b data-t="coverFly">Поле мухи</b></div></div>
+    <p class="note" id="note"></p>
   </section>
 </main>
 <dialog id="end"><h2 id="verdict"></h2><p id="detail"></p>
   <!-- Таблица поединка: облако игр, сервер-судья. В таблицу — топ-5 по разнице «ты − муха» или победа над мухой. -->
   <section id="top" hidden><p id="topNote"></p>
-    <form id="topForm" hidden><input id="topName" maxlength="16" autocomplete="nickname" placeholder="имя для таблицы" aria-label="Имя для таблицы"><button type="submit" id="topSend">В ТОП</button></form>
-    <h3>Топ-10 · <span id="topGame"></span></h3><ol id="topList"></ol></section><div class="row"><button type="button" id="again">Ещё раз</button><button type="button" id="close">Закрыть</button></div></dialog>
+    <form id="topForm" hidden><input id="topName" maxlength="16" autocomplete="nickname" placeholder="имя для таблицы" data-t-ph="namePh" aria-label="Имя для таблицы"><button type="submit" id="topSend" data-t="toTop">В ТОП</button></form>
+    <h3><span data-t="top10">Топ-10</span> · <span id="topGame"></span></h3><ol id="topList"></ol></section><div class="row"><button type="button" id="again" data-t="again">Ещё раз</button><button type="button" id="close" data-t="close">Закрыть</button></div></dialog>
 </body>
 </html>

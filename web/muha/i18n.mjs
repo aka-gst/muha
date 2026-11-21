@@ -1,0 +1,108 @@
+// Язык поединка: все строки страницы — здесь, RU и EN (друг Сергея: «на английском параллельно с русским»).
+// Язык — по navigator.language, переключатель RU/EN в шапке, выбор помнится (localStorage, без него — по браузеру).
+// Его игры (Линии, Тетколор) английского не имеют и НЕ правятся: страница поединка того же адреса сама подменяет
+// видимые русские строки в рамках по словарю RAMKI и следит за перерисовкой (frameEnglish).
+const ru1=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const num=(n,lang)=>Math.round(n).toLocaleString(lang==='en'?'en-US':'ru-RU');
+let LANG=(()=>{try{const v=localStorage.getItem('muha-lang');if(v==='ru'||v==='en')return v}catch{}return /^ru|^uk|^be|^kk/i.test(navigator.language||'')?'ru':'en'})();
+export const lang=()=>LANG;
+export function setLang(v){LANG=v==='en'?'en':'ru';try{localStorage.setItem('muha-lang',LANG)}catch{}document.documentElement.lang=LANG;applyStatic()}
+const D={
+  title:{ru:'Муха против тебя',en:'You vs a fly'},
+  home:{ru:'НА САЙТ',en:'MAIN SITE'},
+  langBtn:{ru:'EN',en:'RU'},langAria:{ru:'Switch to English',en:'Переключить на русский'},
+  what:{ru:'Слева играешь ты, справа — мозг мухи. Минута. Кто больше.',en:'You play on the left, a fly’s brain on the right. One minute. Higher score wins.'},
+  whatM:{ru:'Сверху ты, снизу мозг мухи. Минута. Кто больше.',en:'You on top, a fly’s brain below. One minute. Higher score wins.'},
+  you:{ru:'ты',en:'you'},fly:{ru:'муха',en:'fly'},
+  start:{ru:'СТАРТ',en:'START'},wait:{ru:'ЖДУ…',en:'WAIT…'},giveUp:{ru:'СДАТЬСЯ',en:'GIVE UP'},
+  coverYou:{ru:'Твоё поле',en:'Your board'},coverHint:{ru:'Выбери игру и муху, жми СТАРТ — минута пойдёт у обоих сразу',en:'Pick a game and a fly, press START — the minute starts for both of you'},
+  coverFly:{ru:'Поле мухи',en:'The fly’s board'},
+  timeUp:{ru:'Твоя минута вышла',en:'Your minute is up'},timeUpHint:{ru:'Муха доигрывает свои ходы — счёт сейчас сойдётся',en:'The fly is finishing its moves — the score settles in a moment'},
+  gameLabel:{ru:'Игра',en:'Game'},silaLabel:{ru:'Муха',en:'Fly'},
+  lines:{ru:'Неон Линии',en:'Neon Lines'},tetcolor:{ru:'Тетколор',en:'Tetcolor'},
+  newborn:{ru:'Новорождённая',en:'Newborn'},trained:{ru:'Обученная',en:'Trained'},
+  more:{ru:'подробнее',en:'more'},
+  about:{ru:'Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS. Учатся только синапсы памяти, их двигает дофамин. Проводка от носа почти случайна — так и в природе.',
+    en:'The player is the mushroom body of a real fly: 4,064 Kenyon cells from the MaleCNS connectome. Only the memory synapses learn, driven by dopamine. The wiring from the nose is almost random — as in nature.'},
+  flyLoading:{ru:'Муха · загружаю мозг…',en:'Fly · loading the brain…'},
+  flyBroken:{ru:'Муха · мозг не загрузился: ',en:'Fly · the brain did not load: '},
+  flyTrained:{ru:(g,m)=>`Муха · <b>обучена ${num(g,'ru')} ${ru1(g,'партию','партии','партий')}</b> · обычно ${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,
+    en:(g,m)=>`Fly · <b>trained on ${num(g,'en')} games</b> · usually ${num(m,'en')} points a minute`},
+  flyNewborn:{ru:m=>`Муха · <b>новорождённая: не обучена, играет с нуля</b> · обычно ${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,
+    en:m=>`Fly · <b>newborn: untrained, plays from scratch</b> · usually ${num(m,'en')} points a minute`},
+  waiting:{ru:'ждёт старта',en:'waiting for the start'},
+  thinkLines:{ru:(n,ms)=>`оценила ${n} ${ru1(n,'ход','хода','ходов')} за ${ms} мс — берёт лучший по своей памяти`,en:(n,ms)=>`weighed ${n} moves in ${ms} ms — takes the best one it remembers`},
+  thinkTet:{ru:(n,ms)=>`оценила ${n} ${ru1(n,'постановку','постановки','постановок')} за ${ms} мс — ставит лучшую по своей памяти`,en:(n,ms)=>`weighed ${n} placements in ${ms} ms — drops the best one it remembers`},
+  finishing:{ru:n=>`доигрывает: ${n} ${ru1(n,'ход','хода','ходов')} до конца`,en:n=>`finishing: ${n} ${n===1?'move':'moves'} left`},
+  notStarted:{ru:'Поединок не начался: ',en:'The duel did not start: '},stumbled:{ru:'Муха споткнулась: ',en:'The fly stumbled: '},
+  youWin:{ru:d=>`Ты сильнее мухи на ${d}`,en:d=>`You beat the fly by ${d}`},flyWins:{ru:d=>`Муха сильнее на ${d}`,en:d=>`The fly wins by ${d}`},draw:{ru:'Ничья',en:'Draw'},
+  rTime:{ru:'Минута вышла',en:'Time’s up'},rQuit:{ru:'Ты сдался',en:'You gave up'},rBoth:{ru:'Обе партии окончены',en:'Both games are over'},
+  detail:{ru:(r,y,f,n,ms)=>`${r}: ты ${y}, муха ${f}. Ходов мухи: ${n}, думала над ходом ${ms} мс.`,en:(r,y,f,n,ms)=>`${r}: you ${y}, fly ${f}. Fly moves: ${n}, thinking per move: ${ms} ms.`},
+  again:{ru:'Ещё раз',en:'Play again'},close:{ru:'Закрыть',en:'Close'},
+  confirmGiveUp:{ru:'Сдаться? Партия ещё идёт.',en:'Give up? The game is still on.'},
+  confirmLeave:{ru:'Уйти на сайт? Поединок ещё идёт — он пропадёт.',en:'Leave for the site? The duel is still on and will be lost.'},
+  top10:{ru:'Топ-10',en:'Top 10'},toTop:{ru:'В ТОП',en:'ADD ME'},namePh:{ru:'имя для таблицы',en:'name for the table'},
+  topNewborn:{ru:'С новорождённой — тренировка: в таблицу идут поединки с обученной мухой.',en:'A newborn fly is practice: only duels against the trained fly go into the table.'},
+  topOff:{ru:'Таблица: ',en:'Table: '},topNA:{ru:'недоступна',en:'unavailable'},topDown:{ru:e=>`таблица сейчас недоступна (${e})`,en:e=>`the table is unavailable right now (${e})`},
+  judging:{ru:'Судья пересчитывает партию по ходам…',en:'The judge is replaying your game move by move…'},
+  rejected:{ru:'Судья не принял партию: ',en:'The judge did not accept the game: '},noAnswer:{ru:'нет ответа',en:'no answer'},
+  canWin:{ru:m=>`Ты обыграл муху — запиши себя в таблицу (место ${m}).`,en:m=>`You beat the fly — put yourself in the table (place ${m}).`},
+  canTop:{ru:m=>`Место ${m} — это топ-5, запиши себя.`,en:m=>`Place ${m} — that’s top 5, put yourself in.`},
+  cannot:{ru:(y,f,m)=>`Судья засчитал: ты ${y}, муха ${f}, место ${m}. В таблицу — топ-5 или победа над мухой.`,en:(y,f,m)=>`The judge counted: you ${y}, fly ${f}, place ${m}. The table takes the top 5 or a win over the fly.`},
+  noName:{ru:'без имени',en:'no name'},empty:{ru:'пока пусто — будь первым',en:'empty so far — be the first'},
+  topFail:{ru:'таблица не загрузилась: ',en:'the table did not load: '},
+  saved:{ru:(m,ok)=>`Записано: ${m} место${ok?'':' — имя не прошло фильтр, записано без имени'}.`,en:(m,ok)=>`Saved: place ${m}${ok?'':' — the name did not pass the filter, saved without a name'}.`},
+  notSaved:{ru:'Не записалось: ',en:'Not saved: '},
+  padLeft:{ru:'Влево',en:'Left'},padCycle:{ru:'Цвета',en:'Colours'},padRight:{ru:'Вправо',en:'Right'},padDrop:{ru:'Бросить',en:'Drop'},
+};
+export function t(key,...a){const v=D[key];if(!v)return key;const s=v[LANG]??v.ru;return typeof s==='function'?s(...a):s}
+// Статичные строки страницы: data-t → текст, data-t-aria / data-t-ph — подпись и подсказка.
+export function applyStatic(root=document){
+  for(const el of root.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  for(const el of root.querySelectorAll('[data-t-aria]'))el.setAttribute('aria-label',t(el.dataset.tAria));
+  for(const el of root.querySelectorAll('[data-t-ph]'))el.setAttribute('placeholder',t(el.dataset.tPh));
+  document.title=t('title');}
+
+// ── Его игры по-английски без правки его кода: строки, которые видны в поединке ──
+const RAMKI={
+  'СЧЁТ':'SCORE','ЛУЧШИЙ':'BEST','СЛЕДУЮЩИЕ':'NEXT','РЕКОРДЫ':'RECORDS','УРОВЕНЬ':'LEVEL','ЛУЧШИЙ НА ЭТОМ УСТРОЙСТВЕ':'BEST ON THIS DEVICE',
+  'НОВАЯ ИГРА':'NEW GAME','ЗВУК: ВКЛ':'SOUND: ON','ЗВУК: ВЫКЛ':'SOUND: OFF','? КАК ИГРАТЬ':'? HOW TO PLAY','НА САЙТ':'MAIN SITE',
+  'НЕОН':'NEON','ЛИНИИ':'LINES','РЕТРО-ГОЛОВОЛОМКА · 9×9':'RETRO PUZZLE · 9×9','Нажми «Начать».':'Press “Start”.',
+  'НАЧАТЬ':'START','СТАРТ':'START','ЕЩЁ РАЗ':'PLAY AGAIN','ИГРА ОКОНЧЕНА':'GAME OVER','Выстраивай пять шаров в линию':'Line up five balls',
+  'ПАУЗА':'PAUSE','ПРОДОЛЖИТЬ':'RESUME','КОЛОННА':'COLUMN','ГОРИЗОНТАЛЬНЫЙ БЛОК':'HORIZONTAL BLOCK',
+  'Собери пять одинаковых шаров.':'Line up five of the same colour.','Шарик выбран.':'Ball selected.','Этот шар сейчас сгорает.':'This ball is burning now.',
+  'Сначала выбери шарик.':'Pick a ball first.','Туда нет свободного пути.':'No free path there.','Шарик прыгает по найденному пути…':'The ball hops along the path…',
+  'Появились три новых шарика.':'Three new balls appeared.','Особая фишка в очереди. Смотри, что придёт.':'A special piece is coming. Watch the queue.',
+  'Волшебный шар растаял.':'The magic ball melted.','Камень не сдвинуть. Собери линию рядом.':'A stone won’t move. Clear a line next to it.',
+  'Пришли три шара. Собери первую пятёрку — +50':'Three balls arrived. Make your first five — +50',
+  'Не цепляйся за ход — смотри, что он открывает.':'Don’t cling to a move — see what it opens up.','Спокойный ум замечает свободный путь.':'A calm mind notices the free path.',
+  'Победа начинается с внимания к настоящему ходу.':'Winning starts with attention to this move.','Иногда лучший ход — сначала увидеть всё поле.':'Sometimes the best move is to see the whole board first.',
+  'Отпусти неудачный ход и начни следующий чисто.':'Let a bad move go and start the next one clean.','Терпение освобождает пространство для решения.':'Patience makes room for a solution.',
+  'ВОЛШЕБНЫЙ ШАР':'MAGIC BALL','Подходит к любому цвету. Живёт несколько ходов и тает — последние два мигает.':'Fits any colour. Lives a few moves, then melts — it blinks for the last two.',
+  'БОМБА':'BOMB','Веди её куда хочешь: на месте она сносит всё вокруг себя. Единственное, что убирает камень без линии.':'Move it anywhere: where it lands it blasts everything around. The only way to clear a stone without a line.',
+  'КАМЕНЬ':'STONE','Не двигается и рвёт ряд. Осыплется, если рядом сгорит линия. Или взорви его бомбой.':'Doesn’t move and breaks a row. Crumbles when a line burns next to it. Or blow it up with a bomb.',
+  'Собирай три одинаковых цвета в линию.':'Line up three of the same colour.','Совпадение!':'Match!','Поле переполнено. Попробуй ещё раз.':'The well is full. Try again.',
+  '♫ МУЗЫКА: ВКЛ':'♫ MUSIC: ON','♫ МУЗЫКА: ВЫКЛ':'♫ MUSIC: OFF','◉ ЗВУКИ: ВКЛ':'◉ SOUNDS: ON','○ ЗВУКИ: ВЫКЛ':'○ SOUNDS: OFF',
+  'ЗА ВСЁ ВРЕМЯ':'ALL TIME','пока пусто':'empty so far','ВЛЕВО':'LEFT','ЦВЕТА':'COLOURS','ВПРАВО':'RIGHT','ШАГ':'STEP','БРОСИТЬ':'DROP',
+  'ТАП: ЦВЕТА · ТАЩИ: ← → ПО КЛЕТКАМ · ↓ ВНИЗ':'TAP: COLOURS · DRAG: ← → BY CELLS · ↓ DOWN',
+  '← → движение':'← → move','↑ сменить цвета':'↑ swap colours','↑ бросить':'↑ drop','↓ быстрее':'↓ faster','ПРОБЕЛ бросить':'SPACE drop','ПРОБЕЛ сменить цвета':'SPACE swap colours',
+  '⇄ ПОМЕНЯТЬ':'⇄ SWAP','сменить цвета':'swap colours','бросить':'drop','ПРОБЕЛ':'SPACE','КЛАВИШИ':'KEYS','P / З — продолжить':'P — resume',
+  'КИСЛОТНО!':'ACID!','ВОТ ЭТО ХОД!':'WHAT A MOVE!','НЕОН ГОРИТ!':'NEON’S ON FIRE!','ЖАРА!':'HOT!','ТРИ В РЯД!':'THREE IN A ROW!','90-е ЗВОНЯТ!':'THE 90s ARE CALLING!',
+};
+const RAMKI_RE=[
+  [/^этап (\d+)$/,m=>`stage ${m[1]}`],[/^Линия! \+(\d+)(.*)$/,m=>`Line! +${m[1]}${tail(m[2])}`],
+  [/^Волшебный шар подошёл! \+(\d+), из них 100 за него(.*)$/,m=>`The magic ball fit! +${m[1]}, 100 of it for the ball${tail(m[2])}`],
+  [/^Взрыв! Смело (\d+), \+(\d+)$/,m=>`Boom! Cleared ${m[1]}, +${m[2]}`],[/^Ход отменён, −(\d+)\. Осталось откатов: (\d+)\.$/,m=>`Move undone, −${m[1]}. Undos left: ${m[2]}.`],
+  [/^ЭТАП (\d+)\. Теперь по (\d+) \S+ за ход\.$/,m=>`STAGE ${m[1]}. Now ${m[2]} balls per turn.`],[/^↶ ОТКАТ (\d+) · −(\d+)$/,m=>`↶ UNDO ${m[1]} · −${m[2]}`],
+  [/^Счёт: (\d+)$/,m=>`Score: ${m[1]}`],[/^Каскад ×(\d+)!$/,m=>`Cascade ×${m[1]}!`],[/^КАСКАД ×(\d+)!$/,m=>`CASCADE ×${m[1]}!`],
+  [/^Линия уничтожена: \+(\d+)$/,m=>`Line cleared: +${m[1]}`],[/^УРОВЕНЬ (\d+)!$/,m=>`LEVEL ${m[1]}!`],[/^(\d+) ОЧКОВ!$/,m=>`${m[1]} POINTS!`],
+];
+function tail(s){const m=/^ Камней осыпалось: (\d+)\.$/.exec(s||'');return m?` Stones crumbled: ${m[1]}.`:(s||'')}
+function en(text){const k=text.trim();if(!k||!/[А-ЯЁа-яё]/.test(k))return null;let out=RAMKI[k];
+  if(out===undefined)for(const [re,f] of RAMKI_RE){const m=re.exec(k);if(m){out=f(m);break}}
+  return out===undefined?null:text.replace(k,out)}
+// Подмена в рамке: обход текстовых узлов + наблюдатель за перерисовкой. Непереведённое остаётся как было.
+export function frameEnglish(win){try{const doc=win.document;if(!doc||doc.__muhaEn)return;doc.__muhaEn=true;doc.documentElement.lang='en';
+  const fix=node=>{if(node.nodeType===3){const v=en(node.nodeValue);if(v!==null&&v!==node.nodeValue)node.nodeValue=v;return}
+    if(node.nodeType!==1)return;const w=doc.createTreeWalker(node,4);for(let n=w.nextNode();n;n=w.nextNode()){const v=en(n.nodeValue);if(v!==null&&v!==n.nodeValue)n.nodeValue=v}};
+  fix(doc.body);new win.MutationObserver(list=>{for(const m of list){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(doc.body,{subtree:true,childList:true,characterData:true})}catch{}}

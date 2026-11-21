@@ -1,14 +1,18 @@
-:root{--bg:#000;--ink:#e9dcff;--dust:#9a8fb0;--hex:#a970ff;--ecto:#42ffb0;--line:#3a3150;--bar:56px}
+:root{--bg:#000;--ink:#e9dcff;--dust:#9a8fb0;--hex:#a970ff;--ecto:#42ffb0;--rose:#ff6b8a;--line:#3a3150;--bar:56px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.3 system-ui,sans-serif;overflow:hidden}
+button,.nav{min-height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.5;cursor:default}
+
+/* Шапка: один выход «НА САЙТ», язык, одна фраза, счёт, часы и старт. */
 .bar{display:flex;align-items:center;gap:10px;height:var(--bar);padding:6px 12px;border-bottom:1px solid var(--line)}
-.bar h1{margin:0 auto 0 0;font-size:18px;font-weight:700;white-space:nowrap}
-.nav,.bar button,.games button{min-height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.score{display:flex;flex-direction:column;align-items:center;min-width:52px}.score small{color:var(--dust);font-size:11px}.score b{font-size:22px;color:var(--ecto)}.score.fly b{color:#ff6b8a}
+.bar .lang{min-width:44px;padding:0 8px;color:var(--dust)}
+.bar .what{margin:0 auto 0 4px;font-size:15px;font-weight:600;line-height:1.2}
+.score{display:flex;flex-direction:column;align-items:center;min-width:52px}.score small{color:var(--dust);font-size:11px}.score b{font-size:22px;color:var(--ecto)}.score.fly b{color:var(--rose)}
 .clock{display:flex;align-items:center;gap:8px}.clock b{font-size:22px;min-width:52px;text-align:center}
-#go{border-color:var(--ecto);color:#eafff6}
-/* Поля — его страницы целиком. Каждая рисуется в своём «родном» размере и уменьшается под ячейку (fitFrames в duel.mjs),
-   поэтому его раскладка не ломается и поля не перекрывают друг друга. */
+#go{border-color:var(--ecto);color:#eafff6;min-width:92px}
+
+/* Поля — его страницы целиком. Каждая рисуется в своём «родном» размере и уменьшается под ячейку (fit в duel.mjs). */
 .arena{display:grid;grid-template-columns:58fr 42fr;gap:8px;height:calc(100dvh - var(--bar));padding:8px}
 .side{display:flex;flex-direction:column;gap:6px;min-height:0}
 .slot{position:relative;min-height:0;overflow:hidden;border:1px solid var(--line)}
@@ -16,77 +20,60 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 .frameBox{position:absolute;inset:0}
 .frameBox iframe{position:absolute;left:0;top:0;border:0;background:#000;transform-origin:0 0}
 .slot.fly iframe{pointer-events:none}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.games button[aria-selected="true"]{border-color:var(--hex);box-shadow:inset 0 0 12px -6px var(--hex)}
-.games button:disabled{opacity:.5;cursor:default}
-.note{margin:0;color:var(--dust);font-size:11.5px}
-dialog{border:1px solid var(--hex);background:#000;color:var(--ink);max-width:min(420px,92vw)}dialog::backdrop{background:#000b}
-dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{min-height:44px;border:1px solid var(--hex);background:#000;color:var(--ink);font:600 14px system-ui}
-/* Телефон стоя: твоё поле слева (~62%), муха справа; выбор игры и подпись — под полем мухи. */
-@media (max-aspect-ratio:1/1){
-  :root{--bar:52px}
-  .bar{gap:6px;padding:4px 6px}.bar h1{display:none}.home{margin-right:auto;padding:0 8px;font-size:12px}
-  .arena{grid-template-columns:62fr 38fr;gap:6px;padding:6px}
-  .games{grid-template-columns:1fr}.games button{min-height:44px;font-size:12px}
-  .note{font-size:10px;line-height:1.25}
-}
 
-/* Телефон лёжа: твоё поле шире, шапка ниже, подпись мельче. */
-@media (min-aspect-ratio:1/1) and (max-height:520px){
-  :root{--bar:48px}.bar{padding:2px 8px}.bar h1{font-size:15px}
-  .arena{grid-template-columns:66fr 34fr;gap:6px;padding:4px}
-  .games button{min-height:44px}.note{font-size:10px;line-height:1.2}
-}
+/* Какая муха играет — строка над её полем, и что она сейчас делает. */
+.flyinfo{display:flex;flex-direction:column;gap:2px}
+#flyLine{margin:0;color:#ff9db1;font-size:12.5px;line-height:1.25}#flyLine b{color:#ffd0db}
+#think{color:#d9c7ff;font-size:11px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{margin:0;color:var(--rose);font-size:12px}.note:empty{display:none}
 
-/* Шапка: одна пара «← Назад» / «НА САЙТ» и одна фраза, что происходит. */
-.bar .what{margin:0 auto 0 4px;color:var(--ink);font-size:15px;font-weight:600;line-height:1.2}
-.what-m{display:none;color:var(--ink)}
-@media (max-aspect-ratio:1/1){
-  .bar .what{display:none}.what-m{display:inline}
-  .nav{padding:0 8px;font-size:12px}
-  .bar{gap:4px}
-}
-@media (min-aspect-ratio:1/1) and (max-height:520px){.bar .what{font-size:12px}}
-
-/* Шторка до старта: прячет заставки его игр, старт один — сверху. */
-.cover{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000d;text-align:center;padding:12px}
-.cover b{font-size:18px}.cover span{color:var(--dust);font-size:13px;max-width:28ch}
+/* Шторка до старта и после партии: непрозрачная (его «НАЧАТЬ»/«СТАРТ» под ней не видны), на ней выбор игры и мухи. */
+.cover{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:#000;text-align:center;padding:12px}
+.pick{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(100%,360px)}
+.pick>b,.timeup b{font-size:18px}
+.pick>span,.timeup span{color:var(--dust);font-size:13px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-selected="true"]{border-color:var(--hex);box-shadow:inset 0 0 12px -6px var(--hex)}
+.seg button[aria-checked="true"]{border-color:var(--rose);box-shadow:inset 0 0 12px -6px var(--rose)}
+.about{color:var(--dust);font-size:12px;text-align:left}.about summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.about p{margin:4px 0 0}
+.timeup{display:none;flex-direction:column;gap:6px;max-width:30ch}
+#coverFly{background:#000}#coverFly b{font-size:16px}
 body.playing .cover{display:none}
-/* Свои стрелки Тетколора (сенсорный экран лёжа). */
+/* Твоя минута вышла, муха доигрывает: твоё поле закрыто, чтобы ход после звонка не путал счёт. */
+body.playing.youdone #coverYou{display:flex}body.youdone .pick{display:none}body.youdone .timeup{display:flex}
+
+/* Свои стрелки Тетколора на низком экране лёжа. */
 .pad{position:absolute;z-index:3;left:50%;bottom:6px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,52px);gap:6px}
 .pad[hidden]{display:none}
-.pad button{min-height:48px;border:1px solid #5ff;background:#000c;color:#dff;font:700 20px system-ui}
-.games button{min-height:44px}
-/* Телефон стоя: твоё поле — на всю ширину сверху; муха, выбор игры и подпись — полосой снизу. */
-@media (max-aspect-ratio:1/1){
-  .arena{display:flex;flex-direction:column;gap:6px;padding:6px}
-  .slot.you{flex:1 1 auto;height:auto;min-height:0}
-  .side{flex:0 0 auto;height:min(34vh,240px);display:grid;grid-template-columns:40fr 60fr;grid-template-rows:auto auto 1fr;gap:6px}
-  .side .slot.fly{grid-row:1/4;grid-column:1;height:100%}
-  .side .flyinfo,.side .games,.side .note{grid-column:2}
-  .side .games{grid-template-columns:1fr 1fr;align-self:start}
-  .side .note{overflow:hidden}
-}
+.pad button{min-height:48px;padding:0;border-color:#5ff;background:#000c;color:#dff;font:700 20px system-ui}
 
-/* Какая муха играет: строка силы и выбор силы — над её полем (раньше подпись лежала поверх логотипа его игры). */
-.flyinfo{display:flex;flex-direction:column;gap:4px}
-.flyinfo p{margin:0;color:#ff9db1;font-size:12.5px;line-height:1.25}.flyinfo p b{color:#ffd0db}
-.sila{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sila button{min-height:44px;padding:0 8px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer}
-.sila button[aria-checked="true"]{border-color:#ff6b8a;box-shadow:inset 0 0 12px -6px #ff6b8a}
-.sila button:disabled{opacity:.5;cursor:default}
-#think{color:#d9c7ff;font-size:11px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-aspect-ratio:1/1){.flyinfo{gap:3px}.flyinfo p{font-size:10.5px}.sila{gap:4px}.sila button{min-height:44px;padding:0 2px;font-size:11px}#think{font-size:10px}}
-@media (min-aspect-ratio:1/1) and (max-height:520px){.flyinfo p{font-size:10.5px}.sila button{min-height:44px;font-size:12px}#think{display:none}}
-
-/* Твоя минута вышла, муха доигрывает свои ходы: твоё поле закрыто, чтобы ход после звонка не путал счёт. */
-body.playing.youdone #coverYou{display:flex}
-/* Таблица поединка в окне итога: коротко, без прокрутки страницы. */
+/* Окно итога и таблица: коротко, без прокрутки страницы. */
+dialog{border:1px solid var(--hex);background:#000;color:var(--ink);max-width:min(420px,92vw);max-height:92dvh;overflow:auto}dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{border-color:var(--hex);font-size:14px}
 #top{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}#top[hidden]{display:none}
-#topNote{margin:0 0 6px;color:var(--ink)}
+#topNote{margin:0 0 6px}
 #topForm{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px}#topForm[hidden]{display:none}
 #topForm input{min-height:44px;padding:0 10px;border:1px solid var(--hex);background:#000;color:var(--ink);font:600 15px system-ui;min-width:0}
-#topForm button{min-height:44px;padding:0 14px;border:1px solid var(--ecto);background:#000;color:#eafff6;font:700 14px system-ui}
+#topForm button{border-color:var(--ecto);color:#eafff6;font-weight:700}
 #top h3{margin:4px 0;font-size:13px;color:var(--dust);font-weight:600}
-#topList{margin:0;padding-left:22px;font-size:13px;line-height:1.45;max-height:min(40vh,240px);overflow:auto}
+#topList{margin:0;padding-left:22px;font-size:13px;line-height:1.45;max-height:min(36vh,240px);overflow:auto}
 #topList li.me{color:var(--ecto)}
+
+/* Телефон стоя: твоё поле сверху, поле мухи под ним на всю ширину (друг Сергея: миниатюра 150 px не читалась). */
+@media (max-aspect-ratio:1/1){
+  :root{--bar:52px}
+  .bar{gap:4px;padding:4px 6px}.bar .what{display:none}.home{margin-right:auto;padding:0 8px;font-size:12px}
+  #go{min-width:80px;padding:0 8px}
+  .arena{display:flex;flex-direction:column;gap:4px;padding:4px 6px 6px}
+  .slot.you{flex:58 1 0;height:auto}
+  .side{flex:42 1 0;gap:2px}
+  #flyLine{font-size:11px}#think{font-size:10px}
+}
+/* Телефон лёжа: твоё поле шире, шапка ниже. */
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  :root{--bar:48px}.bar{padding:2px 8px}.bar .what{font-size:12px}
+  .arena{grid-template-columns:62fr 38fr;gap:6px;padding:4px}
+  #flyLine{font-size:10.5px}#think{display:none}
+  .pick{gap:6px}.pick>b{font-size:15px}.about{display:none}
+}
