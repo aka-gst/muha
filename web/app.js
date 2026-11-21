@@ -7,7 +7,7 @@ import {fightStart,flyMove,playerCanMove} from './muha/fight.mjs';
 import {W as TW,H as TH,cells as tcells,canPlace as tcanPlace} from './muha/tet-sim.mjs';
 import {tetFlyMove} from './muha/tet-env.mjs';
 import {legalMoves} from './flybrain/lines-rules.mjs';
-import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=4';
+import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=5';
 import {EVAL_SEEDS,summarize,arenaCriteria,newLearner,setNetwork,schoolVerdict,networkOf} from './muha/protocol.mjs';
 
 const Q=new URLSearchParams(location.search);

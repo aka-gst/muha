@@ -3,13 +3,13 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.3 system-ui,sans-serif;overflow:hidden}
 .bar{display:flex;align-items:center;gap:10px;height:var(--bar);padding:6px 12px;border-bottom:1px solid var(--line)}
 .bar h1{margin:0 auto 0 0;font-size:18px;font-weight:700;white-space:nowrap}
-.home,.bar button,.games button{min-height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.nav,.bar button,.games button{min-height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .score{display:flex;flex-direction:column;align-items:center;min-width:52px}.score small{color:var(--dust);font-size:11px}.score b{font-size:22px;color:var(--ecto)}.score.fly b{color:#ff6b8a}
 .clock{display:flex;align-items:center;gap:8px}.clock b{font-size:22px;min-width:52px;text-align:center}
 #go{border-color:var(--ecto);color:#eafff6}
 /* Поля — его страницы целиком. Каждая рисуется в своём «родном» размере и уменьшается под ячейку (fitFrames в duel.mjs),
    поэтому его раскладка не ломается и поля не перекрывают друг друга. */
-.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(100dvh - var(--bar));padding:8px}
+.arena{display:grid;grid-template-columns:58fr 42fr;gap:8px;height:calc(100dvh - var(--bar));padding:8px}
 .side{display:flex;flex-direction:column;gap:6px;min-height:0}
 .slot{position:relative;min-height:0;overflow:hidden;border:1px solid var(--line)}
 .slot.you{height:100%}.side .slot.fly{flex:1 1 auto}
@@ -38,3 +38,14 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
   .arena{grid-template-columns:66fr 34fr;gap:6px;padding:4px}
   .games button{min-height:44px}.note{font-size:10px;line-height:1.2}
 }
+
+/* Шапка: одна пара «← Назад» / «НА САЙТ» и одна фраза, что происходит. */
+.bar .what{margin:0 auto 0 4px;color:var(--ink);font-size:15px;font-weight:600;line-height:1.2}
+.what-m{display:none;color:var(--ink)}
+.slot.fly .label #think{display:block;color:#d9c7ff;font-size:11px;letter-spacing:0;text-transform:none;margin-top:1px}
+@media (max-aspect-ratio:1/1){
+  .bar .what{display:none}.what-m{display:inline}
+  .nav{padding:0 8px;font-size:12px}
+  .bar{gap:4px}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.bar .what{font-size:12px}}

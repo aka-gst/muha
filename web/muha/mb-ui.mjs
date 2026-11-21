@@ -1,7 +1,7 @@
 // Грибовидное тело мухи в поединке: загрузка схемы и обученных весов, ход мухи, учёба «с нуля» в фоне, окно «доказать».
 import {fromData,MBFly,wFromB64} from './mb-fly.mjs?v=2';import {TET,LINES} from './mb-noses.mjs?v=2';
 import {act as tetAct} from './tet-env.mjs';import {act as linesAct} from './neon-env.mjs';
-export const MB_V=1;
+export const MB_V=2;
 let DATA=null,MB=null;
 export async function loadMB(){if(!DATA){const t0=performance.now();const r=await fetch(new URL(`./mb-data.json?v=${MB_V}`,import.meta.url));if(!r.ok)throw new Error(`mb-data ${r.status}`);
   const txt=await r.text();DATA=JSON.parse(txt);MB=fromData(DATA.circuit);DATA.loadMs=performance.now()-t0;DATA.bytes=txt.length}return DATA}
@@ -23,6 +23,7 @@ export function proofHTML(game){const g=DATA.games[gameKey(game)],p=g.proof,name
   return `<p class="proof-caption">${CAPTION}</p><p class="proof-lead">${name}: ${p.evalGames} проверочных партий на одних и тех же раскладах, синапсы заморожены. Мера — ${unit}.</p>
   <h3>До → после</h3><table>${row('случайные ходы',ms(p.random))}${row('муха до обучения (синапсы как в коннектоме)',ms(p.naive))}${row(`муха после ${g.trainGames} учебных партий`,ms(p.trained),'hi')}</table>
   <h3>Что именно выучено</h3><table>${row('перепаять нос (запахи на другие PN)',ms(p.noseRewired))}${row('перемешать выученные синапсы',ms(p.learnedShuffled))}${row('отключить дофамин',p.dopamineBlocked.same?'синапсы не меняются':'меняются (!)')}</table>
-  <h3>Настоящая проводка против перемешанной</h3><table>${row('настоящая PN→KC, обучена',ms(p.trained),'hi')}${row('перемешанная PN→KC, обучена так же',ms(p.shufPNKCtrained))}</table>
+  ${p.minute?`<h3>За минуту (${p.minute.moves} ходов — темп его игры)</h3><table>${row('муха, медиана очков',f0(p.minute.flyMedian),'hi')}${row('случайные ходы, медиана очков',f0(p.minute.randomMedian))}</table><p class="proof-src">${p.minute.games} раскладов, которых муха при обучении не видела.</p>`:''}
+  <h3>Настоящая проводка против перемешанной</h3><table>${row('настоящая PN→KC, обучена',ms(p.trained200||p.trained),'hi')}${row('перемешанная PN→KC, обучена так же',ms(p.shufPNKCtrained))}</table>${p.trained200&&g.trainGames>200?'<p class="proof-src">Это сравнение — при одинаковом обучении, 200 партий у обеих; нынешняя муха училась дольше.</p>':''}
   <p class="proof-note">Разница в пределах шума: грибовидное тело учит и со случайной проводкой от носа — в природе она тоже почти случайна. Знание — в том, <b>какие</b> синапсы памяти изменились: перемешай их или перепаяй нос — и выученное пропадает.</p>
   <p class="proof-src">Прогоны 21.11.2026 в Node, зёрна партий фиксированы. Сырые числа — brain/konnektom/reports-k.</p>`}

@@ -3,160 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Муха тебя обыграет</title>
-<meta name="description" content="Сыграй минуту против мухи с 40 нейронами: она учится с нуля прямо во время вашей партии, у тебя в браузере.">
+<title>Муха против тебя</title>
+<!-- Нет его игр рядом (/lines/ → 404, сборка для друга) — старая арена на копиях игр. На сайте /lines/ есть, перехода нет. -->
+<script>fetch("/lines/",{method:"HEAD",cache:"no-store"}).then(function(r){if(r.status===404)location.replace("arena.html"+location.search)}).catch(function(){})</script>
+<meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
-<link rel="preload" href="fonts/Monomakh-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="app.css?v=23">
-<!-- Ранний тап не теряется (свод, п.7р; Глаза 03.10: кнопка видна раньше, чем привязан обработчик).
-     Пока модули грузятся, нажатие запоминается и кнопка говорит, что ждёт; app.js выполнит его сам. -->
-<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-early]');if(!b||window.__muhaReady)return;e.preventDefault();window.__muhaEarly=b.id;b.dataset.label=b.textContent;b.textContent='Загружаю муху…';b.classList.add('pending')},true)</script>
-<script type="module" src="app.js?v=7"></script>
+<link rel="stylesheet" href="duel.css?v=4">
+<script type="module" src="muha/duel.mjs?v=5"></script>
 </head>
-<body data-view="fight">
-<!-- Один экран без вертикального скролла. Сверху — выход, название,
-     два вида страницы и «?»; пояснения живут в окне «?», а не внизу страницы. -->
-<div class="top"><div class="top-in">
-  <a class="home" id="home" href="https://aka-gst.ru/">НА САЙТ</a>
-  <h1 class="title">Муха тебя обыграет</h1>
-  <div class="views" role="tablist" aria-label="Что на экране">
-    <button type="button" role="tab" id="viewFight" aria-selected="true">Ты против мухи</button>
-    <button type="button" role="tab" id="viewWatch" aria-selected="false">Муха против нейросети</button>
-    <!-- Поединок в настоящих играх (его Линии и Тетколор). Виден только там, где рядом есть /lines/ — на сайте. -->
-    <a class="view-link" id="viewReal" href="poedinok/" hidden>Настоящие игры</a>
-  </div>
-  <button type="button" class="help-open" id="helpOpen" aria-haspopup="dialog" aria-label="Как это устроено">?</button>
-</div></div>
-<main>
-  <!-- Поединок: ты против мухи, минута, ход за ходом. Слева твоё поле, справа поле мухи и всё остальное. -->
-  <section class="arena" id="arena" aria-label="Партия против мухи">
-    <div class="arena-play">
-      <div class="arena-head">
-        <div class="arena-you"><small>ты</small><b id="fightYou">0</b></div>
-        <div class="arena-clock"><b id="fightClock">1:00</b><small id="fightMoves">ход 0</small></div>
-        <div class="arena-fly-score"><small id="fightFlyWho">муха</small><b id="fightFly">0</b></div>
-      </div>
-      <div class="board big" id="fightBoard" role="grid" aria-label="Твоё поле"></div>
-      <div class="tet-controls" id="tetControls" hidden>
-        <button type="button" id="tetLeft" aria-label="Влево">◀</button><button type="button" id="tetCycle" aria-label="Перекрутить цвета">⟳</button><button type="button" id="tetRight" aria-label="Вправо">▶</button><button type="button" id="tetDrop" aria-label="Бросить">⤓</button>
-      </div>
-      <p class="arena-msg" id="fightMsg">Загружаю муху…</p>
+<body data-game="lines">
+<!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
+     Слева ходишь ты, справа — мозг мухи теми же тапами и клавишами. Партии в поединке не трогают его сохранение и лидерборд (?fly). -->
+<header class="bar">
+  <a class="nav" id="back" href="/">← Назад</a>
+  <a class="nav home" id="home" href="/">НА САЙТ</a>
+  <p class="what">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</p>
+  <div class="score"><small>ты</small><b id="sYou">0</b></div>
+  <div class="clock"><b id="clock">1:00</b><button type="button" id="go">СТАРТ</button></div>
+  <div class="score fly"><small>муха</small><b id="sFly">0</b></div>
+</header>
+<main class="arena">
+  <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div></section>
+  <section class="side">
+    <div class="slot fly"><div class="label">МУХА · грибовидное тело<span id="think">ждёт старта</span></div><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
+    <div class="games" role="tablist" aria-label="Игра">
+      <button type="button" role="tab" id="gLines" aria-selected="true">Неон Линии</button>
+      <button type="button" role="tab" id="gTet" aria-selected="false">Тетколор</button>
     </div>
-    <aside class="arena-side">
-      <!-- Выбор игры: Неон Линии или Тетколор. -->
-      <div class="game-tabs" role="tablist" aria-label="Игра">
-        <button type="button" role="tab" id="gameLines" class="on" aria-selected="true">Неон Линии</button>
-        <button type="button" role="tab" id="gameTet" aria-selected="false">Тетколор</button>
-      </div>
-      <!-- Какой мозг играет против тебя: маленькая сеть или грибовидное тело настоящей мухи. -->
-      <div class="game-tabs brain-tabs" role="tablist" aria-label="Какой мозг играет">
-        <button type="button" role="tab" id="brainNet" aria-selected="true">Сеть<small>40 нейронов</small></button>
-        <button type="button" role="tab" id="brainMbReady" aria-selected="false">Мозг мухи<small>обучен</small></button>
-        <button type="button" role="tab" id="brainMbScratch" aria-selected="false">Мозг мухи<small>с нуля</small></button>
-      </div>
-      <div class="board mini" id="fightFlyBoard" role="img" aria-label="Поле мухи в поединке"></div>
-      <!-- «Ум мухи» — мера Школы v53 её текущей сети: в начале матча → сейчас. Растёт, пока она учится. -->
-      <div class="arena-iq"><small>ум мухи</small><b id="fightIq">—</b><span class="iq-bar"><i id="fightIqFill"></i></span></div>
-      <p class="lead" id="leadNet">Минута в <span id="leadGame">Неон Линии</span>. У мухи <b>40 нейронов</b> — она учится с нуля прямо во время вашей партии, у тебя в браузере.</p>
-      <p class="lead mb-lead" id="leadMB" hidden>Играет <b>грибовидное тело настоящей мухи</b><span class="mb-rest">: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе</span>. <button type="button" class="mb-proof-open" id="mbProofOpen" hidden>Доказать</button></p>
-      <!-- Почему языковая модель проигрывает — числами из её записей (заполняется из zapis/llm.json). -->
-      <p class="why" id="llmWhy">Языковая модель на 4,7 млрд параметров так не умеет: не учится по ходу игры и путает правила — сдалась в 10 партиях из 10 после 10 незаконных ходов подряд.</p>
-      <!-- До первого хода можно переиграть старт: с начала или с середины партии. -->
-      <div class="arena-start" id="fightStartOpts"><button type="button" id="fightMiddle" data-early>Начать с середины игры</button></div>
-      <div class="arena-end" id="fightEnd" hidden>
-      <p class="arena-verdict" id="fightVerdict"></p>
-      <p class="arena-detail" id="fightDetail"></p>
-      <div class="arena-again"><button type="button" id="fightAgainBegin">Ещё раз с начала</button><button type="button" id="fightAgainMiddle">Ещё раз с середины</button><button type="button" id="mbProofEnd" hidden>Доказать</button></div>
-    </div>
-      <button class="arena-quit" type="button" id="fightQuit" hidden>Закончить матч</button>
-    </aside>
-  </section>
-
-  <!-- Муха против нейросети: два поля рядом, справа учёба и её итог. -->
-  <section class="watch" id="watch" aria-label="Муха против нейросети">
-    <div class="versus">
-    <article class="side fly" aria-label="Муха">
-      <div class="who"><b>Муха</b><span>40 нейронов, учится здесь</span></div>
-      <div class="board" id="flyBoard" role="img" aria-label="Поле мухи"></div>
-      <div class="line"><span>счёт <b id="flyScore">0</b></span><span id="flyState">ещё не училась</span></div>
-    </article>
-    <article class="side llm" aria-label="Языковая модель">
-      <div class="who"><b id="llmName">qwen3.5 4b</b><span id="llmSub">4,7 млрд параметров, запись</span></div>
-      <div class="board" id="llmBoard" role="img" aria-label="Поле модели"></div>
-      <div class="line"><span>счёт <b id="llmScore">0</b></span><span id="llmState">загрузка записи…</span></div>
-    </article>
-    </div>
-    <!-- Итог «одни и те же 10 раскладов» — под полями, где ему и место; таблица — в окне «?». -->
-    <p class="duel-sum" id="duelSum"></p>
-    <div class="watch-side">
-      <button class="go-alt" id="go" type="button" data-early>Посмотреть, как муха учится сама</button>
-      <p class="phase" id="phase">«Просто посмотреть»: муха сыграет 50 партий до обучения, поучится 30 секунд и сыграет те же 50 партий после — число ниже.</p>
-      <section class="result" id="result" aria-live="polite">
-    <!-- Сигил — это сам мозг мухи: 40 скрытых нейронов сети learner.js. Вспышки — их настоящие
-         активации на каждом ходе мухи на поле, яркость — выученный вес к выходу, кольцо — ход обучения. -->
-    <svg class="sigil" id="sigil" viewBox="-120 -120 240 240" role="img" aria-label="40 нейронов мухи: вспыхивают на каждом её ходе">
-      <circle class="ring-base" r="112"></circle>
-      <circle class="ring-fill" id="ringFill" r="112" transform="rotate(-90)" pathLength="100"></circle>
-      <circle class="ring-inner" r="94"></circle>
-      <g id="ticks"></g><g id="chords"></g><g id="nodes"></g>
-      <text class="core" y="9" text-anchor="middle">40</text>
-    </svg>
-    <div class="ba">
-      <div><small>ДО ОБУЧЕНИЯ</small><strong id="before">—</strong></div>
-      <div class="arrow">→</div>
-      <div><small>ПОСЛЕ</small><strong id="after">—</strong></div>
-    </div>
-    <p class="badge" id="badge"></p>
-    <p class="unit">мера Школы Мухи из Project Brain v53: средняя оценка хода за 30 ходов, во время замера муха не учится · «до» — муха ходит наугад, «после» — обученная</p>
-    <p class="facts" id="facts"></p>
-    <svg class="curve" id="curve" viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="Очки в учебных партиях"><polyline id="curveLine" points=""></polyline></svg>
-    <p class="curve-note" id="curveNote"></p>
-  </section>
-    </div>
+    <p class="note" id="note"><b class="what-m">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</b> Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.</p>
   </section>
 </main>
-
-<!-- Окно «доказать» для мозга мухи: числа из прогонов. -->
-<dialog class="help mb-proof" id="mbProof" aria-labelledby="mbProofTitle">
-  <div class="help-in">
-    <div class="help-bar"><h2 id="mbProofTitle">Доказательство</h2><button type="button" class="help-close" id="mbProofClose" aria-label="Закрыть">×</button></div>
-    <div id="mbProofBody"></div>
-  </div>
-</dialog>
-<!-- Окно «?»: всё, что раньше лежало внизу страницы. Прокрутка — только внутри окна. -->
-<dialog class="help" id="help" aria-labelledby="helpTitle">
-  <div class="help-in">
-    <div class="help-bar"><h2 id="helpTitle">Как это устроено</h2><button type="button" class="help-close" id="helpClose" aria-label="Закрыть">×</button></div>
-    <p class="lead">Минута в Неон Линии. У мухи <b>40 нейронов</b> — она учится с нуля прямо во время вашей партии, у тебя в браузере.</p>
-    <section class="duel" id="duel" hidden>
-    <h2>Одни и те же 10 раскладов</h2>
-    <table><thead><tr><th>расклад</th><th>муха</th><th id="duelLlmHead">модель</th></tr></thead><tbody id="duelBody"></tbody></table>
-    
-  </section>
-    <details id="how" open>
-    <summary>Как это устроено и почему этим цифрам можно верить</summary>
-    <div class="how">
-      <h3>Муха</h3>
-      <p>Мозг — <code>learner.js</code> из Jev Lava Project Brain v53, байт в байт: сеть 48 → <b>40</b> → 1, Q-обучение с повтором опыта (DQN), ускоритель повтора ×12 — штатная настройка Project Brain (1/4/12/32): каждый настоящий ход переигрывается больше раз, новых исходов не выдумывается. Обучение идёт здесь, в твоём браузере, в двух фоновых потоках — без сервера: один учится, второй тем временем меряет «до».</p>
-      <p>Что муха видит: 11 чисел о доске и по 10 чисел о каждом законном ходе. <span id="sensorsNote"></span></p>
-      <ul id="sensorsList"></ul>
-      <h3>Мозг мухи (грибовидное тело)</h3>
-      <p>Второй соперник — не придуманная сеть, а схема из настоящего мозга. Каждый возможный ход муха «нюхает»: признаки доски включают входные нейроны (PN), от них по связям из коннектома сигнал идёт на 4 064 клетки Кеньона, срабатывают 10% (как при торможении APL), дальше — 97 выходных нейронов памяти (MBON). Ход — тот, что «пахнет» лучше всего. Учатся только 33 496 синапсов клетки Кеньона → MBON: дофамин после хода ослабляет одни и усиливает другие — как у мухи, когда она запоминает запах. Какие выходы ведут к «приближению», а какие к «избеганию», тоже взято из коннектома (какие дофаминовые нейроны на них выходят).</p>
-      <p>Честно: программа перебирает ходы, муха только оценивает. Проводка от носа к клеткам Кеньона тут почти случайна: перемешанная учится так же (кнопка «Доказать»). Знание — в том, какие синапсы памяти изменились.</p>
-      <p>Данные: <b>MaleCNS v1.0</b> — HHMI Janelia FlyEM, Cambridge LMB (MRC), Google; лицензия CC BY 4.0. Схема обучения — по проекту 20fly8 (dtecx, MIT) на FlyWire.</p>
-      <h3>Как меряем</h3>
-      <p>Главное число — та же проверка, что ведёт дневник Школы Мухи в Project Brain v53: 30 ходов «наугад» (ZERO) и 30 ходов обученной сетью (LEARNED), обучение на это время заморожено. Каждый ход оценивает сама игра — очки/500 плюс то, насколько выстроены ряды; среднее в процентах. Разница больше +3 — «✓ НАУЧИЛАСЬ», как в дневнике. Отличие одно: оба замера начинаются с одного и того же расклада.</p>
-      <p>Число в очках — по Evaluation Arena из Project Brain: 50 целых замороженных партий на каждую сторону на одних и тех же зёрнах случая; плюс необученная сеть — проверка, что очки дают не датчики, а обучение. Критерии арены: среднее выше, медиана выше, линий не меньше, незаконных ходов не больше. Чего нет из арены: повтора после перезапуска — здесь всё идёт за одну минуту в одном браузере.</p>
-      <p id="arenaLine"></p>
-      <h3>Модель</h3>
-      <p id="llmHow"></p>
-      <p id="bigModel"></p>
-      <h3>Сырые данные</h3>
-      <ul id="rawLinks"></ul>
-    </div>
-  </details>
-  </div>
-</dialog>
+<dialog id="end"><h2 id="verdict"></h2><p id="detail"></p><div class="row"><button type="button" id="again">Ещё раз</button><button type="button" id="close">Закрыть</button></div></dialog>
 </body>
 </html>

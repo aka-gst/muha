@@ -18,6 +18,7 @@ http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),p=decodeURICom
   if(['/tour.js','/player-name.js','/game-menu.css'].includes(p)||p.startsWith('/pulse/')){res.writeHead(200,{'content-type':MIME[path.extname(p)]||'text/plain'});return res.end('')}
   if(p==='/lines'||p==='/tetcolor'||p==='/muha'){res.writeHead(302,{location:p+'/'+u.search});return res.end()}
   if(p.startsWith('/lines/'))return file(res,path.resolve(LINES),p.slice(6));
+  if(process.env.MUHA_DIR&&p.startsWith('/muha/'))return file(res,path.resolve(process.env.MUHA_DIR),p.slice(5));   // проверка собранной /muha/ для сайта
   if(process.env.POEDINOK_DIR&&p.startsWith('/muha/poedinok/'))return file(res,path.resolve(process.env.POEDINOK_DIR),p.slice(15));   // проверка собранной папки
   if(p.startsWith('/muha/'))return file(res,path.join(ROOT,'web'),p.slice(5));
   if(p.startsWith('/tetcolor/'))return proxy(req,res,p.slice(9)+u.search);
