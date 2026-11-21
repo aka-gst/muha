@@ -16,7 +16,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 .frameBox{position:absolute;inset:0}
 .frameBox iframe{position:absolute;left:0;top:0;border:0;background:#000;transform-origin:0 0}
 .slot.fly iframe{pointer-events:none}
-.slot.fly .label{position:absolute;z-index:2;top:0;left:0;padding:2px 8px;background:#000c;color:#ff9db1;font-size:11px;letter-spacing:.05em}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .games button[aria-selected="true"]{border-color:var(--hex);box-shadow:inset 0 0 12px -6px var(--hex)}
 .games button:disabled{opacity:.5;cursor:default}
@@ -42,7 +41,6 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
 /* Шапка: одна пара «← Назад» / «НА САЙТ» и одна фраза, что происходит. */
 .bar .what{margin:0 auto 0 4px;color:var(--ink);font-size:15px;font-weight:600;line-height:1.2}
 .what-m{display:none;color:var(--ink)}
-.slot.fly .label #think{display:block;color:#d9c7ff;font-size:11px;letter-spacing:0;text-transform:none;margin-top:1px}
 @media (max-aspect-ratio:1/1){
   .bar .what{display:none}.what-m{display:inline}
   .nav{padding:0 8px;font-size:12px}
@@ -63,8 +61,20 @@ body.playing .cover{display:none}
 @media (max-aspect-ratio:1/1){
   .arena{display:flex;flex-direction:column;gap:6px;padding:6px}
   .slot.you{flex:1 1 auto;height:auto;min-height:0}
-  .side{flex:0 0 auto;height:min(34vh,240px);display:grid;grid-template-columns:40fr 60fr;grid-template-rows:auto 1fr;gap:6px}
-  .side .slot.fly{grid-row:1/3;height:100%}
+  .side{flex:0 0 auto;height:min(34vh,240px);display:grid;grid-template-columns:40fr 60fr;grid-template-rows:auto auto 1fr;gap:6px}
+  .side .slot.fly{grid-row:1/4;grid-column:1;height:100%}
+  .side .flyinfo,.side .games,.side .note{grid-column:2}
   .side .games{grid-template-columns:1fr 1fr;align-self:start}
   .side .note{overflow:hidden}
 }
+
+/* Какая муха играет: строка силы и выбор силы — над её полем (раньше подпись лежала поверх логотипа его игры). */
+.flyinfo{display:flex;flex-direction:column;gap:4px}
+.flyinfo p{margin:0;color:#ff9db1;font-size:12.5px;line-height:1.25}.flyinfo p b{color:#ffd0db}
+.sila{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sila button{min-height:44px;padding:0 8px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer}
+.sila button[aria-checked="true"]{border-color:#ff6b8a;box-shadow:inset 0 0 12px -6px #ff6b8a}
+.sila button:disabled{opacity:.5;cursor:default}
+#think{color:#d9c7ff;font-size:11px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-aspect-ratio:1/1){.flyinfo{gap:3px}.flyinfo p{font-size:10.5px}.sila{gap:4px}.sila button{min-height:40px;padding:0 2px;font-size:11px}#think{font-size:10px}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.flyinfo p{font-size:10.5px}.sila button{min-height:44px;font-size:12px}#think{display:none}}

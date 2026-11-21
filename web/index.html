@@ -9,8 +9,8 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=6">
-<script type="module" src="muha/duel.mjs?v=6"></script>
+<link rel="stylesheet" href="duel.css?v=7">
+<script type="module" src="muha/duel.mjs?v=7"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -31,7 +31,11 @@
     <div class="pad" id="pad" hidden><button type="button" data-k="left" aria-label="Влево">◀</button><button type="button" data-k="cycle" aria-label="Цвета">⟳</button><button type="button" data-k="right" aria-label="Вправо">▶</button><button type="button" data-k="drop" aria-label="Бросить">⤓</button></div>
   </section>
   <section class="side">
-    <div class="slot fly"><div class="label">МУХА · грибовидное тело<span id="think">ждёт старта</span></div><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div><div class="cover" id="coverFly"><b>Поле мухи</b></div></div>
+    <!-- Какая муха играет: сила из данных её мозга (замер за минуту) и выбор силы. Над полем, не поверх его логотипа. -->
+    <div class="flyinfo"><p id="flyLine">Муха · загружаю мозг…</p>
+      <div class="sila" role="radiogroup" aria-label="Сила мухи"><button type="button" role="radio" data-s="novorozhdennaya" aria-checked="false">Новорождённая</button><button type="button" role="radio" data-s="obuchennaya" aria-checked="true">Обученная</button></div>
+      <span id="think">ждёт старта</span></div>
+    <div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div><div class="cover" id="coverFly"><b>Поле мухи</b></div></div>
     <div class="games" role="tablist" aria-label="Игра">
       <button type="button" role="tab" id="gLines" aria-selected="true">Неон Линии</button>
       <button type="button" role="tab" id="gTet" aria-selected="false">Тетколор</button>

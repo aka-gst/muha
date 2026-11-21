@@ -1,13 +1,16 @@
 // Грибовидное тело мухи в поединке: загрузка схемы и обученных весов, ход мухи, учёба «с нуля» в фоне, окно «доказать».
 import {fromData,MBFly,wFromB64} from './mb-fly.mjs?v=2';import {TET,LINES} from './mb-noses.mjs?v=2';
 import {act as tetAct} from './tet-env.mjs';import {act as linesAct} from './neon-env.mjs';
-export const MB_V=2;
+export const MB_V=3;
 let DATA=null,MB=null;
 export async function loadMB(){if(!DATA){const t0=performance.now();const r=await fetch(new URL(`./mb-data.json?v=${MB_V}`,import.meta.url));if(!r.ok)throw new Error(`mb-data ${r.status}`);
   const txt=await r.text();DATA=JSON.parse(txt);MB=fromData(DATA.circuit);DATA.loadMs=performance.now()-t0;DATA.bytes=txt.length}return DATA}
 export const gameKey=g=>g==='tetcolor'?'tetcolor':'lines';
 export function newMBFly(game,{trained}){const N=game==='tetcolor'?TET:LINES,f=new MBFly(MB,{channels:N.channels,seed:(Math.random()*1e9)>>>0});
   if(trained)f.w=wFromB64(DATA.games[gameKey(game)].weights).slice();return f}
+// Сила мухи для строки над полем: из mb-data.json (proof.sila — медиана очков за минуту, 200 раскладов, которых муха не видела).
+export function flyStrength(game,sila){const g=DATA.games[gameKey(game)],m=g.proof.sila;if(!m)throw new Error('нет замера силы');
+  return sila==='obuchennaya'?{trainGames:g.trainGames,median:m.obuchennaya.median}:{trainGames:0,median:m.novorozhdennaya.median}}
 // Ход мухи: «нюхает» каждый вариант, берёт лучшую валентность (без учёбы, как в проверке). Возвращает {from,to} для Линий.
 export function mbMove(fly,game,kind){const N=kind==='tetcolor'?TET:LINES,opts=N.options(game);if(!opts.length)return null;
   const t0=performance.now();let best=-Infinity,ix=[];

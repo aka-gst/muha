@@ -2,10 +2,10 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly} from './mb-ui.mjs?v=5';import {TET,LINES} from './mb-noses.mjs?v=2';import {canPlace} from './tet-sim.mjs';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {TET,LINES} from './mb-noses.mjs?v=2';import {canPlace} from './tet-sim.mjs';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
-const S={game:Q.get('game')==='tetcolor'?'tetcolor':'lines',state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
+const S={sila:Q.get('sila')==='novorozhdennaya'?'novorozhdennaya':'obuchennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const think=t=>{$('think').textContent=t};
@@ -42,20 +42,20 @@ async function tetLoop(tok){const f=$('fFly');let done=-1;
     if(hookOf(f).state().pieces===done)hookOf(f).hardDrop();S.moves++;await sleep(KEY_MS)}}
 // ── матч ──
 function setGame(g){if(S.state==='playing')return;think('ждёт старта');setTimeout(showPad,0);S.game=g;document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
-  $('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent='СТАРТ'}
+  flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent='СТАРТ'}
 async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent='ЖДУ…';
-  try{await loadMB();S.fly=newMBFly(S.game,{trained:true});const [hy,hf]=await Promise.all([waitHook($('fYou')),waitHook($('fFly'))]);hy.start();hf.start()}
+  try{await loadMB();S.fly=newMBFly(S.game,{trained:S.sila==='obuchennaya'});const [hy,hf]=await Promise.all([waitHook($('fYou')),waitHook($('fFly'))]);hy.start();hf.start()}
   catch(e){$('note').textContent='Поединок не начался: '+(e?.message||e);$('go').disabled=false;$('go').textContent='СТАРТ';return}
   document.body.classList.add('playing');
   Object.assign(S,{state:'playing',t0:performance.now(),moves:0,flyMs:[],token:S.token+1});$('go').disabled=false;$('go').textContent='СДАТЬСЯ';
-  for(const b of [$('gLines'),$('gTet')])b.disabled=true;try{$('fYou').contentWindow.focus()}catch{}
+  for(const b of [$('gLines'),$('gTet'),...silaBtns()])b.disabled=true;try{$('fYou').contentWindow.focus()}catch{}
   tick();(S.game==='lines'?linesLoop:tetLoop)(S.token).catch(e=>{console.warn(e);$('note').textContent='Муха споткнулась: '+(e?.message||e)})}
 function scores(){const a=hookOf($('fYou'))?.state(),b=hookOf($('fFly'))?.state();return {you:a?.score??0,fly:b?.score??0,youOver:!!a?.gameOver,flyOver:!!b?.gameOver}}
 function tick(){if(S.state!=='playing')return;const s=scores(),left=Math.max(0,MATCH_MS-(performance.now()-S.t0));$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
   const sec=Math.ceil(left/1000);$('clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
   if(left<=0||(s.youOver&&s.flyOver))return finish(left<=0?'time':'both');S.timer=setTimeout(tick,200)}
 function finish(reason){if(S.state!=='playing')return;S.state='over';document.body.classList.remove('playing');clearTimeout(S.timer);const s=scores();$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
-  for(const b of [$('gLines'),$('gTet')])b.disabled=false;$('go').textContent='СТАРТ';
+  for(const b of [$('gLines'),$('gTet'),...silaBtns()])b.disabled=false;$('go').textContent='СТАРТ';
   const ms=S.flyMs.slice().sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:0;
   $('verdict').textContent=s.you>s.fly?`Ты сильнее мухи на ${s.you-s.fly}`:s.fly>s.you?`Муха сильнее на ${s.fly-s.you}`:'Ничья';
   $('detail').textContent=`${reason==='time'?'Минута вышла':reason==='quit'?'Ты сдался':'Обе партии окончены'}: ты ${s.you}, муха ${s.fly}. Ходов мухи: ${S.moves}, думала над ходом ${Math.round(med)} мс.`;
@@ -63,6 +63,15 @@ function finish(reason){if(S.state!=='playing')return;S.state='over';document.bo
 // Свои стрелки для Тетколора: сенсорный экран лёжа (в этой раскладке у его игры их нет). Жмут его же move/cycle/hardDrop.
 function showPad(){$('pad').hidden=!(S.game==='tetcolor'&&matchMedia('(pointer:coarse)').matches&&matchMedia('(min-aspect-ratio:1/1)').matches)}
 for(const b of $('pad').querySelectorAll('button'))b.onclick=()=>{const h=hookOf($('fYou'));if(!h||S.state!=='playing')return;const k=b.dataset.k;if(k==='left')h.move(-1);else if(k==='right')h.move(1);else if(k==='cycle')h.cycle();else h.hardDrop()};
+// Сила мухи: строка над её полем — из её же мозга (сколько партий училась, медиана очков за минуту по замеру).
+function silaBtns(){return [...document.querySelectorAll('.sila button')]}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+async function flyLine(){const el=$('flyLine');try{const d=await loadMB(),st=flyStrength(S.game,S.sila);
+  el.innerHTML=st.trainGames?`Муха · <b>обучена ${fmt(st.trainGames)} ${plural(st.trainGames,'партию','партии','партий')}</b> · обычно ${fmt(st.median)} ${plural(Math.round(st.median),'очко','очка','очков')} за минуту`
+    :`Муха · <b>новорождённая: не обучена, играет с нуля</b> · обычно ${fmt(st.median)} ${plural(Math.round(st.median),'очко','очка','очков')} за минуту`}
+  catch(e){el.textContent='Муха · мозг не загрузился: '+(e?.message||e)}}
+for(const b of silaBtns())b.onclick=()=>{if(S.state==='playing')return;S.sila=b.dataset.s;for(const x of silaBtns())x.setAttribute('aria-checked',String(x===b));setGame(S.game)};
+for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.sila));
 $('gLines').onclick=()=>setGame('lines');$('gTet').onclick=()=>setGame('tetcolor');
 $('go').onclick=()=>S.state==='playing'?(confirm('Сдаться? Партия ещё идёт.')&&finish('quit')):start();
 $('again').onclick=()=>{$('end').close();setGame(S.game)};$('close').onclick=()=>$('end').close();
@@ -70,4 +79,4 @@ $('home').onclick=e=>{if(S.state==='playing'&&!confirm('Уйти на сайт? 
 // «← Назад»: туда, откуда пришёл, если это наш сайт; иначе на главную.
 $('back').onclick=e=>{if(S.state==='playing'&&!confirm('Уйти? Поединок ещё идёт — он пропадёт.')){e.preventDefault();return}let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch{}if(same&&history.length>1){e.preventDefault();history.back()}};
 addEventListener('resize',()=>{fitFly();showPad()});setGame(S.game);setTimeout(fitFly,0);
-window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame};
+window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};
