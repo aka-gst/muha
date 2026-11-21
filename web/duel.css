@@ -27,7 +27,7 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
   :root{--bar:52px}
   .bar{gap:6px;padding:4px 6px}.bar h1{display:none}.home{margin-right:auto;padding:0 8px;font-size:12px}
   .arena{grid-template-columns:62fr 38fr;gap:6px;padding:6px}
-  .games{grid-template-columns:1fr}.games button{min-height:40px;font-size:12px}
+  .games{grid-template-columns:1fr}.games button{min-height:44px;font-size:12px}
   .note{font-size:10px;line-height:1.25}
 }
 
@@ -76,5 +76,5 @@ body.playing .cover{display:none}
 .sila button[aria-checked="true"]{border-color:#ff6b8a;box-shadow:inset 0 0 12px -6px #ff6b8a}
 .sila button:disabled{opacity:.5;cursor:default}
 #think{color:#d9c7ff;font-size:11px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-aspect-ratio:1/1){.flyinfo{gap:3px}.flyinfo p{font-size:10.5px}.sila{gap:4px}.sila button{min-height:40px;padding:0 2px;font-size:11px}#think{font-size:10px}}
+@media (max-aspect-ratio:1/1){.flyinfo{gap:3px}.flyinfo p{font-size:10.5px}.sila{gap:4px}.sila button{min-height:44px;padding:0 2px;font-size:11px}#think{font-size:10px}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.flyinfo p{font-size:10.5px}.sila button{min-height:44px;font-size:12px}#think{display:none}}
