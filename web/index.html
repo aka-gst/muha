@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Monomakh-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=23">
 <!-- Ранний тап не теряется (свод, п.7р; Глаза 03.10: кнопка видна раньше, чем привязан обработчик).
      Пока модули грузятся, нажатие запоминается и кнопка говорит, что ждёт; app.js выполнит его сам. -->
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-early]');if(!b||window.__muhaReady)return;e.preventDefault();window.__muhaEarly=b.id;b.dataset.label=b.textContent;b.textContent='Загружаю муху…';b.classList.add('pending')},true)</script>

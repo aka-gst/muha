@@ -616,13 +616,14 @@ body.mb .arena-side .why{display:none}
   .arena{--S:min(var(--wrap),calc(100dvh - 33.6rem))}
   body.mb .arena{--S:min(var(--wrap),calc(100dvh - 35.2rem))}
   body.tet .board.big.tet{height:max(12rem,calc(100dvh - 35rem))}
-  body.tet.mb .board.big.tet{height:max(12rem,calc(100dvh - 39.2rem))}
+  body.tet.mb .board.big.tet{height:max(12rem,calc(100dvh - 40.4rem))}
   /* итог матча: «ум мухи» уже сказан в итоге — строка уступает место */
   .arena:has(#fightEnd:not([hidden])) .arena-iq{display:none}
 }
 @media (max-aspect-ratio:1/1) and (max-height:740px){
-  body.tet .board.big.tet{height:max(11rem,calc(100dvh - 35rem))}
-  body.tet.mb .board.big.tet{height:max(9.3rem,calc(100dvh - 38rem))}
+  body.tet .board.big.tet{height:max(10.6rem,calc(100dvh - 35.6rem))}
+  body.tet.mb .board.big.tet{height:max(8.2rem,calc(100dvh - 39.2rem))}
+  .arena-msg{font-size:.7rem;line-height:1.25}
   body[data-brain="mb-ready"] .arena-iq{display:none}
 }
 
