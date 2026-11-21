@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Муха против тебя</title>
+<meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="art/ball-core-green.png">
+<link rel="stylesheet" href="duel.css?v=2">
+<script type="module" src="muha/duel.mjs?v=2"></script>
+</head>
+<body data-game="lines">
+<!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
+     Слева ходишь ты, справа — мозг мухи теми же тапами и клавишами. Партии в поединке не трогают его сохранение и лидерборд (?fly). -->
+<header class="bar">
+  <a class="home" id="home" href="/">НА САЙТ</a>
+  <h1>Ты против мухи</h1>
+  <div class="score"><small>ты</small><b id="sYou">0</b></div>
+  <div class="clock"><b id="clock">1:00</b><button type="button" id="go">СТАРТ</button></div>
+  <div class="score fly"><small>муха</small><b id="sFly">0</b></div>
+</header>
+<main class="arena">
+  <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div></section>
+  <section class="side">
+    <div class="slot fly"><div class="label">МУХА · грибовидное тело</div><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
+    <div class="games" role="tablist" aria-label="Игра">
+      <button type="button" role="tab" id="gLines" aria-selected="true">Неон Линии</button>
+      <button type="button" role="tab" id="gTet" aria-selected="false">Тетколор</button>
+    </div>
+    <p class="note" id="note">Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.</p>
+  </section>
+</main>
+<dialog id="end"><h2 id="verdict"></h2><p id="detail"></p><div class="row"><button type="button" id="again">Ещё раз</button><button type="button" id="close">Закрыть</button></div></dialog>
+</body>
+</html>

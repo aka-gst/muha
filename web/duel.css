@@ -1,0 +1,33 @@
+:root{--bg:#000;--ink:#e9dcff;--dust:#9a8fb0;--hex:#a970ff;--ecto:#42ffb0;--line:#3a3150;--bar:56px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.3 system-ui,sans-serif;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;height:var(--bar);padding:6px 12px;border-bottom:1px solid var(--line)}
+.bar h1{margin:0 auto 0 0;font-size:18px;font-weight:700;white-space:nowrap}
+.home,.bar button,.games button{min-height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.score{display:flex;flex-direction:column;align-items:center;min-width:52px}.score small{color:var(--dust);font-size:11px}.score b{font-size:22px;color:var(--ecto)}.score.fly b{color:#ff6b8a}
+.clock{display:flex;align-items:center;gap:8px}.clock b{font-size:22px;min-width:52px;text-align:center}
+#go{border-color:var(--ecto);color:#eafff6}
+/* Поля — его страницы целиком. Каждая рисуется в своём «родном» размере и уменьшается под ячейку (fitFrames в duel.mjs),
+   поэтому его раскладка не ломается и поля не перекрывают друг друга. */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(100dvh - var(--bar));padding:8px}
+.side{display:flex;flex-direction:column;gap:6px;min-height:0}
+.slot{position:relative;min-height:0;overflow:hidden;border:1px solid var(--line)}
+.slot.you{height:100%}.side .slot.fly{flex:1 1 auto}
+.frameBox{position:absolute;inset:0}
+.frameBox iframe{position:absolute;left:0;top:0;border:0;background:#000;transform-origin:0 0}
+.slot.fly iframe{pointer-events:none}
+.slot.fly .label{position:absolute;z-index:2;top:0;left:0;padding:2px 8px;background:#000c;color:#ff9db1;font-size:11px;letter-spacing:.05em}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.games button[aria-selected="true"]{border-color:var(--hex);box-shadow:inset 0 0 12px -6px var(--hex)}
+.games button:disabled{opacity:.5;cursor:default}
+.note{margin:0;color:var(--dust);font-size:11.5px}
+dialog{border:1px solid var(--hex);background:#000;color:var(--ink);max-width:min(420px,92vw)}dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{min-height:44px;border:1px solid var(--hex);background:#000;color:var(--ink);font:600 14px system-ui}
+/* Телефон стоя: твоё поле слева (~62%), муха справа; выбор игры и подпись — под полем мухи. */
+@media (max-aspect-ratio:1/1){
+  :root{--bar:52px}
+  .bar{gap:6px;padding:4px 6px}.bar h1{display:none}.home{margin-right:auto;padding:0 8px;font-size:12px}
+  .arena{grid-template-columns:62fr 38fr;gap:6px;padding:6px}
+  .games{grid-template-columns:1fr}.games button{min-height:40px;font-size:12px}
+  .note{font-size:10px;line-height:1.25}
+}
