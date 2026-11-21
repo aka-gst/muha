@@ -7,7 +7,7 @@ import {fightStart,flyMove,playerCanMove} from './muha/fight.mjs';
 import {W as TW,H as TH,cells as tcells,canPlace as tcanPlace} from './muha/tet-sim.mjs';
 import {tetFlyMove} from './muha/tet-env.mjs';
 import {legalMoves} from './flybrain/lines-rules.mjs';
-import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=2';
+import {loadMB,newMBFly,mbMove,CAPTION as MB_CAPTION,proofHTML,MB_V} from './muha/mb-ui.mjs?v=3';
 import {EVAL_SEEDS,summarize,arenaCriteria,newLearner,setNetwork,schoolVerdict,networkOf} from './muha/protocol.mjs';
 
 const Q=new URLSearchParams(location.search);
@@ -243,7 +243,7 @@ function duel(){
   $('duel').hidden=false;
 }
 
-// ── поединок: ты против мухи, минута, ход за ходом (решение Сергея 03.10) ──
+// ── поединок: ты против мухи, минута, ход за ходом ──
 // Две игры на выбор: Неон Линии и Тетколор.
 // Муха учится с нуля с твоего первого хода; без фоновых потоков — готовая (только для Линий).
 const FIGHT_MS=(TEST&&Number(Q.get('fight'))>0?Math.min(60,Number(Q.get('fight'))):60)*1000;
@@ -407,7 +407,7 @@ addEventListener('keydown',e=>{
 // Выбор мозга-соперника (до первого хода).
 const BRAINS=[['brainNet','net'],['brainMbReady','mb-ready'],['brainMbScratch','mb-scratch']];
 function showBrain(){for(const[id,b]of BRAINS){const el=$(id);el.classList.toggle('on',fight.brain===b);el.setAttribute('aria-selected',String(fight.brain===b));el.disabled=fight.state==='playing'}
-  document.body.classList.toggle('mb',isMB());  $('leadNet').hidden=isMB();$('mbProofEnd').hidden=!isMB();$('leadMB').hidden=!isMB();$('mbProofOpen').hidden=!isMB()}
+  document.body.classList.toggle('mb',isMB());document.body.dataset.brain=fight.brain;  $('leadNet').hidden=isMB();$('mbProofEnd').hidden=!isMB();$('leadMB').hidden=!isMB();$('mbProofOpen').hidden=!isMB()}
 for(const[id,b]of BRAINS)$(id).addEventListener('click',()=>{if(fight.state==='playing')return;fight.brain=b;try{localStorage.setItem('muha-brain',b)}catch{}track('fight-brain',{brain:b});fightOpen('begin')});
 // Учёба «с нуля» в фоне: веса приходят раз в 0,7 с, муха в поединке ходит текущими.
 function startMB(){stopMB();const w=new Worker(new URL('./muha/mb-worker.js?v=2',import.meta.url),{type:'module'});fight.mbW=w;fight.mbInfo={...fight.mbInfo,episode:0,recent:[]};

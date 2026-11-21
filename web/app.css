@@ -378,7 +378,7 @@ body[data-view="fight"] .watch,body[data-view="watch"] .arena{display:none}
   .duel-sum{font-size:.72rem}
 }
 
-/* ══ Шар «Неон Линий» — ДОСЛОВНО из ~/dev/_games/neon-lines@92b7d17 styles.css sha256:adf1f5ed2ca40047, android.css sha256:f8a55fcaaa5883ff.
+/* ══ Шар «Неон Линий» — ДОСЛОВНО из neon-lines@92b7d17 styles.css sha256:adf1f5ed2ca40047, android.css sha256:f8a55fcaaa5883ff.
    Здесь не править: пересобирается shar-liniy.py (muha-fix). Временная копия до общего модуля шара (свод, п.38а). ══ */
 /* — styles.css: 75 правил — */
 .ball{--ball:#fff;width:92%;aspect-ratio:1;display:block;margin:auto;background-position:center;background-size:contain;background-repeat:no-repeat}
@@ -518,8 +518,8 @@ body[data-ball-style] .ball[data-colour='pink']::after{content:'';position:absol
 @keyframes glint{0%,90%{transform:translateX(-130%)}97%,100%{transform:translateX(130%)}}
 /* ══ конец шара «Неон Линий» ══ */
 
-/* ══ Клетка поля «Неон Линий», вид «сетка» — ДОСЛОВНО из ~/dev/_games/neon-lines@92b7d17 styles.css sha256:adf1f5ed2ca40047 (последнее из 2 правил .cell).
-   Решение Сергея 27.10: клетка как в Линиях, неоновые рамки полей остаются. Здесь не править: shar-liniy.py. ══ */
+/* ══ Клетка поля «Неон Линий», вид «сетка» — ДОСЛОВНО из neon-lines@92b7d17 styles.css sha256:adf1f5ed2ca40047 (последнее из 2 правил .cell).
+   Клетка как в Линиях, неоновые рамки полей остаются. Здесь не править: shar-liniy.py. ══ */
 .cell{border:1px solid #334661;background:linear-gradient(145deg,#111a29,#09101d);box-shadow:inset 0 0 0 1px #18243a}
 
 /* Мозг-соперник: три одинаковые кнопки в ряд, вторая строка мельче. «Доказать» — внутри подписи. */
@@ -547,42 +547,45 @@ body[data-ball-style] .ball[data-colour='pink']::after{content:'';position:absol
   .arena:has(#fightEnd:not([hidden])) .arena-msg{display:none}
 }
 /* Низкий широкий экран (телефон лёжа, высота ≤520): три колонки — поле на всю высоту | счёт, кнопки, сообщения |
-   выбор игры и мозга, поле мухи, подпись. До 21.11 здесь стакан Тетколора считался как 100dvh−380px (≈2 px),
-   а правая колонка стопкой уходила за экран (Линии 476–528 при 375). */
+   выбор игры и мозга, поле мухи, подпись. Шесть строк, чтобы средняя и правая колонки не делили одну высоту
+   (иначе кнопка старта наезжала на сообщение, а итог — на счёт; приёмка 21.11). Все нажатия ≥44. */
 @media (min-aspect-ratio:1/1) and (max-height:520px){
-  :root{--top:2.9rem}
+  :root{--top:3.1rem}
   .top{height:var(--top);padding:0}
   .title{font-size:1.15rem}
-  .views button,.home{min-height:36px;font-size:.72rem}
-  .help-open{width:36px;height:36px}
+  .views button,.home{min-height:44px;font-size:.72rem}
+  .help-open{width:44px;height:44px}
   main{height:calc(100dvh - var(--top));padding:6px 0 0}
   .arena{--S:min(calc(100dvh - var(--top) - 14px),calc(100vw - 30rem));display:grid;height:var(--S);gap:.3rem .7rem;
-    grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto minmax(0,1fr);
-    grid-template-areas:"board head tabs" "board iq brain" "board tctl fly" "board msg lead" "board ctl lead";align-items:start}
+    grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr);
+    grid-template-areas:"board head tabs" "board head brain" "board iq fly" "board tctl fly" "board msg lead" "board ctl lead";align-items:start}
   .arena-play,.arena-side{display:contents}
   .arena-head{grid-area:head;height:auto;margin:0}
   .board.big{grid-area:board;width:var(--S);max-width:none}
   body.tet .board.big.tet{grid-area:board;height:var(--S);width:auto;max-width:none}
   .tet-controls{grid-area:tctl;margin:0;width:100%}
-  .tet-controls button{min-height:40px}
-  .arena-msg{grid-area:msg;min-height:0;margin:0;font-size:.75rem}
-  #fightStartOpts,#fightEnd,#fightQuit{grid-area:ctl;margin:0}
-  .arena-end{padding:.35rem .4rem}.arena-verdict{font-size:1.05rem;margin:0}.arena-detail{font-size:.7rem;margin:.2rem 0 .3rem}
-  .arena-again button{min-height:36px;font-size:15px}
+  .tet-controls button{min-height:44px;min-width:44px}
+  .arena-msg{grid-area:msg;min-height:0;margin:0;font-size:.72rem}
+  #fightStartOpts,#fightQuit{grid-area:ctl;margin:0}
+  #fightEnd{grid-row:5/7;grid-column:2/4;align-self:end;margin:0}
+  .arena:has(#fightEnd:not([hidden])) .arena-iq{display:none}
+  .arena-end{padding:.35rem .4rem}.arena-verdict{font-size:1.05rem;margin:0}.arena-detail{font-size:.68rem;margin:.2rem 0 .3rem}
+  .arena-again button{min-height:44px;font-size:15px}
   .arena-iq{grid-area:iq;width:100%;font-size:.72rem}
-  .game-tabs{grid-area:tabs;margin:0}.game-tabs button{min-height:36px;font-size:16px}
+  .game-tabs{grid-area:tabs;margin:0}.game-tabs button{min-height:44px;font-size:16px}
   .brain-tabs{grid-area:brain;margin:0}
-  .brain-tabs button{min-height:36px;font-size:13px}
+  .brain-tabs button{min-height:44px;font-size:13px}
   .brain-tabs button small{font-size:10px}
-  .board.mini{grid-area:fly;width:6.6rem;justify-self:start}
+  .board.mini{grid-area:fly;width:5.6rem;justify-self:start}
   body.tet .board.mini.tet{grid-area:fly;height:5rem;width:auto;max-width:none;justify-self:start}
-  .arena-side .lead{grid-area:lead;font-size:.72rem;line-height:1.3;margin:0}
-  .mb-lead .mb-proof-open{min-height:28px;padding:2px 10px;font-size:13px}
+  .arena-side .lead{grid-area:lead;font-size:.7rem;line-height:1.3;margin:0}
+  .mb-lead .mb-proof-open{min-height:44px;padding:0 12px;font-size:13px}
   .arena-side .why{display:none}
   .arena:has(#fightEnd:not([hidden])) .arena-msg{display:none}
-  #fightEnd{grid-row:3/6;grid-column:2;align-self:end}
 }
-@media (min-aspect-ratio:1/1) and (max-height:520px) and (max-width:720px){.board.mini{width:5.2rem}.arena-side .lead{font-size:.68rem}}
+@media (min-aspect-ratio:1/1) and (max-height:520px) and (max-width:720px){.board.mini{width:4.6rem}.arena-side .lead{font-size:.64rem}.mb-rest{display:none}
+  /* узкий лёжа, итог матча: плашке нужна высота — уменьшенное поле мухи уступает (её счёт есть в итоге) */
+  .arena:has(#fightEnd:not([hidden])) .board.mini{display:none}.arena #fightEnd{grid-row:3/7}.arena-detail{font-size:.6rem;line-height:1.25}}
 /* После матча: подпись прячется (как было), «Доказать» — третья кнопка в ряду итога; строка о модели тоже уходит,
    иначе ряд выбора мозга выталкивает итог за экран 1512×860 (907 при 860). */
 body.mb .arena-again{grid-template-columns:1fr 1fr 1fr}
@@ -596,4 +599,29 @@ body.mb .arena-side .why{display:none}
   .mb-lead .mb-proof-open{min-height:30px;padding:2px 10px;font-size:13px}
   body.tet.mb .board.big.tet{height:max(11rem,calc(100dvh - 37.4rem))}
   .brain-tabs button{min-height:36px}
+}
+
+/* Нажатия ≥44 точек везде (приёмка 21.11): ряд мозга, «Доказать», кнопки Тетколора на Маке. */
+.brain-tabs button{min-height:44px}
+.mb-lead .mb-proof-open{min-height:44px;padding:0 14px}
+.tet-controls button{min-width:44px}
+.proof-caption{margin:.4rem 0 .6rem;color:var(--bone)}
+@media (max-aspect-ratio:1/1){
+  .brain-tabs button{min-height:44px}
+  .arena-detail{font-size:.7rem}
+}
+/* Низкий телефон стоя (≤740): подпись — первой фразой, полный текст — в окне «Доказать». */
+@media (max-aspect-ratio:1/1) and (max-height:740px){.mb-rest{display:none}}
+@media (max-aspect-ratio:1/1){
+  .arena{--S:min(var(--wrap),calc(100dvh - 33.6rem))}
+  body.mb .arena{--S:min(var(--wrap),calc(100dvh - 35.2rem))}
+  body.tet .board.big.tet{height:max(12rem,calc(100dvh - 35rem))}
+  body.tet.mb .board.big.tet{height:max(12rem,calc(100dvh - 39.2rem))}
+  /* итог матча: «ум мухи» уже сказан в итоге — строка уступает место */
+  .arena:has(#fightEnd:not([hidden])) .arena-iq{display:none}
+}
+@media (max-aspect-ratio:1/1) and (max-height:740px){
+  body.tet .board.big.tet{height:max(11rem,calc(100dvh - 35rem))}
+  body.tet.mb .board.big.tet{height:max(9.3rem,calc(100dvh - 38rem))}
+  body[data-brain="mb-ready"] .arena-iq{display:none}
 }

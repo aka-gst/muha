@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Monomakh-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=20">
 <!-- Ранний тап не теряется (свод, п.7р; Глаза 03.10: кнопка видна раньше, чем привязан обработчик).
      Пока модули грузятся, нажатие запоминается и кнопка говорит, что ждёт; app.js выполнит его сам. -->
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-early]');if(!b||window.__muhaReady)return;e.preventDefault();window.__muhaEarly=b.id;b.dataset.label=b.textContent;b.textContent='Загружаю муху…';b.classList.add('pending')},true)</script>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body data-view="fight">
 <!-- Один экран без вертикального скролла. Сверху — выход, название,
@@ -57,7 +57,7 @@
       <!-- «Ум мухи» — мера Школы v53 её текущей сети: в начале матча → сейчас. Растёт, пока она учится. -->
       <div class="arena-iq"><small>ум мухи</small><b id="fightIq">—</b><span class="iq-bar"><i id="fightIqFill"></i></span></div>
       <p class="lead" id="leadNet">Минута в <span id="leadGame">Неон Линии</span>. У мухи <b>40 нейронов</b> — она учится с нуля прямо во время вашей партии, у тебя в браузере.</p>
-      <p class="lead mb-lead" id="leadMB" hidden>Играет <b>грибовидное тело настоящей мухи</b>: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе. <button type="button" class="mb-proof-open" id="mbProofOpen" hidden>Доказать</button></p>
+      <p class="lead mb-lead" id="leadMB" hidden>Играет <b>грибовидное тело настоящей мухи</b><span class="mb-rest">: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе</span>. <button type="button" class="mb-proof-open" id="mbProofOpen" hidden>Доказать</button></p>
       <!-- Почему языковая модель проигрывает — числами из её записей (заполняется из zapis/llm.json). -->
       <p class="why" id="llmWhy">Языковая модель на 4,7 млрд параметров так не умеет: не учится по ходу игры и путает правила — сдалась в 10 партиях из 10 после 10 незаконных ходов подряд.</p>
       <!-- До первого хода можно переиграть старт: с начала или с середины партии. -->

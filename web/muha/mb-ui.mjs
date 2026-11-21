@@ -20,7 +20,7 @@ const f0=x=>Math.round(x).toLocaleString('ru-RU');
 // Окно «доказать»: числа из прогонов (Node), не пересчитываются здесь.
 export function proofHTML(game){const g=DATA.games[gameKey(game)],p=g.proof,name=game==='tetcolor'?'Тетколор':'Неон Линии',unit=game==='tetcolor'?'очки за 300 троек':'очки за партию (до 300 ходов)';
   const row=(a,b,c='')=>`<tr${c?` class="${c}"`:''}><td>${a}</td><td>${b}</td></tr>`,ms=x=>`${f0(x.mean)} <small>± ${f0(x.se)}</small>`;
-  return `<p class="proof-lead">${name}: ${p.evalGames} проверочных партий на одних и тех же раскладах, синапсы заморожены. Мера — ${unit}.</p>
+  return `<p class="proof-caption">${CAPTION}</p><p class="proof-lead">${name}: ${p.evalGames} проверочных партий на одних и тех же раскладах, синапсы заморожены. Мера — ${unit}.</p>
   <h3>До → после</h3><table>${row('случайные ходы',ms(p.random))}${row('муха до обучения (синапсы как в коннектоме)',ms(p.naive))}${row(`муха после ${g.trainGames} учебных партий`,ms(p.trained),'hi')}</table>
   <h3>Что именно выучено</h3><table>${row('перепаять нос (запахи на другие PN)',ms(p.noseRewired))}${row('перемешать выученные синапсы',ms(p.learnedShuffled))}${row('отключить дофамин',p.dopamineBlocked.same?'синапсы не меняются':'меняются (!)')}</table>
   <h3>Настоящая проводка против перемешанной</h3><table>${row('настоящая PN→KC, обучена',ms(p.trained),'hi')}${row('перемешанная PN→KC, обучена так же',ms(p.shufPNKCtrained))}</table>
