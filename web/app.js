@@ -407,7 +407,7 @@ addEventListener('keydown',e=>{
 // Выбор мозга-соперника (до первого хода).
 const BRAINS=[['brainNet','net'],['brainMbReady','mb-ready'],['brainMbScratch','mb-scratch']];
 function showBrain(){for(const[id,b]of BRAINS){const el=$(id);el.classList.toggle('on',fight.brain===b);el.setAttribute('aria-selected',String(fight.brain===b));el.disabled=fight.state==='playing'}
-  document.body.classList.toggle('mb',isMB());  $('leadNet').hidden=isMB();$('leadMB').hidden=!isMB();$('mbProofOpen').hidden=!isMB()}
+  document.body.classList.toggle('mb',isMB());  $('leadNet').hidden=isMB();$('mbProofEnd').hidden=!isMB();$('leadMB').hidden=!isMB();$('mbProofOpen').hidden=!isMB()}
 for(const[id,b]of BRAINS)$(id).addEventListener('click',()=>{if(fight.state==='playing')return;fight.brain=b;try{localStorage.setItem('muha-brain',b)}catch{}track('fight-brain',{brain:b});fightOpen('begin')});
 // Учёба «с нуля» в фоне: веса приходят раз в 0,7 с, муха в поединке ходит текущими.
 function startMB(){stopMB();const w=new Worker(new URL('./muha/mb-worker.js?v=2',import.meta.url),{type:'module'});fight.mbW=w;fight.mbInfo={...fight.mbInfo,episode:0,recent:[]};
@@ -415,6 +415,7 @@ function startMB(){stopMB();const w=new Worker(new URL('./muha/mb-worker.js?v=2'
   w.onerror=fail;w.postMessage({cmd:'train',game:fight.game,ms:55000,v:MB_V})}
 function stopMB(){if(fight.mbW){fight.mbW.terminate();fight.mbW=null}}
 $('mbProofOpen').addEventListener('click',async()=>{try{await loadMB()}catch{return}$('mbProofBody').innerHTML=proofHTML(fight.game);$('mbProofTitle').textContent=`Доказательство · ${fight.game==='tetcolor'?'Тетколор':'Неон Линии'}`;$('mbProof').showModal();track('mb-proof',{game:fight.game})});
+$('mbProofEnd').addEventListener('click',()=>$('mbProofOpen').click());
 $('mbProofClose').addEventListener('click',()=>$('mbProof').close());
 for(const[id,g]of[['gameLines','lines'],['gameTet','tetcolor']])$(id).addEventListener('click',()=>{
   if(fight.state==='playing')return;try{localStorage.setItem('muha-game',g)}catch{}fightOpen('begin',g);$('arena').scrollIntoView({block:'start'});

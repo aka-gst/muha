@@ -544,15 +544,57 @@ body[data-ball-style] .ball[data-colour='pink']::after{content:'';position:absol
   .brain-tabs button{min-height:40px;font-size:14px}
   .arena-side .lead.mb-lead:not([hidden]){display:block;grid-area:why;justify-self:stretch;font-size:.76rem;line-height:1.35}
   body.mb .arena-side .why{display:none}
+  /* итог матча: строку сообщения заменяет вердикт (в main итог вылезал на 27–50 px) */
+  .arena:has(#fightEnd:not([hidden])) .arena-msg{display:none}
 }
-/* Низкий широкий экран (телефон лёжа): ряд мозга и подпись не должны удлинять правую колонку. */
+/* Низкий широкий экран (телефон лёжа, высота ≤520): три колонки — поле на всю высоту | счёт, кнопки, сообщения |
+   выбор игры и мозга, поле мухи, подпись. До 21.11 здесь стакан Тетколора считался как 100dvh−380px (≈2 px),
+   а правая колонка стопкой уходила за экран (Линии 476–528 при 375). */
 @media (min-aspect-ratio:1/1) and (max-height:520px){
-  .brain-tabs{margin:0 0 6px}
+  :root{--top:2.9rem}
+  .top{height:var(--top);padding:0}
+  .title{font-size:1.15rem}
+  .views button,.home{min-height:36px;font-size:.72rem}
+  .help-open{width:36px;height:36px}
+  main{height:calc(100dvh - var(--top));padding:6px 0 0}
+  .arena{--S:min(calc(100dvh - var(--top) - 14px),calc(100vw - 30rem));display:grid;height:var(--S);gap:.3rem .7rem;
+    grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto minmax(0,1fr);
+    grid-template-areas:"board head tabs" "board iq brain" "board tctl fly" "board msg lead" "board ctl lead";align-items:start}
+  .arena-play,.arena-side{display:contents}
+  .arena-head{grid-area:head;height:auto;margin:0}
+  .board.big{grid-area:board;width:var(--S);max-width:none}
+  body.tet .board.big.tet{grid-area:board;height:var(--S);width:auto;max-width:none}
+  .tet-controls{grid-area:tctl;margin:0;width:100%}
+  .tet-controls button{min-height:40px}
+  .arena-msg{grid-area:msg;min-height:0;margin:0;font-size:.75rem}
+  #fightStartOpts,#fightEnd,#fightQuit{grid-area:ctl;margin:0}
+  .arena-end{padding:.35rem .4rem}.arena-verdict{font-size:1.05rem;margin:0}.arena-detail{font-size:.7rem;margin:.2rem 0 .3rem}
+  .arena-again button{min-height:36px;font-size:15px}
+  .arena-iq{grid-area:iq;width:100%;font-size:.72rem}
+  .game-tabs{grid-area:tabs;margin:0}.game-tabs button{min-height:36px;font-size:16px}
+  .brain-tabs{grid-area:brain;margin:0}
   .brain-tabs button{min-height:36px;font-size:13px}
   .brain-tabs button small{font-size:10px}
-  .arena-side .lead.mb-lead{font-size:.72rem;line-height:1.3}
+  .board.mini{grid-area:fly;width:6.6rem;justify-self:start}
+  body.tet .board.mini.tet{grid-area:fly;height:5rem;width:auto;max-width:none;justify-self:start}
+  .arena-side .lead{grid-area:lead;font-size:.72rem;line-height:1.3;margin:0}
   .mb-lead .mb-proof-open{min-height:28px;padding:2px 10px;font-size:13px}
-  body.mb .arena-side .why{display:none}
+  .arena-side .why{display:none}
+  .arena:has(#fightEnd:not([hidden])) .arena-msg{display:none}
+  #fightEnd{grid-row:3/6;grid-column:2;align-self:end}
 }
+@media (min-aspect-ratio:1/1) and (max-height:520px) and (max-width:720px){.board.mini{width:5.2rem}.arena-side .lead{font-size:.68rem}}
+/* После матча: подпись прячется (как было), «Доказать» — третья кнопка в ряду итога; строка о модели тоже уходит,
+   иначе ряд выбора мозга выталкивает итог за экран Мака (907 при 860, замер 21.11). */
+body.mb .arena-again{grid-template-columns:1fr 1fr 1fr}
+#mbProofEnd[hidden]{display:none}
+.arena:has(#fightEnd:not([hidden])) .why{display:none}
 /* При мозге мухи строка о языковой модели (она про сеть 40 нейронов) не показывается. */
 body.mb .arena-side .why{display:none}
+/* Низкий вертикальный экран (iPhone с панелями Safari ≈390×664): подпись мозга мухи мельче, стакан может стать ниже. */
+@media (max-aspect-ratio:1/1) and (max-height:740px){
+  .arena-side .lead.mb-lead:not([hidden]){font-size:.66rem;line-height:1.25}
+  .mb-lead .mb-proof-open{min-height:30px;padding:2px 10px;font-size:13px}
+  body.tet.mb .board.big.tet{height:max(11rem,calc(100dvh - 37.4rem))}
+  .brain-tabs button{min-height:36px}
+}
