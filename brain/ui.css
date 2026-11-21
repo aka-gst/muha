@@ -229,3 +229,8 @@
 .brainKindRow button{min-height:40px;border:1px solid #275645;background:#0b1b16;color:#9debc9;border-radius:9px;font-size:10px;font-weight:900;letter-spacing:.05em;cursor:pointer}
 .brainKindRow button[aria-selected="true"]{border-color:#52ffbc;color:#eafff6;box-shadow:inset 0 0 14px -6px #52ffbc}
 .brainKindRow button:disabled{opacity:.6;cursor:wait}
+/* Карточки учеников в узкой колонке: бейдж «ПРОДОЛЖАЮ СТАРЫЙ ОПЫТ / НОВЫЙ…» уходит на свою строку и переносится,
+   а не наезжает на заголовок и не обрезается (1512×860, приёмка 21.11). */
+.learnerTitle{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.learnerTitle strong{min-width:0}
+.learnerTitle .pill{white-space:normal;max-width:100%;line-height:1.2;text-align:left;overflow-wrap:anywhere}
