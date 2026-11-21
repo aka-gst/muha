@@ -2,6 +2,7 @@
 //   /lines/…     — Неон Линии из папки LINES_DIR (репо neon-lines, ветка с крючком ?fly),
 //   /tetcolor/…, /_next/… — Тетколор: прокси к его серверу TETCOLOR_URL (vinext start, ветка с крючком ?fly),
 //   /muha/…      — страницы Мухи (папка web этого репо).
+// POEDINOK_DIR=build/poedinok — отдавать /muha/poedinok/ из собранной папки (проверка перед выкладкой).
 // /api/* — заглушка (лидерборд не трогается), общие файлы сайта (/tour.js, /player-name.js, /game-menu.css, /pulse) — пустые.
 // Запуск: LINES_DIR=… TETCOLOR_URL=http://127.0.0.1:3000 PORT=4410 node tools/stend-poedinka.mjs
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
@@ -17,6 +18,7 @@ http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),p=decodeURICom
   if(['/tour.js','/player-name.js','/game-menu.css'].includes(p)||p.startsWith('/pulse/')){res.writeHead(200,{'content-type':MIME[path.extname(p)]||'text/plain'});return res.end('')}
   if(p==='/lines'||p==='/tetcolor'||p==='/muha'){res.writeHead(302,{location:p+'/'+u.search});return res.end()}
   if(p.startsWith('/lines/'))return file(res,path.resolve(LINES),p.slice(6));
+  if(process.env.POEDINOK_DIR&&p.startsWith('/muha/poedinok/'))return file(res,path.resolve(process.env.POEDINOK_DIR),p.slice(15));   // проверка собранной папки
   if(p.startsWith('/muha/'))return file(res,path.join(ROOT,'web'),p.slice(5));
   if(p.startsWith('/tetcolor/'))return proxy(req,res,p.slice(9)+u.search);
   return proxy(req,res,p+u.search);   // /_next/…, /favicon.svg и прочее Тетколора

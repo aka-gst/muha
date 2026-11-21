@@ -11,3 +11,4 @@ trash/
 
 # ядро «мозг мухи»: бандл собирается tools/build-bundle.mjs из MaleCNS
 brain/konnektom/bundle/
+build/
