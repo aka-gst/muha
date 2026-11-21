@@ -78,3 +78,15 @@ body.playing .cover{display:none}
 #think{color:#d9c7ff;font-size:11px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-aspect-ratio:1/1){.flyinfo{gap:3px}.flyinfo p{font-size:10.5px}.sila{gap:4px}.sila button{min-height:44px;padding:0 2px;font-size:11px}#think{font-size:10px}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.flyinfo p{font-size:10.5px}.sila button{min-height:44px;font-size:12px}#think{display:none}}
+
+/* Твоя минута вышла, муха доигрывает свои ходы: твоё поле закрыто, чтобы ход после звонка не путал счёт. */
+body.playing.youdone #coverYou{display:flex}
+/* Таблица поединка в окне итога: коротко, без прокрутки страницы. */
+#top{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}#top[hidden]{display:none}
+#topNote{margin:0 0 6px;color:var(--ink)}
+#topForm{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px}#topForm[hidden]{display:none}
+#topForm input{min-height:44px;padding:0 10px;border:1px solid var(--hex);background:#000;color:var(--ink);font:600 15px system-ui;min-width:0}
+#topForm button{min-height:44px;padding:0 14px;border:1px solid var(--ecto);background:#000;color:#eafff6;font:700 14px system-ui}
+#top h3{margin:4px 0;font-size:13px;color:var(--dust);font-weight:600}
+#topList{margin:0;padding-left:22px;font-size:13px;line-height:1.45;max-height:min(40vh,240px);overflow:auto}
+#topList li.me{color:var(--ecto)}

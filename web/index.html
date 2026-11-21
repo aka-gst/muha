@@ -9,8 +9,10 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=8">
-<script type="module" src="muha/duel.mjs?v=7"></script>
+<link rel="stylesheet" href="duel.css?v=10">
+<!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
+<script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
+<script type="module" src="muha/duel.mjs?v=9"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -43,6 +45,10 @@
     <p class="note" id="note"><b class="what-m">Сверху играешь ты, снизу — мозг мухи. Минута. Кто больше.</b> Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.</p>
   </section>
 </main>
-<dialog id="end"><h2 id="verdict"></h2><p id="detail"></p><div class="row"><button type="button" id="again">Ещё раз</button><button type="button" id="close">Закрыть</button></div></dialog>
+<dialog id="end"><h2 id="verdict"></h2><p id="detail"></p>
+  <!-- Таблица поединка: облако игр, сервер-судья. В таблицу — топ-5 по разнице «ты − муха» или победа над мухой. -->
+  <section id="top" hidden><p id="topNote"></p>
+    <form id="topForm" hidden><input id="topName" maxlength="16" autocomplete="nickname" placeholder="имя для таблицы" aria-label="Имя для таблицы"><button type="submit" id="topSend">В ТОП</button></form>
+    <h3>Топ-10 · <span id="topGame"></span></h3><ol id="topList"></ol></section><div class="row"><button type="button" id="again">Ещё раз</button><button type="button" id="close">Закрыть</button></div></dialog>
 </body>
 </html>
