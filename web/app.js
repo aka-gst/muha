@@ -129,7 +129,7 @@ async function loadLlm(){
   $('duelLlmHead').textContent=d.model;
   const seeds=d.games.map(g=>g.seed);
   $('llmWhy').innerHTML=`Языковая модель <b>${d.model}</b> на ${d.params} параметров так не умеет: не учится по ходу игры и путает правила — сдалась в ${s.forfeits} партиях из ${s.games} после ${d.maxAttemptsPerTurn} незаконных ходов подряд.`;
-  $('llmHow').innerHTML=`<b>${d.model}</b> (${d.params} параметров) играла через <a href="https://github.com/aka-gst/local-agent-gateway">Local Agent Gateway</a> — OpenAI-протокол → Ollama на Маке, коммит шлюза <code>${(d.gateway.commit||'').slice(0,7)}</code>, <a href="https://aka-gst.github.io/local-agent-gateway/">отчёт его тестов</a>. Размышление выключено. Модель видит поле текстом, список шаров с координатами и список пустых клеток и отвечает ходом в JSON. Незаконный ход — ещё попытка, и он засчитывается; ${d.maxAttemptsPerTurn} незаконных подряд на одном ходу — партия окончена, ход за модель не делает никто. Запись ${d.date.split('-').reverse().join('.')}: ${d.games.length} партий на зёрнах ${Math.min(...seeds)}–${Math.max(...seeds)} — те же расклады, что первые ${d.games.length} замороженных партий мухи. Итог: в среднем <b>${num(s.meanScore)}</b> очков, медиана ${num(s.medianScore)}, ${num(s.invalidPerGame)} незаконных хода за партию, сдалась в ${s.forfeits} из ${s.games}, ${num(s.meanMsPerRequest/1000)} с на запрос.`;
+  $('llmHow').innerHTML=`<b>${d.model}</b> (${d.params} параметров) играла через <a href="https://github.com/aka-gst/local-agent-gateway">Local Agent Gateway</a> — OpenAI-протокол → Ollama на локальном компьютере, коммит шлюза <code>${(d.gateway.commit||'').slice(0,7)}</code>, <a href="https://aka-gst.github.io/local-agent-gateway/">отчёт его тестов</a>. Размышление выключено. Модель видит поле текстом, список шаров с координатами и список пустых клеток и отвечает ходом в JSON. Незаконный ход — ещё попытка, и он засчитывается; ${d.maxAttemptsPerTurn} незаконных подряд на одном ходу — партия окончена, ход за модель не делает никто. Запись ${d.date.split('-').reverse().join('.')}: ${d.games.length} партий на зёрнах ${Math.min(...seeds)}–${Math.max(...seeds)} — те же расклады, что первые ${d.games.length} замороженных партий мухи. Итог: в среднем <b>${num(s.meanScore)}</b> очков, медиана ${num(s.medianScore)}, ${num(s.invalidPerGame)} незаконных хода за партию, сдалась в ${s.forfeits} из ${s.games}, ${num(s.meanMsPerRequest/1000)} с на запрос.`;
   const same=d.others.filter(o=>o.model===d.model&&o.games);
   if(same.length)$('llmHow').innerHTML+=' '+same.map(o=>`Первый прогон той же модели с ${o.maxAttemptsPerTurn} попытками на ход: в среднем ${num(o.meanScore)} очков, ${num(o.invalidPerGame)} незаконных за партию, сдалась в ${o.forfeits} из ${o.games}.`).join(' ');
   const big=d.others.filter(o=>o.model!==d.model);
@@ -244,7 +244,7 @@ function duel(){
 }
 
 // ── поединок: ты против мухи, минута, ход за ходом (решение Сергея 03.10) ──
-// Две игры на выбор (Сергей 03.10: «должен быть выбор между моим тетколором и линесом»).
+// Две игры на выбор: Неон Линии и Тетколор.
 // Муха учится с нуля с твоего первого хода; без фоновых потоков — готовая (только для Линий).
 const FIGHT_MS=(TEST&&Number(Q.get('fight'))>0?Math.min(60,Number(Q.get('fight'))):60)*1000;
 const fight={state:'off',game:'lines',from:'begin',kind:'ready',who:'',L:null,player:null,fly:null,sel:-1,moves:0,flyMoves:0,flyDone:false,t0:0,ready:null,tp:null,gTimer:0,view:null,flyView:null};
@@ -432,7 +432,7 @@ window.__muha.fight=()=>({brain:fight.brain,mbMs:fight.mbMs||[],mbInfo:fight.mbI
   legal:(()=>{if(!fight.player||fight.game!=='lines')return null;const m=legalMoves(fight.player.board)[0];return m?[m.from[1]*9+m.from[0],m.to[1]*9+m.to[0]]:null})()});
 
 // ── кнопки ──
-// Один экран (Сергей 22.10): вид «поединок» или «муха против нейросети», пояснения — в окне «?».
+// Один экран: вид «поединок» или «муха против нейросети», пояснения — в окне «?».
 function setView(v){document.body.dataset.view=v;$('viewFight').setAttribute('aria-selected',String(v==='fight'));$('viewWatch').setAttribute('aria-selected',String(v==='watch'))}
 $('viewFight').addEventListener('click',()=>setView('fight'));
 $('viewWatch').addEventListener('click',()=>{

@@ -17,7 +17,7 @@ export function mbMove(fly,game,kind){const N=kind==='tetcolor'?TET:LINES,opts=N
   linesAct(game,o.action);return {from:o.action.payload.from,to:o.action.payload.to,ms,n:opts.length}}
 export const CAPTION='Играет грибовидное тело настоящей мухи: 4 064 клетки Кеньона из коннектома MaleCNS, учатся только синапсы памяти (дофамин). Проводка от носа тут почти случайна — так и в природе.';
 const f0=x=>Math.round(x).toLocaleString('ru-RU');
-// Окно «доказать»: числа из прогонов (Node, Мак), не пересчитываются здесь.
+// Окно «доказать»: числа из прогонов (Node), не пересчитываются здесь.
 export function proofHTML(game){const g=DATA.games[gameKey(game)],p=g.proof,name=game==='tetcolor'?'Тетколор':'Неон Линии',unit=game==='tetcolor'?'очки за 300 троек':'очки за партию (до 300 ходов)';
   const row=(a,b,c='')=>`<tr${c?` class="${c}"`:''}><td>${a}</td><td>${b}</td></tr>`,ms=x=>`${f0(x.mean)} <small>± ${f0(x.se)}</small>`;
   return `<p class="proof-lead">${name}: ${p.evalGames} проверочных партий на одних и тех же раскладах, синапсы заморожены. Мера — ${unit}.</p>
@@ -25,4 +25,4 @@ export function proofHTML(game){const g=DATA.games[gameKey(game)],p=g.proof,name
   <h3>Что именно выучено</h3><table>${row('перепаять нос (запахи на другие PN)',ms(p.noseRewired))}${row('перемешать выученные синапсы',ms(p.learnedShuffled))}${row('отключить дофамин',p.dopamineBlocked.same?'синапсы не меняются':'меняются (!)')}</table>
   <h3>Настоящая проводка против перемешанной</h3><table>${row('настоящая PN→KC, обучена',ms(p.trained),'hi')}${row('перемешанная PN→KC, обучена так же',ms(p.shufPNKCtrained))}</table>
   <p class="proof-note">Разница в пределах шума: грибовидное тело учит и со случайной проводкой от носа — в природе она тоже почти случайна. Знание — в том, <b>какие</b> синапсы памяти изменились: перемешай их или перепаяй нос — и выученное пропадает.</p>
-  <p class="proof-src">Прогоны 21.11.2026, Node на Маке, зёрна партий фиксированы. Сырые числа — ветка konnektom, brain/konnektom/reports-k.</p>`}
+  <p class="proof-src">Прогоны 21.11.2026 в Node, зёрна партий фиксированы. Сырые числа — brain/konnektom/reports-k.</p>`}

@@ -1,9 +1,10 @@
 // Собирает урезанный знаковый коннектом MaleCNS v1.0 для ядра «мозг мухи».
 // Источник: MaleCNS v1.0 — HHMI Janelia FlyEM / Cambridge LMB / Google, CC-BY 4.0.
-// Вход: ~/dev/_progs/flybox-x-v27.1/data/malecns (архив из Jahongir-Toshtemirov/fly-in-a-tetris v1.0.0).
+// Вход: папка с malecns-neurons.json.gz и malecns-edges-csr.bin.gz (выпуск Jahongir-Toshtemirov/fly-in-a-tetris v1.0.0),
+// путь — в переменной MALECNS: MALECNS=/путь/к/malecns node tools/build-bundle.mjs
 // Выход: bundle/konnektom-5.bin.gz (CSR, связи ≥5 синапсов) + bundle/konnektom-5.json.gz (нейроны и группы).
-import fs from 'fs'; import zlib from 'zlib'; import path from 'path'; import os from 'os';
-const SRC=process.env.MALECNS||path.join(os.homedir(),'dev/_progs/flybox-x-v27.1/data/malecns');
+import fs from 'fs'; import zlib from 'zlib'; import path from 'path';
+const SRC=process.env.MALECNS;if(!SRC){console.error('Укажи папку с данными MaleCNS: MALECNS=/путь/к/malecns node tools/build-bundle.mjs');process.exit(2)}
 const OUT=path.join(path.dirname(new URL(import.meta.url).pathname),'..','bundle');
 const MIN_SYN=Number(process.env.MIN_SYN||5);
 fs.mkdirSync(OUT,{recursive:true});

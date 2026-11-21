@@ -32,7 +32,7 @@ onmessage=e=>{
     // в ~1,2 раза длиннее учебных (trash/ratio.mjs, 02.10). Берём с запасом.
     let tail=0;const recentMoves=[];
     // Меньше 40 партий не учимся даже ценой срока: с ×12 после 40 партий худший из 6 прогонов —
-    // 250 очков, после 1 партии муха не учится вовсе (02.10 при нагрузке Мака 103 срок съел
+    // 250 очков, после 1 партии муха не учится вовсе (при высокой нагрузке на компьютер 103 срок съел
     // учёбу до одной партии, и вышло «12,5 → 9,8»). Опоздать лучше, чем показать необученную.
     const shouldStop=({elapsed,moves,episodes})=>{if(!moves)return false;const avg=recentMoves.length?recentMoves.reduce((a,b)=>a+b,0)/recentMoves.length:30;tail=25*avg*1.3*(elapsed/moves)*0.6;return episodes>=MIN_EPISODES&&m.startedMs+elapsed+tail>=m.deadlineMs};
     // «Ум мухи» для партии против неё: мера Школы v53 текущей сети (30 замороженных ходов, ~10–100 мс)

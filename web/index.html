@@ -9,20 +9,16 @@
 <link rel="preload" href="fonts/Monomakh-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/ball-core-green.png">
 <link rel="stylesheet" href="app.css?v=15">
-<!-- Счётчик сайта. Заход с ?test не уходит вовсе: функция перед отправкой его отменяет
-     (свод, п.30 — проверочное не оседает в боевых данных). -->
-<script>window.pulseFilter=function(type,payload){return new URLSearchParams(location.search).has('test')?null:payload}</script>
-<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71" data-before-send="pulseFilter"></script>
 <!-- Ранний тап не теряется (свод, п.7р; Глаза 03.10: кнопка видна раньше, чем привязан обработчик).
      Пока модули грузятся, нажатие запоминается и кнопка говорит, что ждёт; app.js выполнит его сам. -->
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-early]');if(!b||window.__muhaReady)return;e.preventDefault();window.__muhaEarly=b.id;b.dataset.label=b.textContent;b.textContent='Загружаю муху…';b.classList.add('pending')},true)</script>
 <script type="module" src="app.js?v=4"></script>
 </head>
 <body data-view="fight">
-<!-- Один экран (Сергей 22.10: «скролл вертикальный, как я ненавижу»). Сверху — выход, название,
+<!-- Один экран без вертикального скролла. Сверху — выход, название,
      два вида страницы и «?»; пояснения живут в окне «?», а не внизу страницы. -->
 <div class="top"><div class="top-in">
-  <a class="home" id="home" href="/">НА САЙТ</a>
+  <a class="home" id="home" href="https://aka-gst.ru/">НА САЙТ</a>
   <h1 class="title">Муха тебя обыграет</h1>
   <div class="views" role="tablist" aria-label="Что на экране">
     <button type="button" role="tab" id="viewFight" aria-selected="true">Ты против мухи</button>
@@ -46,12 +42,12 @@
       <p class="arena-msg" id="fightMsg">Загружаю муху…</p>
     </div>
     <aside class="arena-side">
-      <!-- Выбор игры (Сергей 03.10: «выбор между моим тетколором и линесом, а потом и другие мои игры»). -->
+      <!-- Выбор игры: Неон Линии или Тетколор. -->
       <div class="game-tabs" role="tablist" aria-label="Игра">
         <button type="button" role="tab" id="gameLines" class="on" aria-selected="true">Неон Линии</button>
         <button type="button" role="tab" id="gameTet" aria-selected="false">Тетколор</button>
       </div>
-      <!-- Какой мозг играет против тебя (решение Сергея/Рта 21.11): маленькая сеть или грибовидное тело настоящей мухи. -->
+      <!-- Какой мозг играет против тебя: маленькая сеть или грибовидное тело настоящей мухи. -->
       <div class="game-tabs brain-tabs" role="tablist" aria-label="Какой мозг играет">
         <button type="button" role="tab" id="brainNet" aria-selected="true">Сеть<small>40 нейронов</small></button>
         <button type="button" role="tab" id="brainMbReady" aria-selected="false">Мозг мухи<small>обучен</small></button>
