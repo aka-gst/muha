@@ -130,8 +130,12 @@ $('lang').onclick=()=>{if(S.state==='playing')return;setLang(lang()==='en'?'ru':
 for(const f of [$('fYou'),$('fFly')])f.addEventListener('load',()=>{if(lang()==='en')frameEnglish(f.contentWindow)});
 // В рамке мухи её кнопки не нажимаются (рамка не кликается) — и не рисуются: Тестер 21.11 «нарисованы её кнопки и ПАУЗА».
 // Его стиль не меняется: правило кладёт страница поединка внутрь рамки мухи, видимость — hidden, раскладка та же.
-$('fFly').addEventListener('load',()=>{try{const d=$('fFly').contentDocument,st=d.createElement('style');
-  st.textContent='.touch,.keyboard,.swipe-hint,.panel.controls button,.music,.sidebar-bottom .action{visibility:hidden!important}';d.head.append(st)}catch{}});
+// В твоей рамке — то же для его меню (Сергей 23.11 «Да, прячь»): НОВАЯ ИГРА, ЗВУК, МУЗЫКА, ОТКАТ, КАК ИГРАТЬ, ПАУЗА, ⇄.
+// Стрелки Тетколора (.touch) остаются: без них на телефоне не сыграть. Только в поединке — сами игры не правятся (п.15).
+const SKRYT={fFly:'.touch,.keyboard,.swipe-hint,.panel.controls button,.music,.sidebar-bottom .action',
+  fYou:'.action,.panel.controls button,.music,.swap-keys,.sidebar-bottom .action'};
+for(const id in SKRYT)$(id).addEventListener('load',()=>{try{const d=$(id).contentDocument,st=d.createElement('style');
+  st.textContent=SKRYT[id]+'{visibility:hidden!important}';d.head.append(st)}catch{}});
 const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
 setLang(lang());addEventListener('resize',()=>{fitFly();showPad()});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};
