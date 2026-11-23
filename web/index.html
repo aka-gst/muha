@@ -9,7 +9,7 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=15">
+<link rel="stylesheet" href="duel.css?v=16">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
 <script type="module" src="muha/duel.mjs?v=16"></script>
@@ -30,12 +30,12 @@
      Виден, пока партия не идёт; во время партии — поля (main.arena), как в v6. -->
 <section class="start" id="start" aria-labelledby="vsTitle">
   <div class="vs" id="vsTitle">
-    <div class="side you"><div class="ava you" aria-hidden="true"><span class="hand">👆</span></div><div><b data-t="vsYou">ТЫ</b><small data-t="vsYouSub">играешь своей рукой</small></div></div>
+    <div class="side you"><div class="ava you" aria-hidden="true"><img class="avaimg" src="art/igrok-avatar.png?v=1" alt="" width="256" height="256"></div><div><b data-t="vsYou">ТЫ</b><small data-t="vsYouSub">играешь своей рукой</small></div></div>
     <div class="vsmark" aria-hidden="true">VS</div>
     <div class="side fly"><div class="ava fly" aria-hidden="true">
       <!-- Аватар мухи от Глаз (Сергей 23.11): свечение запечено в картинку; моргает раз в 3–5 с (start.mjs) -->
-      <img class="flyimg" src="art/muha-avatar.png?v=1" alt="" width="256" height="256">
-      <img class="flyimg blink" src="art/muha-avatar-morgnula.png?v=1" alt="" width="256" height="256">
+      <img class="flyimg" src="art/muha-avatar.png?v=2" alt="" width="256" height="256">
+      <img class="flyimg blink" src="art/muha-avatar-morgnula.png?v=2" alt="" width="256" height="256">
     </div><div><b data-t="vsFly">МУХА</b><small data-t="vsFlySub">мозг дрозофилы · ждёт тебя</small></div></div>
   </div>
   <div class="grp g"><p class="lbl" data-t="lblGame">Игра</p>
@@ -45,8 +45,8 @@
     </div></div>
   <div class="grp f"><p class="lbl" data-t="lblFly">Какая муха</p>
     <div class="cards sila" role="radiogroup" data-t-aria="lblFly">
-      <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true">🥚</div><div><h3 data-t="newborn">Новорождённая</h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
-      <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="true"><div class="ic" aria-hidden="true">🧠</div><div><h3 data-t="trained">Обученная</h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
+      <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-novorozhdennaya.png?v=1" alt="" width="128" height="128"></div><div><h3 data-t="newborn">Новорождённая</h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
+      <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="true"><div class="ic" aria-hidden="true"><img src="art/muha-obuchennaya.png?v=1" alt="" width="128" height="128"></div><div><h3 data-t="trained">Обученная</h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
     </div></div>
   <div class="rule"><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
     <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
