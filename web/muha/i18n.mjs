@@ -53,6 +53,19 @@ const D={
   topFail:{ru:'таблица не загрузилась: ',en:'the table did not load: '},
   saved:{ru:(m,ok)=>`Записано: ${m} место${ok?'':' — имя не прошло фильтр, записано без имени'}.`,en:(m,ok)=>`Saved: place ${m}${ok?'':' — the name did not pass the filter, saved without a name'}.`},
   notSaved:{ru:'Не записалось: ',en:'Not saved: '},
+  // стартовый экран «Арена»
+  vsYou:{ru:'ТЫ',en:'YOU'},vsAgainst:{ru:'против',en:'vs'},vsFlyG:{ru:'МУХИ',en:'THE FLY'},vsFly:{ru:'МУХА',en:'FLY'},
+  vsYouSub:{ru:'играешь своей рукой',en:'you play with your own hand'},vsFlySub:{ru:'мозг дрозофилы · ждёт тебя',en:'a fruit fly’s brain · waiting for you'},
+  lblGame:{ru:'Игра',en:'Game'},lblFly:{ru:'Какая муха',en:'Which fly'},
+  linesSub:{ru:'Собери пять конфет в ряд',en:'Line up five candies'},tetSub:{ru:'Три цвета в линию — сгорают',en:'Three colours in a line burn away'},
+  cardNewborn:{ru:m=>`не училась · ~${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,en:m=>`never trained · ~${num(m,'en')} points a minute`},
+  cardTrained:{ru:(g,m)=>`${num(g,'ru')} ${ru1(g,'партия','партии','партий')} · ~${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,en:(g,m)=>`${num(g,'en')} games · ~${num(m,'en')} points a minute`},
+  rule:{ru:'Минута. Ты слева, муха справа. Кто больше очков — тот победил.',en:'One minute. You on the left, the fly on the right. More points wins.'},
+  ruleM:{ru:'Минута. Ты сверху, муха снизу. Кто больше очков — тот победил.',en:'One minute. You on top, the fly below. More points wins.'},
+  play:{ru:'ИГРАТЬ',en:'PLAY'},topStart:{ru:'Лучшие против мухи',en:'Best against the fly'},
+  topHint:{ru:'Обыграй муху — впишешь имя в таблицу',en:'Beat the fly — and put your name in the table'},
+  topNewbornShort:{ru:'С новорождённой — тренировка, в таблицу не идёт',en:'The newborn fly is practice — it doesn’t go into the table'},
+  bench:{ru:m=>`Обученная муха обычно набирает ~${num(m,'ru')} за минуту`,en:m=>`The trained fly usually scores ~${num(m,'en')} a minute`},
   padLeft:{ru:'Влево',en:'Left'},padCycle:{ru:'Цвета',en:'Colours'},padRight:{ru:'Вправо',en:'Right'},padDrop:{ru:'Бросить',en:'Drop'},
 };
 export function t(key,...a){const v=D[key];if(!v)return key;const s=v[LANG]??v.ru;return typeof s==='function'?s(...a):s}

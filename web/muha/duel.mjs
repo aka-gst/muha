@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=3';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=4';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop} from './start.mjs?v=1';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const S={seed:0,you:null,flyDone:false,sila:Q.get('sila')==='novorozhdennaya'?'novorozhdennaya':'obuchennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
@@ -73,14 +73,15 @@ function flyThinks(x){if(S.you&&!S.flyDone)x=t('finishing',FLY_MOVES[S.game]-S.m
 // ── матч ──
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]%4000000000;
 function setGame(g){if(S.state==='playing')return;think(t('waiting'));setTimeout(showPad,0);S.game=g;S.seed=Q.has('seed')?Number(Q.get('seed'))>>>0:newSeed();document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
-  flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');document.body.classList.remove('youdone')}
-async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent=t('wait');
+  flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');document.body.classList.remove('youdone');
+  $('play').disabled=false;$('play').textContent=t('play');previews();silaTexts(g);startTop(g,api,igraKey,S.sila)}
+async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent=t('wait');$('play').disabled=true;$('play').textContent=t('wait');
   try{await loadMB();S.fly=newMBFly(S.game,{trained:S.sila==='obuchennaya'});
     // с обученной мухой — зерно у сервера-судьи (таблица); поля перезагружаются на его зерне
     Object.assign(S,{startId:null,sud:null,sudP:null,sudErr:'',topErr:''});
     if(S.sila==='obuchennaya'&&!Q.has('seed')){try{const st=await api('/muha/start',{igra:igraKey()});S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}catch(e){S.topErr=t('topDown',e.message)}}
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start()}
-  catch(e){$('note').textContent=t('notStarted')+(e?.message||e);$('go').disabled=false;$('go').textContent=t('start');return}
+  catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);$('go').disabled=false;$('go').textContent=t('start');$('play').disabled=false;$('play').textContent=t('play');return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
   document.body.classList.add('playing');
   Object.assign(S,{state:'playing',t0:performance.now(),moves:0,flyMs:[],you:null,flyDone:false,token:S.token+1});$('go').disabled=false;$('go').textContent=t('giveUp');
@@ -143,6 +144,7 @@ async function flyLine(){const el=$('flyLine');try{const d=await loadMB(),st=fly
 for(const b of silaBtns())b.onclick=()=>{if(S.state==='playing')return;S.sila=b.dataset.s;for(const x of silaBtns())x.setAttribute('aria-checked',String(x===b));setGame(S.game)};
 for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.sila));
 $('gLines').onclick=()=>setGame('lines');$('gTet').onclick=()=>setGame('tetcolor');
+$('play').onclick=()=>start();
 $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.you||{score:scores().you,log:null},finish('quit'))):start();
 $('again').onclick=()=>{$('end').close();setGame(S.game)};$('close').onclick=()=>$('end').close();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
@@ -159,5 +161,5 @@ const SKRYT={fFly:SKRYT_OBA+',.touch,.keyboard,.swipe-hint,.panel.controls butto
 for(const id in SKRYT)$(id).addEventListener('load',()=>{try{const d=$(id).contentDocument,st=d.createElement('style');
   st.textContent=SKRYT[id]+'{visibility:hidden!important}';d.head.append(st)}catch{}fitSoon()});
 const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
-setLang(lang());addEventListener('resize',()=>{fitSoon();showPad()});setGame(S.game);setTimeout(fitFly,0);
+setLang(lang());addEventListener('resize',()=>{fitSoon();showPad();silaTexts(S.game)});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};

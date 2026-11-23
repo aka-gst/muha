@@ -9,10 +9,10 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=12">
+<link rel="stylesheet" href="duel.css?v=13">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=13"></script>
+<script type="module" src="muha/duel.mjs?v=14"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -20,22 +20,49 @@
 <header class="bar">
   <a class="nav home" id="home" href="/" data-t="home">НА САЙТ</a>
   <button type="button" class="nav lang" id="lang" data-t="langBtn" data-t-aria="langAria">EN</button>
+  <p class="logo"><i data-t="vsYou">ТЫ</i> <span data-t="vsAgainst">против</span> <em data-t="vsFlyG">МУХИ</em></p>
   <p class="what" data-t="what">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</p>
   <div class="score"><small data-t="you">ты</small><b id="sYou">0</b></div>
   <div class="clock"><b id="clock">1:00</b><button type="button" id="go" data-t="start">СТАРТ</button></div>
   <div class="score fly"><small data-t="fly">муха</small><b id="sFly">0</b></div>
 </header>
+<!-- Стартовый экран «Арена» (Сергей 23.11 выбрал вариант A): кто против кого → во что → какая муха → ИГРАТЬ; справа живая таблица.
+     Виден, пока партия не идёт; во время партии — поля (main.arena), как в v6. -->
+<section class="start" id="start" aria-labelledby="vsTitle">
+  <div class="vs" id="vsTitle">
+    <div class="side you"><div class="ava you" aria-hidden="true"><span class="hand">👆</span></div><div><b data-t="vsYou">ТЫ</b><small data-t="vsYouSub">играешь своей рукой</small></div></div>
+    <div class="vsmark" aria-hidden="true">VS</div>
+    <div class="side fly"><div class="ava fly" aria-hidden="true">
+      <svg class="flysvg" viewBox="0 0 100 100" fill="none" stroke="#ff6b8a" stroke-width="3" stroke-linecap="round">
+        <g class="wing"><ellipse cx="30" cy="40" rx="20" ry="11" transform="rotate(-25 30 40)" fill="#ff6b8a18"/><ellipse cx="70" cy="40" rx="20" ry="11" transform="rotate(25 70 40)" fill="#ff6b8a18"/></g>
+        <ellipse cx="50" cy="62" rx="13" ry="20" fill="#2a0d18"/><path d="M41 58h18M40 66h20M42 74h16" stroke-width="2"/>
+        <circle cx="50" cy="36" r="13" fill="#2a0d18"/>
+        <g class="eye"><ellipse cx="42" cy="33" rx="6" ry="7" fill="#ff2b55" stroke="none"/><ellipse cx="58" cy="33" rx="6" ry="7" fill="#ff2b55" stroke="none"/><circle cx="40" cy="31" r="1.6" fill="#fff" stroke="none"/><circle cx="56" cy="31" r="1.6" fill="#fff" stroke="none"/></g>
+        <path d="M38 52l-14 8M38 62l-15 4M39 72l-12 9M62 52l14 8M62 62l15 4M61 72l12 9" stroke-width="2"/>
+      </svg>
+      <i class="neu" style="left:8%;top:22%"></i><i class="neu" style="right:6%;top:30%;animation-delay:.4s"></i><i class="neu" style="left:14%;bottom:12%;animation-delay:.9s"></i><i class="neu" style="right:16%;bottom:8%;animation-delay:1.2s"></i>
+    </div><div><b data-t="vsFly">МУХА</b><small data-t="vsFlySub">мозг дрозофилы · ждёт тебя</small></div></div>
+  </div>
+  <div class="grp g"><p class="lbl" data-t="lblGame">Игра</p>
+    <div class="cards" role="tablist" data-t-aria="lblGame">
+      <button type="button" class="card" role="tab" id="gLines" aria-selected="true"><div class="prev lines" id="prevLines" aria-hidden="true"></div><div><h3 data-t="lines">Неон Линии</h3><p data-t="linesSub">Собери пять конфет в ряд</p></div></button>
+      <button type="button" class="card" role="tab" id="gTet" aria-selected="false"><div class="prev tet" id="prevTet" aria-hidden="true"></div><div><h3 data-t="tetcolor">Тетколор</h3><p data-t="tetSub">Три цвета в линию — сгорают</p></div></button>
+    </div></div>
+  <div class="grp f"><p class="lbl" data-t="lblFly">Какая муха</p>
+    <div class="cards sila" role="radiogroup" data-t-aria="lblFly">
+      <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true">🥚</div><div><h3 data-t="newborn">Новорождённая</h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
+      <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="true"><div class="ic" aria-hidden="true">🧠</div><div><h3 data-t="trained">Обученная</h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
+    </div></div>
+  <div class="rule"><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
+    <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
+  <button type="button" class="play" id="play" data-t="play">ИГРАТЬ</button>
+  <aside class="top" id="startTop"><p class="lbl"><span data-t="topStart">Лучшие против мухи</span> · <span id="startTopGame"></span></p>
+    <ol id="startTopList"></ol><p class="bench" id="startBench"></p><p class="hint" id="startHint" data-t="topHint">Обыграй муху — впишешь имя в таблицу</p></aside>
+</section>
 <main class="arena">
   <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div>
-    <!-- До старта (и после партии) поле закрыто шторкой: на ней выбор игры и мухи; заставки «НАЧАТЬ/СТАРТ» его игр под ней не видны. -->
+    <!-- Твоя минута вышла, муха доигрывает: поле закрыто, чтобы ход после звонка не путал счёт. -->
     <div class="cover" id="coverYou">
-      <div class="pick" id="pick">
-        <b data-t="coverYou">Твоё поле</b>
-        <div class="seg" role="tablist" aria-label="Игра"><button type="button" role="tab" id="gLines" aria-selected="true" data-t="lines">Неон Линии</button><button type="button" role="tab" id="gTet" aria-selected="false" data-t="tetcolor">Тетколор</button></div>
-        <div class="seg sila" role="radiogroup" aria-label="Муха"><button type="button" role="radio" data-s="novorozhdennaya" aria-checked="false" data-t="newborn">Новорождённая</button><button type="button" role="radio" data-s="obuchennaya" aria-checked="true" data-t="trained">Обученная</button></div>
-        <span data-t="coverHint">Выбери игру и муху, жми СТАРТ — минута пойдёт у обоих сразу</span>
-        <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details>
-      </div>
       <div class="timeup" id="timeup"><b data-t="timeUp">Твоя минута вышла</b><span data-t="timeUpHint"></span></div>
     </div>
     <!-- Тетколор на низком экране лёжа: у его игры в этой раскладке нет экранных стрелок — даём свои, они жмут его же клавиши. -->
@@ -44,7 +71,7 @@
   <section class="side">
     <!-- Какая муха играет: сила из данных её мозга (замер за минуту). Над полем, не поверх его логотипа. -->
     <div class="flyinfo"><p id="flyLine">Муха</p><span id="think"></span></div>
-    <div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div><div class="cover" id="coverFly"><b data-t="coverFly">Поле мухи</b></div></div>
+    <div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
     <p class="note" id="note"></p>
   </section>
 </main>
