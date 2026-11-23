@@ -10,19 +10,39 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const think=t=>{$('think').textContent=t};
 const hookOf=f=>{try{return S.game==='lines'?f.contentWindow.__flyLines:f.contentWindow.__flyTetcolor}catch{return null}};
 function srcFor(who){const base=S.game==='lines'?'/lines/':'/tetcolor/';const p=new URLSearchParams({fly:who,seed:String(S.seed)});if(who==='muha'||QUIET)p.set('quiet','1');if(lang()==='en')p.set('lang','en');if(Q.has('test'))p.set('test','1');return `${base}?${p}`}
-// Его страница рисуется в «родном» размере и целиком уменьшается под ячейку: на ячейке ниже 600 или уже 360 —
-// телефонный 390×780 (узкая) или 1000×700 (широкая); иначе — в натуральную величину.
-function fit(f){const box=f.parentElement.getBoundingClientRect();let vw=box.width,vh=box.height;
-  // широкая низкая ячейка: его страница высотой 560 и шириной по ячейке, но не уже 960 — уже 900 Тетколор считает себя телефоном лёжа
-  // и закрывается «поверни телефон» (так было на Маке Сергея 1000×600 CSS-пикселей, 21.11)
-  // Линиям в низкой широкой ячейке хватает 640 (так поле мухи на телефоне стоя крупнее и без пустой полосы снизу).
-  // Тетколору и в обычной ячейке нужно не уже 880, иначе его стакан и панель режутся рамкой (1512×860, Тестер 21.11).
-  const tet=S.game==='tetcolor';
-  if(vh<600||vw<360){[vw,vh]=box.width/box.height<1?[390,Math.max(700,box.height*390/box.width)]:[Math.max(tet?960:640,box.width*560/box.height),560]}
-  else if(tet&&vw<880){const m=880/vw;vw*=m;vh*=m}
-  const k=Math.min(box.width/vw,box.height/vh);f.style.width=vw+'px';f.style.height=vh+'px';f.style.transform=k<1?`scale(${k})`:'';
-  f.style.left=Math.max(0,(box.width-vw*k)/2)+'px';f.dataset.scale=k.toFixed(3)}
-function fitFly(){fit($('fYou'));fit($('fFly'))}
+// Рамка под доску (Рот 23.11, кадры v5): от его страницы в ячейке видна только часть «доска + счёт + следующие»
+// (у тебя в Тетколоре на телефоне — и стрелки), увеличенная до ячейки. Его страница рисуется в одном из проверенных
+// размеров — берётся тот, где эта часть целиком в странице и доска на экране крупнее. Логотип, строка сообщений,
+// рекорды и кнопки спрятаны (SKRYT ниже), сама игра не правится (п.15).
+const VID={lines:{razmery:[[390,700],[640,560],[860,780]],doska:'#board',chast:['#board','.sidebar-top .meter','.sidebar-top .preview']},
+  tetcolor:{razmery:[[390,780],[960,560],[880,800]],doska:'.well',pole:6,chast:['.well','.panel.stats','.panel.controls .eyebrow','.panel.controls .preview']}};
+const nuzhnyStrelki=()=>S.game==='tetcolor'&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(min-aspect-ratio:1/1) and (max-height:520px)').matches;
+const frameReady=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,40))));
+function chastOf(f,vw,vh){try{const d=f.contentDocument,w=d.defaultView,V=VID[S.game],bd=d.querySelector(V.doska);if(!bd||bd.matches('.quake,.quake-b'))return null;
+  let l=1e9,t=1e9,r=-1e9,b=-1e9;
+  for(const sel of [...V.chast,...(f.id==='fYou'?['.touch']:[])])for(const e of d.querySelectorAll(sel)){const st=w.getComputedStyle(e),q=e.getBoundingClientRect();
+    if(st.display==='none'||st.visibility==='hidden'||q.width<2||q.height<2)continue;l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)}
+  // поле вокруг: в Тетколоре стакан при сжигании трясётся (его .quake, до ±9 px с поворотом) — тряска (сила 1–2) остаётся в рамке
+  const tch=d.querySelector('.touch'),strelki=!!tch&&w.getComputedStyle(tch).display!=='none'&&tch.getBoundingClientRect().height>10;
+  if(r<l)return null;const celikom=l>=-.5&&t>=-.5&&r<=vw+.5&&b<=vh+.5,P=V.pole||0;l-=P;t-=P;r+=P;b+=P;return {l,t,w:r-l,h:b-t,doska:bd.getBoundingClientRect().width,celikom,strelki}}catch{return null}}
+async function fit(f){f.dataset.fitting='1';try{await fitInner(f)}finally{delete f.dataset.fitting}}
+async function fitInner(f){const tok=f.dataset.fitTok=String(+(f.dataset.fitTok||0)+1),box=f.parentElement.getBoundingClientRect(),W=box.width-4,H=box.height-4;if(W<10||H<10)return;
+  let best=null;
+  for(const [vw,vh] of VID[S.game].razmery){f.style.width=vw+'px';f.style.height=vh+'px';await frameReady();if(f.dataset.fitTok!==tok)return;
+    const c=chastOf(f,vw,vh);if(!c||!c.celikom)continue;
+    // твоё поле на сенсорном экране: размер годится, только если в нём видны его стрелки (лёжа на низком экране — наши, #pad)
+    if(f.id==='fYou'&&nuzhnyStrelki()&&!c.strelki)continue;const k=Math.min(W/c.w,H/c.h,3),pusto=Math.max(0,H-c.h*k)/H;
+    // крупнее доска; при равенстве (±5%) — меньше пустоты сверху-снизу
+    const cand={vw,vh,c,k,doska:c.doska*k,pusto};if(!best||cand.doska>best.doska*1.05||(cand.doska>best.doska*.95&&cand.pusto<best.pusto))best=cand}
+  if(!best){const [vw,vh]=VID[S.game].razmery.at(-1),k=Math.min(W/vw,H/vh);best={vw,vh,k,c:{l:0,t:0,w:vw,h:vh}}}
+  const {vw,vh,c}=best;f.style.width=vw+'px';f.style.height=vh+'px';f.style.left='0px';f.style.top='0px';f.dataset.razmer=vw+'x'+vh;navesti(f,c)}
+// Навести ячейку на часть страницы; во время партии — заново, если его раскладка сдвинулась (перевод, «УРОВЕНЬ 3!»).
+function navesti(f,c){const box=f.parentElement.getBoundingClientRect(),W=box.width-4,H=box.height-4,k=Math.min(W/c.w,H/c.h,3);
+  f.style.transform=`translate(${2+(W-c.w*k)/2-c.l*k}px,${2+(H-c.h*k)/2-c.t*k}px) scale(${k})`;f.dataset.scale=k.toFixed(3);f.dataset.chast=[c.l,c.t,c.w,c.h].map(Math.round).join()}
+function podpravit(){for(const f of [$('fYou'),$('fFly')]){const [vw,vh]=(f.dataset.razmer||'').split('x').map(Number);if(!vw||f.dataset.fitting)continue;const c=chastOf(f,vw,vh);
+  if(!c)continue;if(!c.celikom){f.dataset.vylez=String(+(f.dataset.vylez||0)+1);if(+f.dataset.vylez>=3){f.dataset.vylez='0';fitSoon()}continue}f.dataset.vylez='0';if([c.l,c.t,c.w,c.h].map(Math.round).join()!==f.dataset.chast)navesti(f,c)}}
+function fitFly(){return Promise.all([fit($('fYou')),fit($('fFly'))])}
+let fitT=0;const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(fitFly,150)};
 async function waitHook(f,seed){for(let i=0;i<200;i++){const h=hookOf(f);if(h&&(seed===undefined||h.seed===seed))return h;await sleep(50)}throw new Error('no game hook')}
 // ── Линии: доска из его игры → те же датчики, что при обучении → лучший ход его тапом ──
 // ── Ход мухи: решение — общий duel-core.mjs (тот же, что считает её счёт на сервере); здесь только руки ──
@@ -61,6 +81,7 @@ async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go
     if(S.sila==='obuchennaya'&&!Q.has('seed')){try{const st=await api('/muha/start',{igra:igraKey()});S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}catch(e){S.topErr=t('topDown',e.message)}}
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start()}
   catch(e){$('note').textContent=t('notStarted')+(e?.message||e);$('go').disabled=false;$('go').textContent=t('start');return}
+  await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
   document.body.classList.add('playing');
   Object.assign(S,{state:'playing',t0:performance.now(),moves:0,flyMs:[],you:null,flyDone:false,token:S.token+1});$('go').disabled=false;$('go').textContent=t('giveUp');
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=true;try{$('fYou').contentWindow.focus()}catch{}
@@ -72,7 +93,7 @@ async function youDone(){if(S.you)return;S.you={score:0,log:[]};document.body.cl
   for(let w=0;w<80&&h;w++){const st=h.state();if(!st.locked&&!st.resolving)break;await sleep(50)}
   const st=h?.state();S.you={score:st?.score??0,log:h?.log?h.log():[],seed:h?.seed??null};
   if(S.startId)S.sudP=api('/muha/finish',{start:S.startId,log:S.you.log}).then(j=>{S.sud=j},e=>{S.sudErr=e.message})}
-function tick(){if(S.state!=='playing')return;const s=scores(),left=Math.max(0,MATCH_MS-(performance.now()-S.t0));$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
+function tick(){if(S.state!=='playing')return;podpravit();const s=scores(),left=Math.max(0,MATCH_MS-(performance.now()-S.t0));$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
   const sec=Math.ceil(left/1000);$('clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
   if((left<=0||s.youOver)&&!S.you)youDone();
   if(S.you&&S.you.log&&s.flyOver)return finish(left<=0?'time':'both');S.timer=setTimeout(tick,200)}
@@ -132,10 +153,11 @@ for(const f of [$('fYou'),$('fFly')])f.addEventListener('load',()=>{if(lang()===
 // Его стиль не меняется: правило кладёт страница поединка внутрь рамки мухи, видимость — hidden, раскладка та же.
 // В твоей рамке — то же для его меню (Сергей 23.11 «Да, прячь»): НОВАЯ ИГРА, ЗВУК, МУЗЫКА, ОТКАТ, КАК ИГРАТЬ, ПАУЗА, ⇄.
 // Стрелки Тетколора (.touch) остаются: без них на телефоне не сыграть. Только в поединке — сами игры не правятся (п.15).
-const SKRYT={fFly:'.touch,.keyboard,.swipe-hint,.panel.controls button,.music,.sidebar-bottom .action',
-  fYou:'.action,.panel.controls button,.music,.swap-keys,.sidebar-bottom .action'};
+const SKRYT_OBA='.brand,#message,.records,.sidebar-bottom,.sidebar-top .meter:nth-child(2),.topline,.global-scores,.panel.stats p.eyebrow:nth-of-type(n+3),.panel.stats strong:nth-of-type(n+3)';
+const SKRYT={fFly:SKRYT_OBA+',.touch,.keyboard,.swipe-hint,.panel.controls button,.music,.sidebar-bottom .action',
+  fYou:SKRYT_OBA+',.action,.panel.controls button,.music,.swap-keys,.sidebar-bottom .action'};
 for(const id in SKRYT)$(id).addEventListener('load',()=>{try{const d=$(id).contentDocument,st=d.createElement('style');
-  st.textContent=SKRYT[id]+'{visibility:hidden!important}';d.head.append(st)}catch{}});
+  st.textContent=SKRYT[id]+'{visibility:hidden!important}';d.head.append(st)}catch{}fitSoon()});
 const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
-setLang(lang());addEventListener('resize',()=>{fitFly();showPad()});setGame(S.game);setTimeout(fitFly,0);
+setLang(lang());addEventListener('resize',()=>{fitSoon();showPad()});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};

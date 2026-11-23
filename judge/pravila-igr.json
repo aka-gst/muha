@@ -1,14 +1,14 @@
 {
  "sverka": "zapis-partiy.cjs 24/24 + sverka-muhi.cjs",
- "data": "2026-11-21",
+ "data": "2026-11-23",
  "lines": {
   "fayl": "game.js",
-  "ref": "muha-zerno",
-  "sha": "b5161b99e9bd5f5db6f3965c738777fc7b80b64288b902d51e950be3275e4b93"
+  "ref": "origin/main",
+  "sha": "826d4ded3a8f120c0310986d83879b88e1d657d520809841f778a78b409571bb"
  },
  "tetcolor": {
   "fayl": "app/page.tsx",
-  "ref": "muha-zerno",
+  "ref": "origin/main",
   "sha": "3c6840cc0bd8d89a467686d5ee413ddba28cb7ccedaeec3975159ec6c91bf5b9"
  }
 }
