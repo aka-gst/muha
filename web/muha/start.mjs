@@ -1,6 +1,6 @@
 // Стартовый экран «Арена» (вариант A, Сергей 23.11): превью игр, подписи силы мух под выбранную игру, живая таблица.
 // Выбор и запуск — в duel.mjs (те же id: gLines/gTet, .sila button[data-s], #play); здесь только наполнение.
-import {t} from './i18n.mjs?v=4';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
+import {t} from './i18n.mjs?v=5';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
 const $=id=>document.getElementById(id);
 
 // Превью полей: Линии — его конфетами (/lines/art), Тетколор — его цветами стакана.
@@ -21,13 +21,16 @@ export async function silaTexts(game){
   catch{for(const p of document.querySelectorAll('.silaP'))p.textContent=''}}
 
 // Живая таблица выбранной игры: топ-5 по разнице «ты − муха» (то же облако и тот же порядок, что в окне итога).
+// Счёт — «ты : муха», колонка подписана; на стенде (?test) — проверочные записи test:, помечено в заголовке.
 export async function startTop(game,api,igraKey,sila){
-  $('startTopGame').textContent=t(game);$('startHint').textContent=t(sila==='obuchennaya'?'topHint':'topNewbornShort');
-  const ol=$('startTopList'),row=(txt,cls,score)=>{const li=document.createElement('li');li.textContent=txt;if(cls)li.className=cls;if(score!=null){const b=document.createElement('b');b.textContent=score;li.append(b)}return li};
-  try{const f=encodeURIComponent(`igra="${igraKey()}"`),r=await api(`/collections/poedinki_muhi/records?perPage=5&sort=-raznost,sozdano&filter=${f}`);
-    ol.replaceChildren(...r.items.map(it=>row(it.imya_pokaza||t('noName'),'',`${it.ty} : ${it.muha}`)));
-    if(!r.items.length)ol.replaceChildren(row(t('empty'),'empty'))}
-  catch(e){ol.replaceChildren(row(t('topFail')+e.message,'empty'))}}
+  const test=igraKey().startsWith('test:');
+  $('startTopGame').textContent=t(game)+(test?' · '+t('testRows'):'');$('startHint').textContent=t(sila==='obuchennaya'?'topHint':'topNewbornShort');
+  const ol=$('startTopList'),row=(name,score,cls)=>{const li=document.createElement('li');if(cls)li.className=cls;const n=document.createElement('span');n.textContent=name;li.append(n);
+    if(score){const b=document.createElement('b');b.textContent=score;li.append(b)}return li};
+  // всегда пять строк: пустые места — «свободно» (пустая колонка не висит тёмным полем — Рот 23.11)
+  const pyat=items=>{const rows=items.map(it=>row(it.imya_pokaza||t('noName'),`${it.ty} : ${it.muha}`,it.ty>it.muha?'win':''));while(rows.length<5)rows.push(row(t('free'),'','free'));return rows};
+  try{const f=encodeURIComponent(`igra="${igraKey()}"`),r=await api(`/collections/poedinki_muhi/records?perPage=5&sort=-raznost,sozdano&filter=${f}`);ol.replaceChildren(...pyat(r.items))}
+  catch(e){ol.replaceChildren(row(t('topFail')+e.message,'','free'))}}
 
 // Муха моргает раз в 3–5 с на 130 мс (Рот 23.11): две картинки друг на друге, класс morg. Без движения — если человек его отключил.
 export function morgat(){const ava=document.querySelector('.ava.fly');if(!ava||matchMedia('(prefers-reduced-motion:reduce)').matches)return;

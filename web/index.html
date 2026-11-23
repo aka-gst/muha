@@ -9,10 +9,10 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=14">
+<link rel="stylesheet" href="duel.css?v=15">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=15"></script>
+<script type="module" src="muha/duel.mjs?v=16"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -52,6 +52,7 @@
     <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
   <button type="button" class="play" id="play" data-t="play">ИГРАТЬ</button>
   <aside class="top" id="startTop"><p class="lbl"><span data-t="topStart">Лучшие против мухи</span> · <span id="startTopGame"></span></p>
+    <p class="cols"><span data-t="colName">имя</span><span data-t="colScore">ты : муха</span></p>
     <ol id="startTopList"></ol><p class="bench" id="startBench"></p><p class="hint" id="startHint" data-t="topHint">Обыграй муху — впишешь имя в таблицу</p></aside>
 </section>
 <main class="arena">

@@ -62,7 +62,7 @@ const D={
   cardTrained:{ru:(g,m)=>`${num(g,'ru')} ${ru1(g,'партия','партии','партий')} · ~${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,en:(g,m)=>`${num(g,'en')} games · ~${num(m,'en')} points a minute`},
   rule:{ru:'Минута. Ты слева, муха справа. Кто больше очков — тот победил.',en:'One minute. You on the left, the fly on the right. More points wins.'},
   ruleM:{ru:'Минута. Ты сверху, муха снизу. Кто больше очков — тот победил.',en:'One minute. You on top, the fly below. More points wins.'},
-  play:{ru:'ИГРАТЬ',en:'PLAY'},topStart:{ru:'Лучшие против мухи',en:'Best against the fly'},
+  play:{ru:'ИГРАТЬ',en:'PLAY'},free:{ru:'— свободно —',en:'— open —'},colName:{ru:'имя',en:'name'},colScore:{ru:'ты : муха',en:'you : fly'},testRows:{ru:'проверочные записи',en:'test rows'},topStart:{ru:'Лучшие против мухи',en:'Best against the fly'},
   topHint:{ru:'Обыграй муху — впишешь имя в таблицу',en:'Beat the fly — and put your name in the table'},
   topNewbornShort:{ru:'С новорождённой — тренировка, в таблицу не идёт',en:'The newborn fly is practice — it doesn’t go into the table'},
   bench:{ru:m=>`Обученная муха обычно набирает ~${num(m,'ru')} за минуту`,en:m=>`The trained fly usually scores ~${num(m,'en')} a minute`},
