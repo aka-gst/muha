@@ -82,12 +82,9 @@ body.playing .start{display:none}
 .start .side small{display:block;margin-top:5px;color:var(--dust);font-size:13px}
 .ava{flex:none;width:clamp(56px,11vh,96px);height:clamp(56px,11vh,96px);border-radius:50%;display:grid;place-items:center;position:relative}
 .ava.you{border:2px solid var(--ecto);box-shadow:0 0 24px #42ffb066,inset 0 0 20px #42ffb033;background:radial-gradient(#0d2a20,#05050a 70%)}
-.ava.fly{border:2px solid var(--rose);box-shadow:0 0 26px #ff6b8a77,inset 0 0 20px #ff6b8a33;background:radial-gradient(#2a0d18,#05050a 70%)}
-.hand{font-size:clamp(28px,5vh,44px);filter:drop-shadow(0 0 8px #42ffb0)}.flysvg{width:80%;height:80%}
-.eye{transform-origin:50% 33%;animation:blink 3.2s infinite}.wing{transform-origin:50% 55%;animation:buzz .18s infinite alternate}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes buzz{to{transform:rotate(4deg)}}
-.neu{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--rose);box-shadow:0 0 8px var(--rose);animation:fire 1.6s infinite}
-@keyframes fire{0%,70%,100%{opacity:.15}80%{opacity:1}}
+.ava.fly{border:1px solid #ff6b8a99;background:#0b0710;overflow:hidden} /* свечение уже в картинке — без своего неона */
+.flyimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.flyimg.blink{visibility:hidden}.ava.fly.morg .flyimg.blink{visibility:visible}.ava.fly.morg .flyimg:not(.blink){visibility:hidden}
+.hand{font-size:clamp(28px,5vh,44px);filter:drop-shadow(0 0 8px #42ffb0)}
 .vsmark{font:900 clamp(40px,8vh,64px)/1 system-ui;letter-spacing:-.04em;background:linear-gradient(135deg,#efff00,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #ff2bd666)}
 .start .lbl{margin:0 0 6px;color:var(--dust);font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
 .start .g{grid-column:1;grid-row:2}.start .f{grid-column:1;grid-row:3}.start .rule{grid-column:1;grid-row:4}.start .play{grid-column:1;grid-row:5}.start .top{grid-column:2;grid-row:2/6}
@@ -115,7 +112,7 @@ body.playing .start{display:none}
 .start .top li b{float:right;color:#efff00;font-variant-numeric:tabular-nums}.start .top li.empty{list-style:none;margin-left:-22px;color:var(--dust)}
 .bench{margin:6px 0 0;color:var(--rose);font-size:12.5px}
 .hint{margin:8px 0 0;padding:8px;border:1px dashed #efff0055;color:#efff00;font-size:12.5px;text-align:center}
-@media (prefers-reduced-motion:reduce){.eye,.wing,.neu,.play{animation:none}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
 /* Телефон стоя: всё в одну колонку, таблица под кнопкой. */
 @media (max-aspect-ratio:1/1){
   .bar .logo{font-size:17px}

@@ -28,3 +28,7 @@ export async function startTop(game,api,igraKey,sila){
     ol.replaceChildren(...r.items.map(it=>row(it.imya_pokaza||t('noName'),'',`${it.ty} : ${it.muha}`)));
     if(!r.items.length)ol.replaceChildren(row(t('empty'),'empty'))}
   catch(e){ol.replaceChildren(row(t('topFail')+e.message,'empty'))}}
+
+// Муха моргает раз в 3–5 с на 130 мс (Рот 23.11): две картинки друг на друге, класс morg. Без движения — если человек его отключил.
+export function morgat(){const ava=document.querySelector('.ava.fly');if(!ava||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const raz=()=>setTimeout(()=>{ava.classList.add('morg');setTimeout(()=>{ava.classList.remove('morg');raz()},130)},3000+Math.random()*2000);raz()}

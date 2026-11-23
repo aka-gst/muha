@@ -9,10 +9,10 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=13">
+<link rel="stylesheet" href="duel.css?v=14">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=14"></script>
+<script type="module" src="muha/duel.mjs?v=15"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -33,14 +33,9 @@
     <div class="side you"><div class="ava you" aria-hidden="true"><span class="hand">👆</span></div><div><b data-t="vsYou">ТЫ</b><small data-t="vsYouSub">играешь своей рукой</small></div></div>
     <div class="vsmark" aria-hidden="true">VS</div>
     <div class="side fly"><div class="ava fly" aria-hidden="true">
-      <svg class="flysvg" viewBox="0 0 100 100" fill="none" stroke="#ff6b8a" stroke-width="3" stroke-linecap="round">
-        <g class="wing"><ellipse cx="30" cy="40" rx="20" ry="11" transform="rotate(-25 30 40)" fill="#ff6b8a18"/><ellipse cx="70" cy="40" rx="20" ry="11" transform="rotate(25 70 40)" fill="#ff6b8a18"/></g>
-        <ellipse cx="50" cy="62" rx="13" ry="20" fill="#2a0d18"/><path d="M41 58h18M40 66h20M42 74h16" stroke-width="2"/>
-        <circle cx="50" cy="36" r="13" fill="#2a0d18"/>
-        <g class="eye"><ellipse cx="42" cy="33" rx="6" ry="7" fill="#ff2b55" stroke="none"/><ellipse cx="58" cy="33" rx="6" ry="7" fill="#ff2b55" stroke="none"/><circle cx="40" cy="31" r="1.6" fill="#fff" stroke="none"/><circle cx="56" cy="31" r="1.6" fill="#fff" stroke="none"/></g>
-        <path d="M38 52l-14 8M38 62l-15 4M39 72l-12 9M62 52l14 8M62 62l15 4M61 72l12 9" stroke-width="2"/>
-      </svg>
-      <i class="neu" style="left:8%;top:22%"></i><i class="neu" style="right:6%;top:30%;animation-delay:.4s"></i><i class="neu" style="left:14%;bottom:12%;animation-delay:.9s"></i><i class="neu" style="right:16%;bottom:8%;animation-delay:1.2s"></i>
+      <!-- Аватар мухи от Глаз (Сергей 23.11): свечение запечено в картинку; моргает раз в 3–5 с (start.mjs) -->
+      <img class="flyimg" src="art/muha-avatar.png?v=1" alt="" width="256" height="256">
+      <img class="flyimg blink" src="art/muha-avatar-morgnula.png?v=1" alt="" width="256" height="256">
     </div><div><b data-t="vsFly">МУХА</b><small data-t="vsFlySub">мозг дрозофилы · ждёт тебя</small></div></div>
   </div>
   <div class="grp g"><p class="lbl" data-t="lblGame">Игра</p>
