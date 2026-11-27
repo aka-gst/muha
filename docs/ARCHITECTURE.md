@@ -1,22 +1,30 @@
-# Архитектура
+# Поединок «ты против мухи» — устройство
 
 ```text
-     Foto3D / FlyBox / GitHub* / другие проекты
-                   │ фактические события
-                   ▼
-   Project Brain · Node HTTP 127.0.0.1:4280
-     ├─ Jev typed router (Vercel, ключ в Keychain)
-     │    └─ local deterministic fallback / safe priority rules
-     ├─ Local Agent Gateway (FastAPI 127.0.0.1:8642)
-     │    ├─ Bearer authentication + allowlisted local models
-     │    ├─ Ollama 127.0.0.1:11434
-     │    ├─ MLX-LM 127.0.0.1:8080
-     │    └─ evaluation/QA suite, streaming API (upstream unchanged)
-     ├─ Local task review (read-only, evidence)
-     ├─ Lava queue (approval, manual handoff, manual result)
-     └─ Task board, project state, logs
+ браузер игрока (aka-gst.ru/muha/)
+ ├─ index.html + duel.css            стартовый экран «Арена», поля, окно итога
+ ├─ muha/duel.mjs                    партия: старт, минута, ходы мухи, итог, таблица
+ │   ├─ start.mjs                    превью, подписи силы, живая таблица, моргание аватара
+ │   ├─ lichnoe.mjs                  личный рекорд, серия, лестница (localStorage)
+ │   ├─ mysli.mjs                    мысли мухи словами — из датчиков выбранного хода
+ │   ├─ duel-core.mjs ◄──────────┐   решение мухи: датчики → грибовидное тело → лучший ход; ничьи — монетка зерна
+ │   └─ i18n.mjs                 │   все строки RU/EN; его игры переводятся подменой строк в рамке
+ ├─ iframe /lines/?fly=ty&seed   │   твоя партия (его игра; при seed случайность правил — от зерна, журнал ходов)
+ └─ iframe /…?fly=muha&seed      │   партия мухи (его игра, кнопки спрятаны, ходит duel.mjs)
+                                 │
+ облако игр (igry-oblako, PocketBase)
+ ├─ POST /api/muha/start  ── зерно из пула (или заданное: вызов друга, «тот же расклад»; den — дуэль дня)
+ ├─ POST /api/muha/finish ── журнал ходов → судья пересчитывает твой счёт (копия правил),
+ │                          счёт мухи для зерна — из пула zerna.json (посчитан тем же duel-core в Node)
+ └─ POST /api/muha/imya   ── в таблицу poedinki_muhi — только победа; имя через фильтр
 ```
 
-* GitHub/Codex direct execution from the local Brain is roadmap, not implemented. External apps/actions are not executed from LLM output without explicit human approval. Brain requests non-streaming completions to local Gateway; streaming is available on Gateway's own `/v1/chat/completions` and `/demo`.
+**Почему счёт мухи знают заранее.** Муха детерминирована: решение зависит только от доски и зерна (ничьи — `tieRandom(seed)`),
+поэтому `judge/sobrat-zerna.mjs` прогоняет её на 400 зёрнах игры и кладёт счёт в пул. Живая муха на странице набирает ровно его
+(сверка `judge/sverka-muhi.cjs`). Любая правка `duel-core.mjs` — пересобрать пул и проверить, что `zerna.json` не изменился.
 
-Security: no embedded secrets, loopback-only services, origin check for browser bridge calls, model allowlists validated by Gateway, only fixed local URLs, timeout, capped prompt length, no direct arbitrary shell/file tools from LLM output.
+**Почему судья — копия правил.** Игры Сергея не трогаем (принятые). `judge/lines.cjs` и `judge/tetcolor.cjs` сверены с настоящей
+игрой на записанных партиях (`judge/zapis-partiy.cjs`, 24/24); `judge/storozh-pravil.mjs` падает, если `game.js`/`page.tsx` в main изменились.
+
+**Проверки поведением** (стенд `tools/stend.sh`, всё без окна и звука): `proverka-itog` (итог, реванш), `proverka-lestnica`,
+`proverka-lichnoe`, `proverka-vyzov`, `proverka-mysli`, `start-proverka` (первый экран на 6 размерах), `kontrol-vida` (рамки полей).
