@@ -6,14 +6,14 @@ import {loadMB,newMBFly} from './mb-ui.mjs?v=6';
 import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=16';
 import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=9';
 import {zapisat,otkryta} from './lichnoe.mjs?v=2';
-import * as ramki from './ramki.mjs?v=3';
+import * as ramki from './ramki.mjs?v=4';
 import * as hody from './hody.mjs?v=1';
 import * as tab from './tablitsa.mjs?v=3';
 import * as povtor from './povtor.mjs?v=1';
 const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=tab;
 
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
-const MATCH_MS=60000;
+const MATCH_MS=60000,BLOKI=['classic','pixel','glass','outline','faceted','neon','crt','chrome','candy','circuit'];
 const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null;
 const S={seed:0,you:null,flyDone:false,sila:SILA_URL||'novorozhdennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',
   state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
@@ -22,6 +22,8 @@ const hookOf=f=>{try{return S.game==='lines'?f.contentWindow.__flyLines:f.conten
 ramki.svyazat(S);hody.svyazat(S,hookOf);tab.svyazat(S,itog);
 function srcFor(who){
   const base=S.game==='lines'?'/lines/':'/tetcolor/',p=new URLSearchParams({fly:who,seed:String(S.seed)});
+  // Тетколор: один вид блоков у тебя и у мухи (его параметр ?blocks — иначе каждая рамка бросает свой; Fable 28.11, п.3)
+  if(S.game==='tetcolor')p.set('blocks',BLOKI[S.seed%BLOKI.length]);
   if(who==='muha'||QUIET)p.set('quiet','1');if(lang()==='en')p.set('lang','en');if(Q.has('test'))p.set('test','1');
   return `${base}?${p}`}
 async function waitHook(f,seed){
@@ -77,7 +79,8 @@ function scores(){
   return {you:S.you?S.you.score:a?.score??0,fly:b?.score??0,youOver:!!S.you||!!a?.gameOver,flyOver:S.flyDone||!!b?.gameOver}}
 // Твоя минута кончилась (или партия): дожидаемся, пока его игра закончит начатый ход, и фиксируем счёт и журнал.
 async function youDone(){
-  if(S.you)return;S.you={score:0,log:[]};document.body.classList.add('youdone');const h=hookOf($('fYou'));
+  if(S.you)return;S.you={score:0,log:[]};const h=hookOf($('fYou'));
+  const zabita=!!h?.state()?.gameOver;$('timeup').querySelector('b').textContent=t(zabita?'doskaZabita':'timeUp');document.body.classList.add('youdone');
   for(let w=0;w<80&&h;w++){const st=h.state();if(!st.locked&&!st.resolving)break;await sleep(50)}
   const st=h?.state();S.you={score:st?.score??0,log:h?.log?h.log():[],seed:h?.seed??null};
   if(S.startId)S.sudP=api('/muha/finish',{start:S.startId,log:S.you.log}).then(j=>{S.sud=j},e=>{S.sudErr=e.message})}
@@ -99,14 +102,15 @@ function finish(reason){
   $('povtorBtn').hidden=!povtor.estPovtor();
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=false;$('go').textContent=t('start');
   const ms=S.flyMs.slice().sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:0;
+  ramki.perenavesti(); // поля ужимаются под полосу итога — тот же вид, только масштаб (Fable 28.11, п.10)
   S.sdalsya=reason==='quit';const bylaZaperta=!otkryta(S.game);
   S.lich=zapisat(S.game,S.sila,s.you,s.fly);S.otkryla=bylaZaperta&&otkryta(S.game);
-  itog(s.you,s.fly);document.body.classList.remove('youdone');document.body.classList.add('over');$('end').classList.remove('vysokiy');
+  itog(s.you,s.fly);document.body.classList.remove('youdone');document.body.classList.add('over');$('end').classList.remove('vysokiy','povtorM');
   $('think').textContent=S.flyVybyla?t('muhaVybyla',S.flyVybyla):'';
   $('detail').textContent=[t(reason==='time'?'rTime':reason==='quit'?'rQuit':'rBoth'),S.tyVybyl&&t('tyVybyl',S.tyVybyl),S.flyVybyla&&t('muhaVybyla',S.flyVybyla)].filter(Boolean).join(' · ');
   window.__duelReport={reason,...s,flyMoves:S.moves,thinkMedianMs:med,seed:S.seed,sila:S.sila,game:S.game,youLog:S.you?.log||[],
     flyLog:hookOf($('fFly'))?.log?.()||[],flyPieces:hookOf($('fFly'))?.state?.().pieces??null};
-  $('end').showModal();fitSoon(); // поля ужались под полосу итога — подогнать
+  $('end').showModal();ramki.perenavesti();
   track('muha-itog',{igra:S.game,sila:S.sila,ty:s.you,muha:s.fly,itog:s.you>s.fly?'pobeda':s.you===s.fly?'nichya':'porazhenie'});
   if(reason!=='quit')tab.showTop();else $('top').hidden=true}
 
@@ -135,8 +139,8 @@ async function otdat(blob,imya){
   const file=new File([blob],imya,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],title:document.title,text:t('drugTekst',+$('itY').textContent)});return}}catch{}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=imya;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('povtorBtn').onclick=async()=>{$('itogKnopki').classList.add('povtorRezhim');$('povtorBox').hidden=false;$('end').classList.add('vysokiy');track('muha-povtor',{igra:S.game});await povtor.igrat($('povtorCv'))};
-$('povtorZakr').onclick=()=>{$('povtorBox').hidden=true;$('itogKnopki').classList.remove('povtorRezhim');$('end').classList.toggle('vysokiy',!$('top').hidden)};
+$('povtorBtn').onclick=async()=>{$('itogKnopki').classList.add('povtorRezhim');$('povtorBox').hidden=false;$('end').classList.add('vysokiy','povtorM');track('muha-povtor',{igra:S.game});await povtor.igrat($('povtorCv'))};
+$('povtorZakr').onclick=()=>{$('povtorBox').hidden=true;$('itogKnopki').classList.remove('povtorRezhim');$('end').classList.remove('povtorM');$('end').classList.toggle('vysokiy',!$('top').hidden)};
 $('povtorRolik').onclick=async()=>{const b=$('povtorRolik');b.disabled=true;b.textContent=t('pishu');
   try{const v=await povtor.igrat($('povtorCv'),{zapis:true});if(v)await otdat(v,'muha-povtor.webm');b.textContent=v?t('sohrRolik'):t('netZapisi')}finally{b.disabled=false}};
 $('povtorKart').onclick=async()=>{const b=await povtor.kartinka($('povtorCv'));if(b)await otdat(b,'muha-itog.png')};
@@ -187,7 +191,7 @@ $('lang').onclick=()=>{if(S.state==='playing')return;setLang(lang()==='en'?'ru':
 for(const f of [$('fYou'),$('fFly')])f.addEventListener('load',()=>{if(lang()==='en')frameEnglish(f.contentWindow)});
 // Свои стрелки для Тетколора на сенсорном экране лёжа (в этой раскладке у его игры их нет) — жмут его же move/cycle/hardDrop.
 // По высоте экрана, не по типу указателя: на телефоне лёжа указатель бывает «мышью» (Тестер 21.11, 844×390).
-function showPad(){$('pad').hidden=!(S.game==='tetcolor'&&matchMedia('(min-aspect-ratio:1/1) and (max-height:520px)').matches)}
+function showPad(){$('pad').hidden=!(S.game==='tetcolor'&&(matchMedia('(pointer:coarse)').matches||matchMedia('(min-aspect-ratio:1/1) and (max-height:520px)').matches))}
 for(const b of $('pad').querySelectorAll('button'))b.onclick=()=>{
   const h=hookOf($('fYou'));if(!h||S.state!=='playing')return;const k=b.dataset.k;
   if(k==='left')h.move(-1);else if(k==='right')h.move(1);else if(k==='cycle')h.cycle();else h.hardDrop()};

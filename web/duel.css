@@ -39,10 +39,12 @@ body:not(.playing):not(.over) .duelHead,body:not(.playing) #go{display:none}body
 body.playing.youdone #coverYou{display:flex}
 .timeup{display:flex;flex-direction:column;gap:6px;max-width:30ch}.timeup b{font-size:18px}.timeup span{color:var(--dust);font-size:13px}
 
-/* Свои стрелки Тетколора на низком экране лёжа. */
-.pad{position:absolute;z-index:3;left:50%;bottom:6px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,52px);gap:6px}
+/* Свои стрелки Тетколора на сенсорном экране — строкой под твоим полем, крупные (Fable 28.11, п.1). */
+.pole{grid-template-rows:minmax(0,1fr) auto auto}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(52px,1fr));gap:6px;max-width:320px;width:100%;justify-self:center}
 .pad[hidden]{display:none}
-.pad button{min-height:48px;padding:0;border-color:#5ff;background:#000c;color:#dff;font:700 20px system-ui}
+.pad button{min-height:48px;padding:0;border-color:#42ffb0aa;background:#000c;color:#dff;font:700 22px system-ui}
+body:not(.playing) .pad{visibility:hidden}
 
 /* Окно итога и таблица: коротко, без прокрутки страницы. */
 dialog{border:1px solid var(--hex);background:#07060df0;color:var(--ink);max-width:min(440px,94vw);max-height:92dvh;overflow:auto;box-shadow:0 0 40px #a970ff44}
@@ -216,3 +218,13 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
 #end.vysokiy{grid-template-rows:auto auto auto auto;align-content:start}
 @media (min-width:900px),(min-aspect-ratio:1/1) and (max-height:520px){#end.vysokiy{grid-template-rows:auto auto 1fr}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){#end.vysokiy .melko,#end.vysokiy #itogKnopki .row{display:none}.povtor canvas{width:min(100%,calc(100dvh - var(--bar) - 80px))}}
+/* Повтор: свой счёт у ролика — итог слева прячется (два счёта читались как ошибка), ролик крупно, под ним кнопки (Fable 28.11, п.6–7). */
+#end.vysokiy.povtorM{grid-template-columns:1fr!important;grid-template-rows:auto auto!important;justify-items:center}
+#end.vysokiy.povtorM .itogL,#end.vysokiy.povtorM #top{display:none}
+#end.vysokiy.povtorM .povtor{grid-column:1!important;grid-row:1!important;width:100%}
+#end.vysokiy.povtorM #itogKnopki{grid-column:1!important;grid-row:2!important;width:min(100%,560px)}
+#end.vysokiy.povtorM .povtor canvas{width:min(100%,calc(100dvh - var(--bar) - 150px))}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#end.vysokiy.povtorM{grid-template-columns:1fr minmax(180px,260px)!important;grid-template-rows:1fr!important;align-items:center}
+  #end.vysokiy.povtorM #itogKnopki{grid-column:2!important;grid-row:1!important}#end.vysokiy.povtorM .povtor canvas{width:min(100%,calc(100dvh - var(--bar) - 70px))}}
+/* Телефон стоя: мысль мухи — до двух строк, не обрезается (п.9). */
+@media (max-aspect-ratio:1/1){.pole.fly .podpis{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em;font-size:12.5px;line-height:1.3}}

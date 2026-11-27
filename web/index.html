@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=32">
+<link rel="stylesheet" href="duel.css?v=33">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=32"></script>
+<script type="module" src="muha/duel.mjs?v=33"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -76,9 +76,10 @@
     <div class="cover" id="coverYou">
       <div class="timeup" id="timeup"><b data-t="timeUp">Твоя минута вышла</b><span data-t="timeUpHint"></span></div>
     </div>
-    <!-- Тетколор на низком экране лёжа: у его игры в этой раскладке нет экранных стрелок — даём свои, они жмут его же клавиши. -->
-    <div class="pad" id="pad" hidden><button type="button" data-k="left" data-t-aria="padLeft">◀</button><button type="button" data-k="cycle" data-t-aria="padCycle">⟳</button><button type="button" data-k="right" data-t-aria="padRight">▶</button><button type="button" data-k="drop" data-t-aria="padDrop">⤓</button></div>
+
   </div>
+    <!-- Тетколор на сенсорном экране: свои крупные стрелки под твоим полем (его кнопки в рамке ужимались до 42×22 — Fable 28.11, п.1); жмут его же move/cycle/hardDrop. -->
+    <div class="pad" id="pad" hidden><button type="button" data-k="left" data-t-aria="padLeft">◀</button><button type="button" data-k="cycle" data-t-aria="padCycle">⟳</button><button type="button" data-k="right" data-t-aria="padRight">▶</button><button type="button" data-k="drop" data-t-aria="padDrop">⤓</button></div>
     <p class="podpis" data-t="tvoePole">твоё поле</p></section>
   <section class="pole fly"><div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
     <!-- мысль мухи — одна строка крупно под её полем -->

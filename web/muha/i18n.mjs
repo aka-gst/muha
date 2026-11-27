@@ -15,7 +15,7 @@ const D={
   start:{ru:'СТАРТ',en:'START'},wait:{ru:'ЖДУ…',en:'WAIT…'},giveUp:{ru:'СДАТЬСЯ',en:'GIVE UP'},
   coverYou:{ru:'Твоё поле',en:'Your board'},coverHint:{ru:'Выбери игру и муху, жми СТАРТ — минута пойдёт у обоих сразу',en:'Pick a game and a fly, press START — the minute starts for both of you'},
   coverFly:{ru:'Поле мухи',en:'The fly’s board'},
-  timeUp:{ru:'Твоя минута вышла',en:'Your minute is up'},timeUpHint:{ru:'Муха доигрывает свои ходы — счёт сейчас сойдётся',en:'The fly is finishing its moves — the score settles in a moment'},
+  timeUp:{ru:'Твоя минута вышла',en:'Your minute is up'},doskaZabita:{ru:'Твоя доска забита',en:'Your board is full'},timeUpHint:{ru:'Муха доигрывает свои ходы — счёт сейчас сойдётся',en:'The fly is finishing its moves — the score settles in a moment'},
   gameLabel:{ru:'Игра',en:'Game'},silaLabel:{ru:'Муха',en:'Fly'},
   lines:{ru:'Неон Линии',en:'Neon Lines'},tetcolor:{ru:'Тетколор',en:'Tetcolor'},
   newborn:{ru:'Новорождённая',en:'Newborn'},trained:{ru:'Обученная',en:'Trained'},

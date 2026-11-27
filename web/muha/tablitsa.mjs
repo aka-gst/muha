@@ -24,11 +24,11 @@ export async function showTop(){
   $('top').hidden=false;$('topForm').hidden=true;$('topGame').textContent=t(S.game);$('topList').innerHTML='';
   const note=x=>{$('topNote').textContent=x};
   if(S.sila!=='obuchennaya'){$('top').hidden=true;return} // тренировка не в зачёте — таблица в итоге только шум
-  if(!S.startId){$('top').hidden=true;if(S.topErr)$('detail').textContent+=' · '+t('topOff')+S.topErr;return}
+  if(!S.startId){$('top').hidden=true;if(S.topErr)console.warn('таблица:',S.topErr);return}
   // ждём судью; таблицу раскрываем только при победе (в зачёт) — после проигрыша она шум (Рот 27.11)
   $('top').hidden=true;try{await S.sudP}catch{}
   const j=S.sud;
-  if(!j){$('detail').textContent+=' · '+t('rejected')+(S.sudErr||t('noAnswer'));return}
+  if(!j){console.warn('судья не ответил:',S.sudErr);return} // игроку это ни о чём (Fable 28.11, п.8); итог — по счёту страницы
   itog(j.ty,j.muha);$('sYou').textContent=j.ty;$('sFly').textContent=j.muha;
   if(!j.mozhno)return;
   $('top').hidden=false;$('end').classList.add('vysokiy');note(t('canWin',j.mesto));$('topForm').hidden=false;

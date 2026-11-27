@@ -10,7 +10,7 @@ const VID={
   tetcolor:{razmery:[[390,780],[960,560],[880,800]],doska:'.well',pole:6,chast:['.well','.panel.controls .eyebrow','.panel.controls .preview']}};
 // Счёт — один, в шапке поединка: свой счёт игр (СЧЁТ, УРОВЕНЬ) в рамках спрятан и в часть не входит; «следующие» остаются.
 const NIZKO_LEZHA='(min-aspect-ratio:1/1) and (max-height:520px)';
-const nuzhnyStrelki=()=>S.game==='tetcolor'&&matchMedia('(pointer:coarse)').matches&&!matchMedia(NIZKO_LEZHA).matches;
+const nuzhnyStrelki=()=>false; // на сенсорном экране стрелки — наши (#pad под полем), его кнопки в рамке спрятаны
 const frameReady=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,40))));
 
 // Где на его странице «часть»: прямоугольник видимых элементов; целиком ли она в странице; видны ли его стрелки.
@@ -23,11 +23,13 @@ function chastOf(f,vw,vh){
       const st=w.getComputedStyle(e),q=e.getBoundingClientRect();
       if(st.display==='none'||st.visibility==='hidden'||q.width<2||q.height<2)continue;
       l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)}
+    // видна ли «следующая» (у Тетколора в телефонной раскладке он её прячет — Fable 28.11, п.4)
+    const pv=d.querySelector(S.game==='lines'?'#next':'.panel.controls .preview'),prevyu=!!pv&&w.getComputedStyle(pv).display!=='none'&&pv.getBoundingClientRect().height>4;
     const tch=d.querySelector('.touch'),strelki=!!tch&&w.getComputedStyle(tch).display!=='none'&&tch.getBoundingClientRect().height>10;
     if(r<l)return null;
     // поле вокруг: в Тетколоре стакан при сжигании трясётся (его .quake, до ±9 px с поворотом) — тряска (сила 1–2) остаётся в рамке
     const celikom=l>=-.5&&t>=-.5&&r<=vw+.5&&b<=vh+.5,P=VID[S.game].pole||0;l-=P;t-=P;r+=P;b+=P;
-    return {l,t,w:r-l,h:b-t,doska:bd.getBoundingClientRect().width,celikom,strelki}
+    return {l,t,w:r-l,h:b-t,doska:bd.getBoundingClientRect().width,celikom,strelki,prevyu}
   }catch{return null}}
 
 // Подгонка обоих полей вместе (Сергей 27.11: «два одинаковых поля»): один размер страницы на оба — тот, где меньший
@@ -45,7 +47,8 @@ async function fitOba(){
       // твоё поле на сенсорном экране: размер годится, только если в нём видны его стрелки (лёжа на низком экране — наши, #pad)
       if(nuzhnyStrelki()&&!cs[0].strelki)continue;
       const ks=cs.map((c,i)=>Math.min(WH[i][0]/c.w,WH[i][1]/c.h,3)),k=Math.min(...ks),doska=Math.min(...cs.map(c=>c.doska))*k;
-      if(!best||doska>best.doska*1.02)best={vw,vh,cs,k,doska}}
+      // раскладка с видной «следующей» важнее, чем доска чуть крупнее
+      const pv=cs.every(c=>c.prevyu);if(!best||(pv&&!best.pv)||(pv===best.pv&&doska>best.doska*1.02))best={vw,vh,cs,k,doska,pv}}
     if(!best){const [vw,vh]=VID[S.game].razmery.at(-1);best={vw,vh,k:Math.min(...WH.map(([W,H])=>Math.min(W/vw,H/vh))),cs:ff.map(()=>({l:0,t:0,w:vw,h:vh}))}}
     kObsh=best.k;
     ff.forEach((f,i)=>{f.style.width=best.vw+'px';f.style.height=best.vh+'px';f.style.left='0px';f.style.top='0px';f.dataset.razmer=best.vw+'x'+best.vh;navesti(f,best.cs[i])})
@@ -64,6 +67,10 @@ export function podpravit(){
     if(!c.celikom){f.dataset.vylez=String(+(f.dataset.vylez||0)+1);if(+f.dataset.vylez>=3){f.dataset.vylez='0';fitSoon()}continue}
     f.dataset.vylez='0';if([c.l,c.t,c.w,c.h].map(Math.round).join()!==f.dataset.chast)navesti(f,c)}}
 export function fitFly(){return fitOba()}
+// Ячейки поменяли размер (полоса итога): тот же размер страницы и та же часть, новый общий масштаб — вид не перестраивается.
+export function perenavesti(){const ff=[$('fYou'),$('fFly')],cs=ff.map(f=>(f.dataset.chast||'').split(',').map(Number));if(cs.some(c=>!c[2]))return fitSoon();
+  kObsh=Math.min(...ff.map((f,i)=>{const b=f.parentElement.getBoundingClientRect();return Math.min((b.width-4)/cs[i][2],(b.height-4)/cs[i][3],3)}));
+  ff.forEach((f,i)=>{const [l,t,w,h]=cs[i];navesti(f,{l,t,w,h})})}
 let fitT=0;export const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(fitFly,150)};
 
 // В рамке мухи её кнопки не нажимаются (рамка не кликается) — и не рисуются: Тестер 21.11 «нарисованы её кнопки и ПАУЗА».
@@ -73,7 +80,7 @@ let fitT=0;export const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(fitFly,1
 const SKRYT_OBA='.brand,#message,.records,.sidebar-bottom,.sidebar-top .meter,.topline,.global-scores,.panel.stats,'+
   '.overlay,.game-over,.over-art,.pause-screen';
 const SKRYT={fFly:SKRYT_OBA+',.touch,.keyboard,.swipe-hint,.panel.controls button,.music,.sidebar-bottom .action',
-  fYou:SKRYT_OBA+',.action,.panel.controls button,.music,.swap-keys,.sidebar-bottom .action'};
+  fYou:SKRYT_OBA+',.action,.panel.controls button,.music,.swap-keys,.sidebar-bottom .action,.touch,.swipe-hint'};
 export function pryatatKnopki(){
   for(const id in SKRYT)$(id).addEventListener('load',()=>{
     try{const d=$(id).contentDocument,st=d.createElement('style');st.textContent=SKRYT[id]+'{visibility:hidden!important}';d.head.append(st)}catch{}

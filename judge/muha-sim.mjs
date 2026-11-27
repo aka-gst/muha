@@ -8,7 +8,7 @@ const {fromData,MBFly,wFromB64}=await import(path.join(WEB,'mb-fly.mjs'));const 
 const C=await import(path.join(WEB,'duel-core.mjs'));
 const DATA=JSON.parse(fs.readFileSync(path.join(WEB,'mb-data.json'),'utf8')),MB=fromData(DATA.circuit);
 export const FLY_MOVES=C.FLY_MOVES;
-export function makeFly(game,sila){const N=game==='tetcolor'?TET:LINES,f=new MBFly(MB,{channels:N.channels,seed:1});if(sila==='obuchennaya')f.w=wFromB64(DATA.games[game].weights).slice();return f}
+export function makeFly(game,sila){const N=game==='tetcolor'?TET:LINES,f=new MBFly(MB,{channels:N.channels,seed:1});if(sila==='obuchennaya')f.w=wFromB64(DATA.games[game].weights).slice();else if(sila&&sila.w)f.w=sila.w.slice();return f}
 // → {score, moves, log} — log в том же виде, что пишет игра (судья его примет).
 export function flyGame(game,sila,seed,moves=C.FLY_MOVES[game]){const fly=makeFly(game,sila),rand=C.tieRandom(seed),log=[];
   if(game==='lines'){const g=L.newGame(seed);
