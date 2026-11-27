@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=11';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=7';import {zapisat,otkryta} from './lichnoe.mjs?v=2';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=11';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=2';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=7';import {zapisat,otkryta} from './lichnoe.mjs?v=2';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null;
