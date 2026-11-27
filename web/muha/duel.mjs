@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=6';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=5';import {zapisat} from './lichnoe.mjs?v=1';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=7';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=5';import {zapisat} from './lichnoe.mjs?v=1';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const S={seed:0,you:null,flyDone:false,sila:Q.get('sila')==='novorozhdennaya'?'novorozhdennaya':'obuchennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
@@ -106,7 +106,7 @@ function finish(reason){if(S.state!=='playing')return;S.state='over';document.bo
   window.__duelReport={reason,...s,flyMoves:S.moves,thinkMedianMs:med,seed:S.seed,sila:S.sila,game:S.game,youLog:S.you?.log||[],flyLog:hookOf($('fFly'))?.log?.()||[],flyPieces:hookOf($('fFly'))?.state?.().pieces??null};$('end').showModal();
   track('muha-itog',{igra:S.game,sila:S.sila,ty:s.you,muha:s.fly,itog:s.you>s.fly?'pobeda':s.you===s.fly?'nichya':'porazhenie'});if(reason!=='quit')showTop();else $('top').hidden=true}
 // ── Таблица поединка: облако игр (п.30б). Сервер — судья: выдал зерно, принимает журнал ходов и сам считает
-// оба счёта; в таблицу — топ-5 по разнице «ты − муха» или победа над мухой. ?test — записи с меткой test: (п.30).
+// оба счёта; в таблицу — только победа над мухой (разница > 0), порядок по разнице «ты − муха». ?test — записи с меткой test: (п.30).
 const API=(Q.get('oblako')||'/oblako')+'/api';
 const igraKey=()=>(Q.has('test')?'test:':'')+S.game;
 const track=(name,data)=>{try{window.umami&&window.umami.track(name,data)}catch{}};
@@ -123,7 +123,7 @@ async function showTop(){$('top').hidden=false;$('topForm').hidden=true;$('topGa
   if(!j)note(t('rejected')+(S.sudErr||t('noAnswer')));
   else{itog(j.ty,j.muha);
     $('sYou').textContent=j.ty;$('sFly').textContent=j.muha;
-    if(j.mozhno){note(j.itog==='pobeda'?t('canWin',j.mesto):t('canTop',j.mesto));$('topForm').hidden=false}
+    if(j.mozhno){note(t('canWin',j.mesto));$('topForm').hidden=false}
     else note(t('cannot',j.ty,j.muha,j.mesto))}
   await loadTop()}
 async function loadTop(mine){try{const f=encodeURIComponent(`igra="${igraKey()}"`),r=await api(`/collections/poedinki_muhi/records?perPage=10&sort=-raznost,sozdano&filter=${f}`);
