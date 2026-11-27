@@ -10,8 +10,9 @@ export const spawnOf=p=>({...p,x:p.horizontal?2:3,y:p.horizontal?-1:-3});
 export function tetView(st){const board=st.board,piece=spawnOf(st.piece);return {snapshot:()=>({board,piece,score:st.score,pieces:st.pieces,gameOver:st.gameOver}),
   reachable:p=>{const out=[p.x];for(const d of[-1,1]){let x=p.x;while(canPlace(board,p,x+d,p.y)){x+=d;out.push(x)}}return out.sort((a,b)=>a-b)},
   dropY:(p,x)=>{let y=p.y;if(!canPlace(board,p,x,y))return null;while(canPlace(board,p,x,y+1))y++;return y}}}
-export function best(fly,opts,rand){let b=-Infinity,ix=[];opts.forEach((o,i)=>{const v=fly.value(fly.code(o.channels));if(v>b+1e-12){b=v;ix=[i]}else if(Math.abs(v-b)<=1e-12)ix.push(i)});return opts[ix[Math.floor(rand()*ix.length)]]}
+// Лучший ход по памяти; ничьи — монеткой зерна. ties — сколько вариантов были равны лучшему (для «мыслей мухи», на выбор не влияет).
+export function best(fly,opts,rand){let b=-Infinity,ix=[];opts.forEach((o,i)=>{const v=fly.value(fly.code(o.channels));if(v>b+1e-12){b=v;ix=[i]}else if(Math.abs(v-b)<=1e-12)ix.push(i)});const o=opts[ix[Math.floor(rand()*ix.length)]];o.ties=ix.length;return o}
 // Решение мухи: Линии → {from,to}; Тетколор → {x,y,colors,k} (куда ляжет, цвета после k поворотов ⟳). null — ходить некуда.
-export function decideLines(fly,st,rand){const opts=LINES.options(linesView(st));if(!opts.length)return null;const o=best(fly,opts,rand);return {from:o.action.payload.from,to:o.action.payload.to,n:opts.length}}
+export function decideLines(fly,st,rand){const opts=LINES.options(linesView(st));if(!opts.length)return null;const o=best(fly,opts,rand);return {from:o.action.payload.from,to:o.action.payload.to,n:opts.length,f:o.action.features,ties:o.ties}}
 export function decideTet(fly,st,rand){const v=tetView(st),opts=TET.options(v);if(!opts.length)return null;const o=best(fly,opts,rand),{x,k}=o.action.payload,p=spawnOf(st.piece);
-  const colors=[0,1,2].map(i=>p.colors[(i+k)%3]),y=v.dropY({...p,colors},x);return {x,k,y,colors,n:opts.length}}
+  const colors=[0,1,2].map(i=>p.colors[(i+k)%3]),y=v.dropY({...p,colors},x);return {x,k,y,colors,n:opts.length,f:o.action.features,ties:o.ties}}

@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=9';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=6';import {zapisat,otkryta} from './lichnoe.mjs?v=2';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=10';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=6';import {zapisat,otkryta} from './lichnoe.mjs?v=2';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null;
@@ -50,13 +50,13 @@ async function waitHook(f,seed){for(let i=0;i<200;i++){const h=hookOf(f);if(h&&(
 async function linesLoop(tok){const f=$('fFly'),rand=tieRandom(S.seed);
   while(S.token===tok&&S.state!=='over'&&S.moves<FLY_MOVES.lines){const h=hookOf(f);if(!h){await sleep(100);continue}const st=h.state();
     if(st.gameOver)break;if(st.locked||!st.started){await sleep(60);continue}
-    const t0=performance.now(),d=decideLines(S.fly,st,rand);if(!d)break;const ms=performance.now()-t0;S.flyMs.push(ms);flyThinks(t('thinkLines',d.n,Math.round(ms)));
+    const t0=performance.now(),d=decideLines(S.fly,st,rand);if(!d)break;const ms=performance.now()-t0;S.flyMs.push(ms);flyThinks(mysliLines(d));
     await h.move(d.from,d.to);S.moves++;await sleep(LINES_PAUSE_MS)}
   S.flyDone=true}
 async function tetLoop(tok){const f=$('fFly'),rand=tieRandom(S.seed);let done=-1;
   while(S.token===tok&&S.state!=='over'&&S.moves<FLY_MOVES.tetcolor){const h=hookOf(f);if(!h){await sleep(100);continue}const st=h.state();
     if(st.gameOver)break;if(!st.running||st.resolving||st.pieces===done){await sleep(40);continue}
-    const t0=performance.now(),d=decideTet(S.fly,st,rand);if(!d){await sleep(40);continue}const ms=performance.now()-t0;S.flyMs.push(ms);done=st.pieces;flyThinks(t('thinkTet',d.n,Math.round(ms)));
+    const t0=performance.now(),d=decideTet(S.fly,st,rand);if(!d){await sleep(40);continue}const ms=performance.now()-t0;S.flyMs.push(ms);done=st.pieces;flyThinks(mysliTet(d));
     // Показ поворотов и сдвигов — только если тяготение не уронит тройку раньше, чем она дойдёт до места
     // (у высокого стакана успевало: на странице партия кончалась раньше, чем у сервера — 21.11, новорождённая).
     if(showSafe(st,d)){for(let i=0;i<d.k;i++){hookOf(f).cycle();await sleep(KEY_MS)}
