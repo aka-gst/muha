@@ -1,10 +1,10 @@
 {
  "sverka": "zapis-partiy.cjs 24/24 + sverka-muhi.cjs",
- "data": "2026-11-23",
+ "data": "2026-11-27",
  "lines": {
   "fayl": "game.js",
   "ref": "origin/main",
-  "sha": "f73c04918aa79b18419fc5e16d39f6dffdb8362eb50a002c735dd29be2a2f43e"
+  "sha": "d274d53af9f7273f3f1648d5bdc83497fe15fecce8248b145267fb6a50c17ad2"
  },
  "tetcolor": {
   "fayl": "app/page.tsx",
