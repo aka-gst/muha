@@ -32,6 +32,8 @@ for(const [w,h,t] of [[1512,860,false],[390,844,true],[844,390,true],[360,740,tr
  if(!poshla)bad.push('ИГРАТЬ не запустил');if(startVidno)bad.push('старт-экран виден в партии');
  }
  if(bad.length)plohih++;console.log(`${w}x${h} ${lg} ${bad.length?'ПЛОХО: '+bad.join('; '):'ОК'} | ИГРАТЬ ${m.играть} пусто ${m.пусто}% | шапка до [${m.шапка}] | сила ${JSON.stringify(m.сила)} | топ ${JSON.stringify(m.таблица)}`);
- }catch(e){plohih++;console.log(`${w}x${h} ${lg} СБОЙ ПРОВЕРКИ: ${e.message.split('\n')[0]}`)}
+ }catch(e){plohih++;const D=process.env.SBOI||require('os').homedir()+'/dev/___trash/muha-sboi',fs=require('fs');fs.mkdirSync(D,{recursive:true});const st=Date.now()+'-start-'+w+'x'+h+'-'+lg;
+   fs.writeFileSync(`${D}/${st}.txt`,String(e.stack||e));try{const p=ctx.pages()[0];if(p)await p.screenshot({path:`${D}/${st}.png`})}catch{}
+   console.log(`${w}x${h} ${lg} СБОЙ ПРОВЕРКИ: ${e.message.split('\n')[0]} → улики ${D}/${st}.*`)}
  await ctx.close()}
 console.log('итог: плохих',plohih,'из 12');await br.close()})();
