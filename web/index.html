@@ -8,6 +8,13 @@
 <script>fetch("/lines/",{method:"HEAD",cache:"no-store"}).then(function(r){if(r.status===404)location.replace("arena.html"+location.search)}).catch(function(){})</script>
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
+<!-- Превью ссылки (вызов друга, разбор Fable 27.11): картинка стартовой сцены; image_src — чтобы сборщик сайта взял файл -->
+<meta property="og:title" content="Ты против мухи — минута на настоящих играх">
+<meta property="og:description" content="Неон Линии или Тетколор против мозга мухи-дрозофилы. Побьёшь?">
+<meta property="og:image" content="https://aka-gst.ru/muha/art/og-muha.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
 <link rel="stylesheet" href="duel.css?v=24">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
