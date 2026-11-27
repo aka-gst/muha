@@ -143,7 +143,7 @@ body.playing .start{display:none}
   .start .lbl{display:none}.card{padding:6px}.card p{display:none}.rule{font-size:12px}.play{min-height:56px;font-size:22px}
   .start .top{padding:5px 8px}.start .top ol{font-size:12px;gap:.2em}.bench,.hint{display:none}.fcard .ic{width:34px;height:34px;font-size:17px}
 }
-@media (max-aspect-ratio:1/1){dialog{margin:auto auto 8px}.itogScore b{font-size:44px}}
+@media (max-aspect-ratio:1/1){dialog{margin:58px auto auto}.itogScore b{font-size:44px}}
 @media (max-aspect-ratio:1/1){body.over .bar .what{display:none}}
 /* Лестница мух (п.3): номер ступени; запертая обученная — приглушена, при нажатии вздрагивает. */
 .step{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:#efff00;color:#040006;font-size:.72em;vertical-align:.15em}
@@ -161,3 +161,7 @@ body.playing .start{display:none}
 /* Телефон: имя мухи целиком, без переноса внутри слова; иконка уже (Рот 27.11). */
 @media (max-aspect-ratio:1/1){.fcard h3{hyphens:none;overflow-wrap:normal;white-space:nowrap;font-size:clamp(11px,3.2vw,15px)}.fcard .ic{width:26px;height:26px}.fcard{gap:6px;padding-left:6px}.fcard p{font-size:11px}}
 @media (max-aspect-ratio:1/1) and (max-height:780px){.start .g .card p{display:none}}
+/* Повтор в окне итога: холст квадратом по ширине окна; кнопки итога в три колонки */
+.row.r3{grid-template-columns:repeat(3,1fr)}.row[hidden],.povtor[hidden]{display:none}
+.povtor canvas{display:block;width:100%;height:auto;max-height:62dvh;object-fit:contain;border:1px solid var(--line)}
+@media (max-aspect-ratio:1/1){.row.r3 button{font-size:11px;padding:0 3px;white-space:nowrap;letter-spacing:-.01em}}

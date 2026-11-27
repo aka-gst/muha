@@ -60,6 +60,8 @@ const D={
   rule:{ru:'Минута. Ты слева, муха справа. Кто больше очков — тот победил.',en:'One minute. You on the left, the fly on the right. More points wins.'},
   ruleM:{ru:'Минута. Ты сверху, муха снизу. Кто больше очков — тот победил.',en:'One minute. You on top, the fly below. More points wins.'},
   play:{ru:'ИГРАТЬ',en:'PLAY'},
+  povtor:{ru:'▶ Повтор',en:'▶ Replay'},povtorX:{ru:n=>`повтор ×${n}`,en:n=>`replay ×${n}`},sohrRolik:{ru:'Сохранить ролик',en:'Save the video'},
+  kartinka:{ru:'Картинка итога',en:'Result picture'},nazad:{ru:'Назад',en:'Back'},pishu:{ru:'Пишу…',en:'Recording…'},netZapisi:{ru:'Ролик тут не пишется',en:'Can’t record here'},
   tVse:{ru:'Всё время',en:'All time'},tDen:{ru:'Дуэль дня',en:'Duel of the day'},denZa:{ru:d=>`дуэль дня ${d.slice(8)}.${d.slice(5,7)}`,en:d=>`duel of ${d.slice(8)}.${d.slice(5,7)}`},
   denBanner:{ru:'Дуэль дня: один расклад на всех до полуночи, обученная муха. Попади в таблицу дня!',en:'Duel of the day: one layout for everyone until midnight, trained fly. Get into today’s table!'},
   // мысли мухи (mysli.mjs): что делает выбранный ход — по её датчикам
