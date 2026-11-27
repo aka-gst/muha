@@ -15,12 +15,16 @@ const HOD=()=>{const st=document.getElementById('fYou').contentWindow.__flyLines
   await ctx.addInitScript(()=>{try{localStorage.setItem('muha-lang','ru')}catch{}});const pg=await ctx.newPage();
   await pg.goto(`${B}?game=lines&quiet&test`);await pg.waitForTimeout(2500);const r={сначала:await vybor(pg)};
   await pg.locator('.sila button[data-s="obuchennaya"]').click({force:true});await pg.waitForTimeout(400);r.нажала_обученную=await vybor(pg);r.подсказка=await pg.evaluate(()=>document.getElementById('startHint').textContent);
+  // бот может проиграть новорождённой (она тоже набирает очки) — тогда ещё партия, до трёх; открывает только победа
+  for(let popytka=1;popytka<=3;popytka++){r.popytok=popytka;
   await pg.click('#play');await zhdat(pg,()=>document.body.classList.contains('playing'),20000);const fr=pg.frameLocator('#fYou');
   while(await pg.evaluate(()=>document.body.classList.contains('playing')&&!document.body.classList.contains('youdone'))){const m=await pg.evaluate(HOD);
     if(m){try{await fr.locator('.cell').nth(m[0]).click({timeout:1500});await pg.waitForTimeout(120);await fr.locator('.cell').nth(m[1]).click({timeout:1500})}catch{}}await pg.waitForTimeout(700)}
   await zhdat(pg,()=>document.getElementById('end').open,90000);
   r.итог=await pg.evaluate(()=>document.getElementById('itY').textContent+':'+document.getElementById('itF').textContent+' · '+document.getElementById('nehvat').textContent);
   await pg.click('#close');await pg.waitForTimeout(1500);r.после=await vybor(pg);
+  const w=/^(\d+):(\d+)/.exec(r.итог);if(w&&+w[1]>+w[2])break;
+  if(!/obuchennaya:-:замок/.test(r.после)){r.открыла_без_победы=true;break}}
   const won=/^(\d+):(\d+)/.exec(r.итог),pobeda=won&&+won[1]>+won[2];
   const ok=r.сначала==='novorozhdennaya:выбрана obuchennaya:-:замок'&&r.нажала_обученную===r.сначала&&!!r.подсказка&&pobeda&&/открыта/.test(r.итог)&&r.после==='novorozhdennaya:- obuchennaya:выбрана';
   console.log(ok?'ОК':'ПЛОХО',JSON.stringify(r));await br.close();process.exit(ok?0:1)})();
