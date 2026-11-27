@@ -155,3 +155,6 @@ body.playing .start{display:none}
 /* Таблица: всё время / дуэль дня */
 .tabsTop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.tabsTop button{min-height:44px;font-size:12px}
 .tabsTop button[aria-selected="true"]{border-color:#efff00;color:#efff00}
+/* Телефон: окно итога ниже ростом — финальное поле мухи остаётся видным (4 кнопки 2×2). */
+@media (max-aspect-ratio:1/1){dialog{padding:8px 10px}.itogScore{margin:0 0 2px}.itogScore b{font-size:34px}.itogScore i{font-size:28px}
+  #verdict{font-size:17px;margin:0 0 2px}#nehvat,#detail{font-size:12px;margin:0}.row{gap:6px;margin-top:6px}.row button{font-size:12.5px;min-height:44px}}
