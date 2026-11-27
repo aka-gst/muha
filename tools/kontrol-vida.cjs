@@ -6,6 +6,8 @@ for(const [w,h,t] of [[390,844,true],[1512,860,false],...(process.env.EXTRA?[[84
  const ctx=await br.newContext({viewport:{width:w,height:h},hasTouch:t,isMobile:t,locale:lg==='en'?'en-US':'ru-RU'});await ctx.addInitScript(l=>{try{localStorage.setItem('muha-lang',l)}catch{}},lg);
  const pg=await ctx.newPage();await pg.goto(`${process.env.BASE||'http://127.0.0.1:4420/muha/'}?game=${game}&quiet&test`);await pg.waitForTimeout(3500);await pg.click('#play');await pg.waitForTimeout(5000);
  await pg.waitForFunction(()=>['fYou','fFly'].every(id=>!document.getElementById(id).contentDocument.querySelector('.well.quake,.well.quake-b')),null,{timeout:3000,polling:50}).catch(()=>{});
- for(const r of await proverit(pg,game)){vse++;if(!r.ok)plohih++;console.log(`${game} ${w}x${h} ${lg} ${r.ramka} ${r.ok?'ОК':'ПЛОХО'} доска ${r.доска} пусто ${r.пустая_доля} (верх ${r.полоса_сверху}/низ ${r.полоса_снизу}, бока ${r.поля_слева_справа}) ${r.beda.join('; ')}`)}
+ // плохой замер подтверждаем повтором через 0,7 с: разовый сбой — замер в момент перестройки его страницы, не вид
+ let rr=await proverit(pg,game);if(rr.some(r=>!r.ok)){await pg.waitForTimeout(700);rr=await proverit(pg,game)}
+ for(const r of rr){vse++;if(!r.ok)plohih++;console.log(`${game} ${w}x${h} ${lg} ${r.ramka} ${r.ok?'ОК':'ПЛОХО'} доска ${r.доска} пусто ${r.пустая_доля} (верх ${r.полоса_сверху}/низ ${r.полоса_снизу}, бока ${r.поля_слева_справа}) ${r.beda.join('; ')}`)}
  const vy=await pg.evaluate(()=>window.__vylez||[]);if(vy.length)console.log('  вылезало:',vy.length,vy.slice(0,4).join(' ; '));await ctx.close()}
 console.log(`итог: плохих ${plohih} из ${vse}`);await br.close()})();

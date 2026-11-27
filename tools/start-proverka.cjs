@@ -5,7 +5,8 @@ const {chromium}=require('playwright');const OUT=process.env.HOME+'/dev/___trash
 (async()=>{const br=await chromium.launch({args:['--mute-audio']});let plohih=0;
 for(const [w,h,t] of [[1512,860,false],[390,844,true],[844,390,true],[360,740,true],[1000,600,false],[2000,1100,false]])for(const lg of ['ru','en']){
  const ctx=await br.newContext({viewport:{width:w,height:h},hasTouch:t,isMobile:t,deviceScaleFactor:t?3:1,locale:lg==='en'?'en-US':'ru-RU'});await ctx.addInitScript(l=>{try{localStorage.setItem('muha-lang',l)}catch{}},lg);
- const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>{if(!/React error #418/.test(e.message))errs.push(e.message.slice(0,80))});await pg.goto(`${B}?quiet&test&game=${process.env.G||'lines'}`);await pg.waitForTimeout(2500);if(process.env.REZHIM==='arena'){await pg.click('#gArena');await pg.waitForTimeout(800)}
+ try{
+ const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>{if(!/React error #418/.test(e.message))errs.push(e.message.slice(0,80))});await pg.goto(`${B}?quiet&test&game=${process.env.G||'lines'}`);await pg.waitForTimeout(2500);await pg.waitForFunction(()=>document.fonts.status==='loaded'&&!document.getElementById('play').disabled,null,{timeout:15000}).catch(()=>{});if(process.env.REZHIM==='arena'){await pg.click('#gArena');await pg.waitForTimeout(800)}
  const m=await pg.evaluate(()=>{const vis=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&!e.closest('dialog')};
    const p=document.getElementById('play').getBoundingClientRect();
    const melkie=[...document.querySelectorAll('button,a,summary')].filter(vis).filter(e=>{const r=e.getBoundingClientRect();return r.height<44||r.width<44}).map(e=>(e.id||e.textContent.trim()).slice(0,14)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height));
@@ -31,5 +32,6 @@ for(const [w,h,t] of [[1512,860,false],[390,844,true],[844,390,true],[360,740,tr
  if(!poshla)bad.push('ИГРАТЬ не запустил');if(startVidno)bad.push('старт-экран виден в партии');
  }
  if(bad.length)plohih++;console.log(`${w}x${h} ${lg} ${bad.length?'ПЛОХО: '+bad.join('; '):'ОК'} | ИГРАТЬ ${m.играть} пусто ${m.пусто}% | шапка до [${m.шапка}] | сила ${JSON.stringify(m.сила)} | топ ${JSON.stringify(m.таблица)}`);
+ }catch(e){plohih++;console.log(`${w}x${h} ${lg} СБОЙ ПРОВЕРКИ: ${e.message.split('\n')[0]}`)}
  await ctx.close()}
 console.log('итог: плохих',plohih,'из 12');await br.close()})();
