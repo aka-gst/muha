@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const OUT=process.env.HOME+'/dev/___trash
 (async()=>{const br=await chromium.launch({args:['--mute-audio']});let plohih=0;
 for(const [w,h,t] of [[1512,860,false],[390,844,true],[844,390,true],[360,740,true],[1000,600,false],[2000,1100,false]])for(const lg of ['ru','en']){
  const ctx=await br.newContext({viewport:{width:w,height:h},hasTouch:t,isMobile:t,deviceScaleFactor:t?3:1,locale:lg==='en'?'en-US':'ru-RU'});await ctx.addInitScript(l=>{try{localStorage.setItem('muha-lang',l)}catch{}},lg);
- const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>{if(!/React error #418/.test(e.message))errs.push(e.message.slice(0,80))});await pg.goto(`${B}?quiet&test&game=${process.env.G||'lines'}`);await pg.waitForTimeout(2500);
+ const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>{if(!/React error #418/.test(e.message))errs.push(e.message.slice(0,80))});await pg.goto(`${B}?quiet&test&game=${process.env.G||'lines'}`);await pg.waitForTimeout(2500);if(process.env.REZHIM==='arena'){await pg.click('#gArena');await pg.waitForTimeout(800)}
  const m=await pg.evaluate(()=>{const vis=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&!e.closest('dialog')};
    const p=document.getElementById('play').getBoundingClientRect();
    const melkie=[...document.querySelectorAll('button,a,summary')].filter(vis).filter(e=>{const r=e.getBoundingClientRect();return r.height<44||r.width<44}).map(e=>(e.id||e.textContent.trim()).slice(0,14)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height));
@@ -24,10 +24,12 @@ for(const [w,h,t] of [[1512,860,false],[390,844,true],[844,390,true],[360,740,tr
  const bad=[];if(m.прокрутка>0)bad.push('прокрутка');if(!m.ok_играть)bad.push('ИГРАТЬ не в экране');if(m.мелкие.length)bad.push('мелкие '+m.мелкие.join(','));if(m.за_краем.length)bad.push('за краем '+m.за_краем.join(','));if(m.пусто>15)bad.push(`пусто ${m.пусто}%`);if(m.вылезает.length)bad.push('текст за карточкой '+m.вылезает.join(','));if(m.разорвано.length)bad.push('слово разорвано '+m.разорвано.join(','));if(errs.length)bad.push('ошибки '+errs.join('|'));
  if([1512,390].includes(w))await pg.screenshot({path:`${OUT}/start-${w}x${h}-${lg}.png`});
  // нажатие ИГРАТЬ → партия идёт, шапка показывает счёт/часы/СДАТЬСЯ
+ if(process.env.REZHIM!=='arena'){ // в режиме арены ИГРАТЬ уводит на /muha/arena/ — это проверяет proverka-arena
  await pg.click('#play');let poshla=false;for(let i=0;i<40;i++){if(await pg.evaluate(()=>document.body.classList.contains('playing'))){poshla=true;break}await pg.waitForTimeout(250)}
  const shapka2=await pg.evaluate(()=>[...document.querySelectorAll('.bar > *')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.id||e.className));
  const startVidno=await pg.evaluate(()=>getComputedStyle(document.getElementById('start')).display!=='none');
  if(!poshla)bad.push('ИГРАТЬ не запустил');if(startVidno)bad.push('старт-экран виден в партии');
- if(bad.length)plohih++;console.log(`${w}x${h} ${lg} ${bad.length?'ПЛОХО: '+bad.join('; '):'ОК'} | ИГРАТЬ ${m.играть} пусто ${m.пусто}% | шапка до [${m.шапка}] в партии [${shapka2}] | сила ${JSON.stringify(m.сила)} | топ ${JSON.stringify(m.таблица)}`);
+ }
+ if(bad.length)plohih++;console.log(`${w}x${h} ${lg} ${bad.length?'ПЛОХО: '+bad.join('; '):'ОК'} | ИГРАТЬ ${m.играть} пусто ${m.пусто}% | шапка до [${m.шапка}] | сила ${JSON.stringify(m.сила)} | топ ${JSON.stringify(m.таблица)}`);
  await ctx.close()}
 console.log('итог: плохих',plohih,'из 12');await br.close()})();

@@ -3,7 +3,7 @@
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
 import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=13';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=14';
 import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=8';
 import {zapisat,otkryta} from './lichnoe.mjs?v=2';
 import * as ramki from './ramki.mjs?v=1';
@@ -45,7 +45,7 @@ function setGame(g){
   flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;
   $('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');
   document.body.classList.remove('youdone','over');
-  $('play').disabled=false;$('play').textContent=t('play');
+  $('play').disabled=false;$('play').textContent=t(S.arena?'vArenu':'play');
   previews();const zamok=lestnica();silaTexts(g,zamok);moiItog(g,S.sila);startTop(g,api,topFilter,S.sila,S.den?segodnya():'')}
 
 // ── партия ──
@@ -171,8 +171,14 @@ function vyzovStroka(){
 function vkladka(den,zanovo=true){
   S.den=den;$('tVse').setAttribute('aria-selected',String(!den));$('tDen').setAttribute('aria-selected',String(den));if(zanovo)setGame(S.game)}
 $('tVse').onclick=()=>{if(S.state!=='playing')vkladka(false)};$('tDen').onclick=()=>{if(S.state!=='playing')vkladka(true)};
-$('gLines').onclick=()=>setGame('lines');$('gTet').onclick=()=>setGame('tetcolor');
-$('play').onclick=()=>start();
+// Арена мух (Винтовые) — третья карточка: выбор показывает петлю боя вместо мух, ИГРАТЬ ведёт в арену (/muha/arena/).
+const ARENA=Q.get('arena')||'/muha/arena/';
+function rezhimArena(da){S.arena=da;document.body.dataset.rezhim=da?'arena':'';$('arenaInfo').hidden=!da;$('gArena').setAttribute('aria-selected',String(da));
+  if(da){$('gLines').setAttribute('aria-selected','false');$('gTet').setAttribute('aria-selected','false');$('play').textContent=t('vArenu');$('arenaVideo').play().catch(()=>{})}
+  else{$('arenaVideo').pause();$('play').textContent=t('play')}}
+$('gArena').onclick=()=>{if(S.state!=='playing')rezhimArena(true)};
+$('gLines').onclick=()=>{rezhimArena(false);setGame('lines')};$('gTet').onclick=()=>{rezhimArena(false);setGame('tetcolor')};
+$('play').onclick=()=>{if(S.arena){track('muha-arena',{});location.href=ARENA}else start()};
 $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.you||{score:scores().you,log:null},finish('quit'))):start();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
 // Язык: RU/EN в шапке; поля перезагружаются (его игры по-английски — подменой строк в рамке).
