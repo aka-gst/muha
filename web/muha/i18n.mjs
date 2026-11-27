@@ -48,6 +48,7 @@ const D={
   lblGame:{ru:'Игра',en:'Game'},lblFly:{ru:'Какая муха',en:'Which fly'},
   linesSub:{ru:'Собери пять конфет в ряд',en:'Line up five candies'},tetSub:{ru:'Три цвета в линию — сгорают',en:'Three colours in a line burn away'},
   cardNewborn:{ru:m=>`не училась · ~${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,en:m=>`never trained · ~${num(m,'en')} points a minute`},
+  cardNewbornTet:{ru:m=>`не училась · обычно ~${num(Math.round(m/50)*50,'ru')}, бывает до тысяч`,en:m=>`never trained · usually ~${num(Math.round(m/50)*50,'en')}, sometimes thousands`},
   cardTrained:{ru:(g,m)=>`${num(g,'ru')} ${ru1(g,'партия','партии','партий')} · ~${num(m,'ru')} ${ru1(Math.round(m),'очко','очка','очков')} за минуту`,en:(g,m)=>`${num(g,'en')} games · ~${num(m,'en')} points a minute`},
   rule:{ru:'Минута. Ты слева, муха справа. Кто больше очков — тот победил.',en:'One minute. You on the left, the fly on the right. More points wins.'},
   ruleM:{ru:'Минута. Ты сверху, муха снизу. Кто больше очков — тот победил.',en:'One minute. You on top, the fly below. More points wins.'},
