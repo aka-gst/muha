@@ -1,6 +1,6 @@
 // Стартовый экран «Арена» (вариант A, Сергей 23.11): превью игр, подписи силы мух под выбранную игру, живая таблица.
 // Выбор и запуск — в duel.mjs (те же id: gLines/gTet, .sila button[data-s], #play); здесь только наполнение.
-import {t} from './i18n.mjs?v=6';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
+import {t} from './i18n.mjs?v=6';import {lichnoe} from './lichnoe.mjs?v=1';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
 const $=id=>document.getElementById(id);
 
 // Превью полей: Линии — его конфетами (/lines/art), Тетколор — его цветами стакана.
@@ -13,6 +13,9 @@ export function previews(){
   for(const ch of TET){const s=document.createElement('span');if(TETC[ch]){s.className='k';s.style.color=TETC[ch]}pt.append(s)}}
 
 // Подписи силы: из замера её мозга для выбранной игры (новорождённая / обученная), правило — по раскладке.
+// Под «ТЫ» — твой лучший результат против выбранной мухи в этой игре (если уже играл).
+export function moiItog(game,sila){const v=lichnoe(game,sila),el=document.querySelector('[data-t="vsYouSub"]');if(!el)return;
+  el.textContent=v?t('moiLuchshiy',v.best,v.games,v.streak):t('vsYouSub')}
 export async function silaTexts(game){
   $('ruleText').textContent=t(matchMedia('(max-aspect-ratio:1/1)').matches?'ruleM':'rule');
   try{await loadMB();const n=flyStrength(game,'novorozhdennaya'),o=flyStrength(game,'obuchennaya');
