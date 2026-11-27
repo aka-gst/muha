@@ -126,7 +126,7 @@ body.playing .start{display:none}
 /* Телефон стоя: всё в одну колонку, таблица под кнопкой. */
 @media (max-aspect-ratio:1/1){
   .bar .logo{font-size:17px}
-  .start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.6fr) minmax(0,.8fr) auto auto auto;gap:8px;padding:8px 12px}
+  .start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;gap:8px;padding:8px 12px}
   .start .vs{padding:0}.start .top{grid-column:1;grid-row:6;padding:7px 10px}
   .start .side{gap:8px}.start .side b{font-size:20px}.start .side small{font-size:11px}.ava{width:60px;height:60px}
   .card{padding:8px;gap:6px;flex-direction:column;align-items:flex-start}.card p{margin-top:2px}
@@ -158,3 +158,6 @@ body.playing .start{display:none}
 /* Телефон: окно итога ниже ростом — финальное поле мухи остаётся видным (4 кнопки 2×2). */
 @media (max-aspect-ratio:1/1){dialog{padding:8px 10px}.itogScore{margin:0 0 2px}.itogScore b{font-size:34px}.itogScore i{font-size:28px}
   #verdict{font-size:17px;margin:0 0 2px}#nehvat,#detail{font-size:12px;margin:0}.row{gap:6px;margin-top:6px}.row button{font-size:12.5px;min-height:44px}}
+/* Телефон: имя мухи целиком, без переноса внутри слова; иконка уже (Рот 27.11). */
+@media (max-aspect-ratio:1/1){.fcard h3{hyphens:none;overflow-wrap:normal;white-space:nowrap;font-size:clamp(11px,3.2vw,15px)}.fcard .ic{width:26px;height:26px}.fcard{gap:6px;padding-left:6px}.fcard p{font-size:11px}}
+@media (max-aspect-ratio:1/1) and (max-height:780px){.start .g .card p{display:none}}

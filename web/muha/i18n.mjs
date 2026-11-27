@@ -78,7 +78,7 @@ const D={
   vyzovBannerBez:{ru:'Тебя вызвали на этот расклад. Покажи, как надо!',en:'You’ve been challenged on this layout. Show how it’s done!'},
   drugPobit:{ru:(y,d)=>`Вызов побит: ${y} против ${d}!`,en:(y,d)=>`Challenge beaten: ${y} vs ${d}!`},drugRavno:{ru:(y,d)=>`Вровень с вызовом: ${y} и ${d}`,en:(y,d)=>`Level with the challenge: ${y} and ${d}`},
   drugNe:{ru:(y,d)=>`До вызова не хватило ${d-y+1}: ${y} против ${d}`,en:(y,d)=>`${d-y+1} short of the challenge: ${y} vs ${d}`},
-  zamok:{ru:m=>`🔒 откроется, когда обыграешь новорождённую · ~${num(m,'ru')} за минуту`,en:m=>`🔒 unlocks once you beat the newborn · ~${num(m,'en')} a minute`},
+  zamok:{ru:'🔒 после победы над новорождённой',en:'🔒 after you beat the newborn'},
   zamokHint:{ru:'Сначала обыграй новорождённую муху — тогда откроется обученная',en:'Beat the newborn fly first — then the trained one unlocks'},
   otkryla:{ru:'Обученная муха открыта — дальше играешь против неё',en:'The trained fly is unlocked — next you play against it'},
   moiLuchshiy:{ru:(d,g,s)=>`твой лучший: ${d>0?'+':''}${d} · ${g} ${ru1(g,'партия','партии','партий')}${s>0?` · побед подряд: ${s}`:''}`,en:(d,g,s)=>`your best: ${d>0?'+':''}${d} · ${g} ${g===1?'game':'games'}${s>0?` · wins in a row: ${s}`:''}`},
