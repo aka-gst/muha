@@ -145,3 +145,8 @@ body.playing .start{display:none}
 }
 @media (max-aspect-ratio:1/1){dialog{margin:auto auto 8px}.itogScore b{font-size:44px}}
 @media (max-aspect-ratio:1/1){body.over .bar .what{display:none}}
+/* Лестница мух (п.3): номер ступени; запертая обученная — приглушена, при нажатии вздрагивает. */
+.step{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:#efff00;color:#040006;font-size:.72em;vertical-align:.15em}
+.card.zamok{opacity:.55;filter:saturate(.4)}.card.zamok .step{background:#5d5670}
+.card.tryas{animation:tryas .32s}@keyframes tryas{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (max-aspect-ratio:1/1){.fcard{padding-right:20px}.fcard h3{font-size:clamp(11px,3.3vw,15px)}.fcard .step{position:absolute;left:5px;top:5px;font-size:11px}}
