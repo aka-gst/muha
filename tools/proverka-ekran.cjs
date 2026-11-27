@@ -8,7 +8,11 @@ const ZAMER=game=>{const doska=game==='lines'?'#board':'.well',schet=game==='lin
   const pole=id=>{const f=document.getElementById(id),fr=f.getBoundingClientRect(),k=fr.width/f.offsetWidth,d=f.contentDocument,w=d.defaultView,b=d.querySelector(doska).getBoundingClientRect();
     return {w:Math.round(b.width*k),h:Math.round(b.height*k),schet:[...d.querySelectorAll(schet)].filter(e=>vis(w,e)).length}};
   const a=pole('fYou'),b=pole('fFly'),h=document.getElementById('home').getBoundingClientRect(),g=document.getElementById('go').getBoundingClientRect();
-  return {ty:a,muha:b,ravny:Math.abs(a.w-b.w)<=2&&Math.abs(a.h-b.h)<=2,schet_v_ramkah:a.schet+b.schet,vyhody:`${Math.round(h.width)}×${Math.round(h.height)} / ${Math.round(g.width)}×${Math.round(g.height)}`,
+  // телефон стоя: поля не равны (Рот 28.11, п.5) — твоё крупнее; клетка твоего поля в Линиях — для пальца
+  // 44 px на клетку поля 9×9 — 396 px, шире экрана 390: тогда требуем, чтобы твоя доска заняла всю ширину ячейки (≥95%) — больше некуда
+  const tel=matchMedia('(max-aspect-ratio:1/1)').matches,kl=game==='lines'?Math.round(a.w/9):null,yach=document.querySelector('.slot.you').clientWidth,
+    polnaya=a.w>=yach*.95;
+  return {ty:a,muha:b,kletka:kl,ravny:tel?(a.w>b.w&&(kl===null||kl>=44||polnaya)):Math.abs(a.w-b.w)<=2&&Math.abs(a.h-b.h)<=2,schet_v_ramkah:a.schet+b.schet,vyhody:`${Math.round(h.width)}×${Math.round(h.height)} / ${Math.round(g.width)}×${Math.round(g.height)}`,
     vyhody_ravny:Math.abs(h.width-g.width)<=1&&Math.abs(h.height-g.height)<=1,prokrutka:document.documentElement.scrollHeight-innerHeight}};
 // п.7ф свода: вертикальной прокрутки нет — ни у страницы, ни внутри окна итога
 const SKROLL=()=>{const e=document.getElementById('end');return Math.max(document.scrollingElement.scrollHeight-innerHeight,e.open?e.scrollHeight-e.clientHeight:0)};

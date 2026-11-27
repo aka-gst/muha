@@ -25,7 +25,8 @@ exports.proverit=(pg,game)=>pg.evaluate(game=>{
   const cs=SEL.content.flatMap(s=>[...d.querySelectorAll(s)]).filter(vis).map(pr).filter(inSlot).map(clip);
   if(cs.length){const top=Math.min(...cs.map(r=>r.t)),bot=Math.max(...cs.map(r=>r.b)),lef=Math.min(...cs.map(r=>r.l)),rig=Math.max(...cs.map(r=>r.r)),H=slot.height;
    out.полоса_сверху=Math.round(top-slot.top);out.полоса_снизу=Math.round(slot.bottom-bot);out.поля_слева_справа=`${Math.round(lef-slot.left)}/${Math.round(slot.right-rig)}`;
-   const p=Math.max(top-slot.top,slot.bottom-bot)/H;out.пустая_доля=Math.round(p*100)+'%';out._p=p;out._k=f.dataset.scale}
+   // поле заполнено, если упирается в ячейку хотя бы по одной оси (по высоте или по ширине) — пустота по другой оси неизбежна
+   const p=Math.min(Math.max(top-slot.top,slot.bottom-bot)/H,Math.max(lef-slot.left,slot.right-rig)/slot.width);out.пустая_доля=Math.round(p*100)+'%';out._p=p;out._k=f.dataset.scale}
   const rec=SEL.records.flatMap(s=>[...d.querySelectorAll(s)]).filter(vis).map(pr).filter(inSlot);if(rec.length)beda.push('видны рекорды игры');
   const btn=[...d.querySelectorAll('button,a')].filter(e=>vis(e)&&inSlot(pr(e))&&!/cell/.test(e.className)&&!(id==='fYou'&&e.closest('.touch'))).map(e=>(e.textContent||'').trim().slice(0,12));
   if(btn.length)beda.push('кнопки игры: '+btn.join(', '));

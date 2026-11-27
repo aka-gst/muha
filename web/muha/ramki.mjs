@@ -7,10 +7,13 @@ export function svyazat(state){S=state}
 
 const VID={
   lines:{razmery:[[390,700],[640,560],[860,780]],doska:'#board',chast:['#board','.sidebar-top .preview']},
-  tetcolor:{razmery:[[390,780],[960,560],[880,800]],doska:'.well',pole:6,chast:['.well','.panel.controls .eyebrow','.panel.controls .preview']}};
+  // Тетколор: в рамке только стакан — его панель «КОЛОННА» показывает ту же фигуру, что уже падает в стакане (не следующую),
+  // поэтому её не берём: стакан ≥70% рамки и не скачет от ширины панели (Рот 28.11, п.11; Fable B).
+  tetcolor:{razmery:[[390,780],[960,560],[880,800]],doska:'.well',pole:6,chast:['.well']}};
 // Счёт — один, в шапке поединка: свой счёт игр (СЧЁТ, УРОВЕНЬ) в рамках спрятан и в часть не входит; «следующие» остаются.
 const NIZKO_LEZHA='(min-aspect-ratio:1/1) and (max-height:520px)';
 const nuzhnyStrelki=()=>false; // на сенсорном экране стрелки — наши (#pad под полем), его кнопки в рамке спрятаны
+const telefonStoya=()=>matchMedia('(max-aspect-ratio:1/1)').matches;
 const frameReady=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,40))));
 
 // Где на его странице «часть»: прямоугольник видимых элементов; целиком ли она в странице; видны ли его стрелки.
@@ -46,11 +49,14 @@ async function fitOba(){
       const cs=ff.map(f=>chastOf(f,vw,vh));if(cs.some(c=>!c||!c.celikom))continue;
       // твоё поле на сенсорном экране: размер годится, только если в нём видны его стрелки (лёжа на низком экране — наши, #pad)
       if(nuzhnyStrelki()&&!cs[0].strelki)continue;
-      const ks=cs.map((c,i)=>Math.min(WH[i][0]/c.w,WH[i][1]/c.h,3)),k=Math.min(...ks),doska=Math.min(...cs.map(c=>c.doska))*k;
-      // раскладка с видной «следующей» важнее, чем доска чуть крупнее
-      const pv=cs.every(c=>c.prevyu);if(!best||(pv&&!best.pv)||(pv===best.pv&&doska>best.doska*1.02))best={vw,vh,cs,k,doska,pv}}
+      const ks=cs.map((c,i)=>Math.min(WH[i][0]/c.w,WH[i][1]/c.h,3)),k=Math.min(...ks);
+      // телефон стоя: раскладку выбирает твоё поле (по нему жмёшь), иначе — меньшая из двух досок при общем масштабе
+      const doska=telefonStoya()?cs[0].doska*ks[0]:Math.min(...cs.map(c=>c.doska))*k;
+      // раскладка с видной «следующей» важнее, чем доска чуть крупнее (у Тетколора следующей нет — не требуется)
+      const pv=S.game!=='lines'||cs.every(c=>c.prevyu);if(!best||(pv&&!best.pv)||(pv===best.pv&&doska>best.doska*1.02))best={vw,vh,cs,k,doska,pv}}
     if(!best){const [vw,vh]=VID[S.game].razmery.at(-1);best={vw,vh,k:Math.min(...WH.map(([W,H])=>Math.min(W/vw,H/vh))),cs:ff.map(()=>({l:0,t:0,w:vw,h:vh}))}}
-    kObsh=best.k;
+    // телефон стоя: поля не равны — твоё крупнее (по нему жмёшь), мухино меньше (на него смотришь); Рот 28.11, п.5
+    kObsh=telefonStoya()?3:best.k;
     ff.forEach((f,i)=>{f.style.width=best.vw+'px';f.style.height=best.vh+'px';f.style.left='0px';f.style.top='0px';f.dataset.razmer=best.vw+'x'+best.vh;navesti(f,best.cs[i])})
   }finally{for(const f of ff)delete f.dataset.fitting}}
 // Навести ячейку на часть страницы; во время партии — заново, если его раскладка сдвинулась (перевод, «УРОВЕНЬ 3!»).
@@ -69,7 +75,7 @@ export function podpravit(){
 export function fitFly(){return fitOba()}
 // Ячейки поменяли размер (полоса итога): тот же размер страницы и та же часть, новый общий масштаб — вид не перестраивается.
 export function perenavesti(){const ff=[$('fYou'),$('fFly')],cs=ff.map(f=>(f.dataset.chast||'').split(',').map(Number));if(cs.some(c=>!c[2]))return fitSoon();
-  kObsh=Math.min(...ff.map((f,i)=>{const b=f.parentElement.getBoundingClientRect();return Math.min((b.width-4)/cs[i][2],(b.height-4)/cs[i][3],3)}));
+  kObsh=telefonStoya()?3:Math.min(...ff.map((f,i)=>{const b=f.parentElement.getBoundingClientRect();return Math.min((b.width-4)/cs[i][2],(b.height-4)/cs[i][3],3)}));
   ff.forEach((f,i)=>{const [l,t,w,h]=cs[i];navesti(f,{l,t,w,h})})}
 let fitT=0;export const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(fitFly,150)};
 

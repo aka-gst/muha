@@ -35,7 +35,9 @@ body:not(.playing):not(.over) .duelHead,body:not(.playing) #go{display:none}body
 .note{margin:0;color:var(--rose);font-size:12px;text-align:center}.note:empty{display:none}
 
 /* Твоя минута вышла, муха доигрывает: твоё поле закрыто, чтобы ход после звонка не путал счёт. */
-.cover{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:#000;text-align:center;padding:12px}
+.cover{position:absolute;inset:auto 0 0 0;z-index:4;display:none;align-items:center;justify-content:center;background:#000d;text-align:center;padding:10px;border-top:1px solid #42ffb066}
+/* шторка «минута вышла / доска забита» — полосой внизу поля: свою доску видно (Fable, мелочь) */
+body.youdone .pad{visibility:hidden}
 body.playing.youdone #coverYou{display:flex}
 .timeup{display:flex;flex-direction:column;gap:6px;max-width:30ch}.timeup b{font-size:18px}.timeup span{color:var(--dust);font-size:13px}
 
@@ -71,7 +73,7 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
   :root{--bar:52px}
   .bar{gap:4px;padding:4px 6px}.bar .home,#go{width:74px;font-size:12px}
   .duelHead{gap:8px;width:calc(100% - 170px)}.duelHead img{display:none}.duelHead b{font-size:22px}.duelHead small{font-size:9px}#clock{font-size:24px}
-  .arena{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:6px;padding:4px 6px 6px}
+  .arena{grid-template-columns:1fr;grid-template-rows:64fr 36fr;gap:6px;padding:4px 6px 6px}
   .podpis{font-size:13px}
 }
 /* Телефон лёжа: два поля рядом, шапка ниже. */
@@ -228,3 +230,4 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
   #end.vysokiy.povtorM #itogKnopki{grid-column:2!important;grid-row:1!important}#end.vysokiy.povtorM .povtor canvas{width:min(100%,calc(100dvh - var(--bar) - 70px))}}
 /* Телефон стоя: мысль мухи — до двух строк, не обрезается (п.9). */
 @media (max-aspect-ratio:1/1){.pole.fly .podpis{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em;font-size:12.5px;line-height:1.3}}
+#end.vysokiy.povtorM{align-content:center}
