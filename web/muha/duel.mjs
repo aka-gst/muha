@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=5';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat} from './start.mjs?v=3';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=6';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat} from './start.mjs?v=4';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const S={seed:0,you:null,flyDone:false,sila:Q.get('sila')==='novorozhdennaya'?'novorozhdennaya':'obuchennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
@@ -73,7 +73,7 @@ function flyThinks(x){if(S.you&&!S.flyDone)x=t('finishing',FLY_MOVES[S.game]-S.m
 // ── матч ──
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]%4000000000;
 function setGame(g){if(S.state==='playing')return;think(t('waiting'));setTimeout(showPad,0);S.game=g;S.seed=Q.has('seed')?Number(Q.get('seed'))>>>0:newSeed();document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
-  flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');document.body.classList.remove('youdone');
+  flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');document.body.classList.remove('youdone','over');
   $('play').disabled=false;$('play').textContent=t('play');previews();silaTexts(g);startTop(g,api,igraKey,S.sila)}
 async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent=t('wait');$('play').disabled=true;$('play').textContent=t('wait');
   try{await loadMB();S.fly=newMBFly(S.game,{trained:S.sila==='obuchennaya'});
@@ -101,8 +101,8 @@ function tick(){if(S.state!=='playing')return;podpravit();const s=scores(),left=
 function finish(reason){if(S.state!=='playing')return;S.state='over';document.body.classList.remove('playing');clearTimeout(S.timer);const s=scores();$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=false;$('go').textContent=t('start');
   const ms=S.flyMs.slice().sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:0;
-  $('verdict').textContent=verdict(s.you,s.fly);
-  $('detail').textContent=t('detail',t(reason==='time'?'rTime':reason==='quit'?'rQuit':'rBoth'),s.you,s.fly,S.moves,Math.round(med));
+  S.sdalsya=reason==='quit';itog(s.you,s.fly);document.body.classList.remove('youdone');document.body.classList.add('over');
+  $('detail').textContent=t(reason==='time'?'rTime':reason==='quit'?'rQuit':'rBoth');
   window.__duelReport={reason,...s,flyMoves:S.moves,thinkMedianMs:med,seed:S.seed,sila:S.sila,game:S.game,youLog:S.you?.log||[],flyLog:hookOf($('fFly'))?.log?.()||[],flyPieces:hookOf($('fFly'))?.state?.().pieces??null};$('end').showModal();
   track('muha-itog',{igra:S.game,sila:S.sila,ty:s.you,muha:s.fly,itog:s.you>s.fly?'pobeda':s.you===s.fly?'nichya':'porazhenie'});if(reason!=='quit')showTop();else $('top').hidden=true}
 // ── Таблица поединка: облако игр (п.30б). Сервер — судья: выдал зерно, принимает журнал ходов и сам считает
@@ -121,7 +121,7 @@ async function showTop(){$('top').hidden=false;$('topForm').hidden=true;$('topGa
   note(t('judging'));try{await S.sudP}catch{}
   const j=S.sud;
   if(!j)note(t('rejected')+(S.sudErr||t('noAnswer')));
-  else{$('verdict').textContent=verdict(j.ty,j.muha);
+  else{itog(j.ty,j.muha);
     $('sYou').textContent=j.ty;$('sFly').textContent=j.muha;
     if(j.mozhno){note(j.itog==='pobeda'?t('canWin',j.mesto):t('canTop',j.mesto));$('topForm').hidden=false}
     else note(t('cannot',j.ty,j.muha,j.mesto))}
@@ -165,5 +165,7 @@ const SKRYT={fFly:SKRYT_OBA+',.touch,.keyboard,.swipe-hint,.panel.controls butto
 for(const id in SKRYT)$(id).addEventListener('load',()=>{try{const d=$(id).contentDocument,st=d.createElement('style');
   st.textContent=SKRYT[id]+'{visibility:hidden!important}';d.head.append(st)}catch{}fitSoon()});
 const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
+// Итог крупно: «ты : муха», вердикт и сколько не хватило до победы (судья, если ответил, уточняет числа).
+function itog(y,f){$('itY').textContent=y;$('itF').textContent=f;$('verdict').textContent=verdict(y,f);$('nehvat').textContent=S.sdalsya?'':f>y?t('nehvat',f-y+1):f===y?t('nichyaHint'):''}
 morgat();setLang(lang());addEventListener('resize',()=>{fitSoon();showPad();silaTexts(S.game)});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};

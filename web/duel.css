@@ -41,7 +41,15 @@ body.playing.youdone #coverYou{display:flex}
 .pad button{min-height:48px;padding:0;border-color:#5ff;background:#000c;color:#dff;font:700 20px system-ui}
 
 /* Окно итога и таблица: коротко, без прокрутки страницы. */
-dialog{border:1px solid var(--hex);background:#000;color:var(--ink);max-width:min(420px,92vw);max-height:92dvh;overflow:auto}dialog::backdrop{background:#000b}
+dialog{border:1px solid var(--hex);background:#07060df0;color:var(--ink);max-width:min(440px,94vw);max-height:92dvh;overflow:auto;box-shadow:0 0 40px #a970ff44}
+/* Итог поверх финальных досок (разбор Fable 27.11, п.2): подложка прозрачная — обе доски видны; на телефоне окно внизу. */
+dialog::backdrop{background:#0004}
+.itogScore{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.itogScore span{display:flex;flex-direction:column;align-items:center}.itogScore small{font:700 12px system-ui;letter-spacing:.1em;text-transform:uppercase}
+.itogScore b{font:900 54px/1 system-ui}.itogScore .y{color:var(--ecto)}.itogScore .f{color:var(--rose)}.itogScore i{font:900 40px/1.2 system-ui;color:var(--dust);font-style:normal}
+#verdict{text-align:center}#nehvat{margin:0 0 4px;text-align:center;color:#efff00;font-weight:700}#nehvat:empty{display:none}#detail{margin:4px 0 0;text-align:center;color:var(--dust);font-size:13px}
+/* партия окончена: стартовый экран не закрывает доски, в шапке счёт; твоё поле без шторки «минута вышла» */
+body.over .start{display:none}body.over .bar .score{display:flex}body.over .bar .what{display:block}body.over .bar .logo{display:none}
 dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{border-color:var(--hex);font-size:14px}
 #top{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}#top[hidden]{display:none}
 #topNote{margin:0 0 6px}
@@ -135,3 +143,5 @@ body.playing .start{display:none}
   .start .lbl{display:none}.card{padding:6px}.card p{display:none}.rule{font-size:12px}.play{min-height:56px;font-size:22px}
   .start .top{padding:5px 8px}.start .top ol{font-size:12px;gap:.2em}.bench,.hint{display:none}.fcard .ic{width:34px;height:34px;font-size:17px}
 }
+@media (max-aspect-ratio:1/1){dialog{margin:auto auto 8px}.itogScore b{font-size:44px}}
+@media (max-aspect-ratio:1/1){body.over .bar .what{display:none}}
