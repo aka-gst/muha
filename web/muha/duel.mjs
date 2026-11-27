@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=10';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=6';import {zapisat,otkryta} from './lichnoe.mjs?v=2';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=11';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=7';import {zapisat,otkryta} from './lichnoe.mjs?v=2';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null;
@@ -80,12 +80,12 @@ S.vyzov=VYZOV;S.zadano=VYZOV?VYZOV.zerno:null;
 function setGame(g){if(S.state==='playing')return;if(S.game!==g){S.zadano=null;S.vyzov=null} // вызов — только на его игре
   think(t('waiting'));setTimeout(showPad,0);S.game=g;S.seed=Q.has('seed')?Number(Q.get('seed'))>>>0:S.zadano??newSeed();vyzovStroka();document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
   flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');document.body.classList.remove('youdone','over');
-  $('play').disabled=false;$('play').textContent=t('play');previews();const zamok=lestnica();silaTexts(g,zamok);moiItog(g,S.sila);startTop(g,api,igraKey,S.sila)}
+  $('play').disabled=false;$('play').textContent=t('play');previews();const zamok=lestnica();silaTexts(g,zamok);moiItog(g,S.sila);startTop(g,api,topFilter,S.sila,S.den?segodnya():'')}
 async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent=t('wait');$('play').disabled=true;$('play').textContent=t('wait');
   try{await loadMB();S.fly=newMBFly(S.game,{trained:S.sila==='obuchennaya'});
     // с обученной мухой — зерно у сервера-судьи (таблица); поля перезагружаются на его зерне
     Object.assign(S,{startId:null,sud:null,sudP:null,sudErr:'',topErr:''});
-    if(S.sila==='obuchennaya'&&!Q.has('seed')){try{const st=await api('/muha/start',{igra:igraKey(),...(S.zadano!=null?{zerno:S.zadano}:{})});S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}catch(e){S.topErr=t('topDown',e.message)}}
+    if(S.sila==='obuchennaya'&&!Q.has('seed')){try{const st=await api('/muha/start',{igra:igraKey(),...(S.den?{den:true}:S.zadano!=null?{zerno:S.zadano}:{})});S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}catch(e){S.topErr=t('topDown',e.message)}}
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start()}
   catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);$('go').disabled=false;$('go').textContent=t('start');$('play').disabled=false;$('play').textContent=t('play');return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
@@ -115,6 +115,9 @@ function finish(reason){if(S.state!=='playing')return;S.state='over';document.bo
 // оба счёта; в таблицу — только победа над мухой (разница > 0), порядок по разнице «ты − муха». ?test — записи с меткой test: (п.30).
 const API=(Q.get('oblako')||'/oblako')+'/api';
 const igraKey=()=>(Q.has('test')?'test:':'')+S.game;
+// Дуэль дня («Добавить», разбор Fable 27.11): один расклад на всех до полуночи по Москве, обученная муха, своя таблица (den у записи).
+const segodnya=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
+const topFilter=()=>`igra="${igraKey()}" && den="${S.den?segodnya():''}"`;
 const track=(name,data)=>{try{window.umami&&window.umami.track(name,data)}catch{}};
 async function api(path,body,ms=6000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
   try{const r=await fetch(API+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:c.signal,cache:'no-store'});
@@ -132,7 +135,7 @@ async function showTop(){$('top').hidden=false;$('topForm').hidden=true;$('topGa
     if(j.mozhno){note(t('canWin',j.mesto));$('topForm').hidden=false}
     else note(t('cannot',j.ty,j.muha,j.mesto))}
   await loadTop()}
-async function loadTop(mine){try{const f=encodeURIComponent(`igra="${igraKey()}"`),r=await api(`/collections/poedinki_muhi/records?perPage=10&sort=-raznost,sozdano&filter=${f}`);
+async function loadTop(mine){try{const f=encodeURIComponent(topFilter()),r=await api(`/collections/poedinki_muhi/records?perPage=10&sort=-raznost,sozdano&filter=${f}`);
   $('topList').innerHTML='';for(const it of r.items){const li=document.createElement('li');li.textContent=`${it.imya_pokaza||t('noName')} · ${it.ty} : ${it.muha} · ${it.raznost>0?'+':''}${it.raznost}`;if(it.id===mine)li.className='me';$('topList').append(li)}
   if(!r.items.length){const li=document.createElement('li');li.textContent=t('empty');$('topList').append(li)}}catch(e){const li=document.createElement('li');li.textContent=t('topFail')+e.message;$('topList').replaceChildren(li)}}
 $('topForm').onsubmit=async e=>{e.preventDefault();$('topSend').disabled=true;
@@ -149,11 +152,12 @@ async function flyLine(){const el=$('flyLine');try{const d=await loadMB(),st=fly
   catch(e){el.textContent=t('flyBroken')+(e?.message||e)}}
 // Лестница (разбор Fable 27.11, п.3): ступень 1 — новорождённая; обученная заперта, пока не обыграешь новорождённую в этой игре.
 // Ссылка с ?sila=obuchennaya (вызов друга) замок обходит. Возвращает true, если обученная заперта.
-function lestnica(){const zamok=SILA_URL!=='obuchennaya'&&!otkryta(S.game),b=silaBtns().find(x=>x.dataset.s==='obuchennaya');
+function lestnica(){if(S.den)S.sila='obuchennaya';const zamok=!S.den&&SILA_URL!=='obuchennaya'&&!otkryta(S.game),b=silaBtns().find(x=>x.dataset.s==='obuchennaya');
   b.classList.toggle('zamok',zamok);b.setAttribute('aria-disabled',String(zamok));if(zamok&&S.sila==='obuchennaya')S.sila='novorozhdennaya';
   for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.sila));return zamok}
 for(const b of silaBtns())b.onclick=()=>{if(S.state==='playing')return;
   if(b.classList.contains('zamok')){$('startHint').textContent=t('zamokHint');b.classList.remove('tryas');void b.offsetWidth;b.classList.add('tryas');return}
+  if(S.den&&b.dataset.s!=='obuchennaya'){S.den=false;$('tVse').setAttribute('aria-selected','true');$('tDen').setAttribute('aria-selected','false')}
   S.sila=b.dataset.s;for(const x of silaBtns())x.setAttribute('aria-checked',String(x===b));setGame(S.game)};
 for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.sila));
 $('gLines').onclick=()=>setGame('lines');$('gTet').onclick=()=>setGame('tetcolor');
@@ -162,7 +166,8 @@ $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.y
 // Окно итога закрыто любым путём (Закрыть, Esc) → новый расклад и рабочая ИГРАТЬ (раньше висело «ЖДУ…» навсегда — разбор Fable 27.11).
 // «Ещё раз» — реванш в одно нажатие: закрыть, новый расклад и сразу старт.
 let revansh=false;
-function vyzovStroka(){const el=$('vyzovTxt');el.hidden=!S.vyzov;if(S.vyzov)el.textContent=S.vyzov.ty!=null?t('vyzovBanner',S.vyzov.ty):t('vyzovBannerBez')}
+function vyzovStroka(){const el=$('vyzovTxt');el.hidden=!S.vyzov&&!S.den;el.textContent=S.vyzov?(S.vyzov.ty!=null?t('vyzovBanner',S.vyzov.ty):t('vyzovBannerBez')):S.den?t('denBanner'):''}
+for(const [id,d] of [['tVse',false],['tDen',true]])$(id).onclick=()=>{if(S.state==='playing')return;S.den=d;$('tVse').setAttribute('aria-selected',String(!d));$('tDen').setAttribute('aria-selected',String(d));setGame(S.game)};
 // Вызвать друга: ссылка на этот расклад с твоим счётом; «Поделиться» на телефоне, иначе — в буфер обмена.
 $('drug').onclick=async()=>{const y=+$('itY').textContent,u=new URL(location.pathname,location.origin);
   for(const [k,v] of [['game',S.game],['sila',S.sila],['zerno',S.seed],['ty',y]])u.searchParams.set(k,v);if(Q.has('test'))u.searchParams.set('test','1');

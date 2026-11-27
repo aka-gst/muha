@@ -60,6 +60,8 @@ const D={
   rule:{ru:'Минута. Ты слева, муха справа. Кто больше очков — тот победил.',en:'One minute. You on the left, the fly on the right. More points wins.'},
   ruleM:{ru:'Минута. Ты сверху, муха снизу. Кто больше очков — тот победил.',en:'One minute. You on top, the fly below. More points wins.'},
   play:{ru:'ИГРАТЬ',en:'PLAY'},
+  tVse:{ru:'Всё время',en:'All time'},tDen:{ru:'Дуэль дня',en:'Duel of the day'},denZa:{ru:d=>`дуэль дня ${d.slice(8)}.${d.slice(5,7)}`,en:d=>`duel of ${d.slice(8)}.${d.slice(5,7)}`},
+  denBanner:{ru:'Дуэль дня: один расклад на всех до полуночи, обученная муха. Попади в таблицу дня!',en:'Duel of the day: one layout for everyone until midnight, trained fly. Get into today’s table!'},
   // мысли мухи (mysli.mjs): что делает выбранный ход — по её датчикам
   mBomba:{ru:n=>`веду бомбу — снесёт ${n}`,en:n=>`steering the bomb — it will blast ${n}`},mPyaterka:{ru:'собираю пятёрку — сгорит!',en:'making five — it burns!'},
   mChetvyorka:{ru:'ставлю четвёртую в ряд — ещё одна, и линия',en:'fourth in a row — one more and it’s a line'},mTroyka:{ru:'строю ряд из трёх',en:'building a row of three'},

@@ -9,10 +9,10 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=20">
+<link rel="stylesheet" href="duel.css?v=21">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=22"></script>
+<script type="module" src="muha/duel.mjs?v=23"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -51,7 +51,8 @@
   <div class="rule"><p class="vyzov" id="vyzovTxt" hidden></p><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
     <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
   <button type="button" class="play" id="play" data-t="play">ИГРАТЬ</button>
-  <aside class="top" id="startTop"><p class="lbl"><span data-t="topStart">Лучшие против мухи</span> · <span id="startTopGame"></span></p>
+  <aside class="top" id="startTop"><div class="tabsTop" role="tablist"><button type="button" role="tab" id="tVse" aria-selected="true" data-t="tVse">Всё время</button><button type="button" role="tab" id="tDen" aria-selected="false" data-t="tDen">Дуэль дня</button></div>
+    <p class="lbl"><span data-t="topStart">Лучшие против мухи</span> · <span id="startTopGame"></span></p>
     <p class="cols"><span data-t="colName">имя</span><span data-t="colScore">ты : муха</span></p>
     <ol id="startTopList"></ol><p class="bench" id="startBench"></p><p class="hint" id="startHint" data-t="topHint">Обыграй муху — впишешь имя в таблицу</p></aside>
 </section>

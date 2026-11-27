@@ -152,3 +152,6 @@ body.playing .start{display:none}
 @media (max-aspect-ratio:1/1){.fcard{padding-right:20px}.fcard h3{font-size:clamp(11px,3.3vw,15px)}.fcard .step{position:absolute;left:5px;top:5px;font-size:11px}}
 /* Вызов друга (п.5): строка на старте и кнопки в окне итога — четыре в сетке 2×2. */
 .vyzov{flex:1 0 100%;margin:0 0 4px;padding:8px 12px;border:1px dashed #efff00;color:#efff00;font-weight:700;text-align:center}.vyzov[hidden]{display:none}
+/* Таблица: всё время / дуэль дня */
+.tabsTop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.tabsTop button{min-height:44px;font-size:12px}
+.tabsTop button[aria-selected="true"]{border-color:#efff00;color:#efff00}
