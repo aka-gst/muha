@@ -178,3 +178,4 @@ body[data-rezhim="arena"] .start .f{display:none}
 @media (max-aspect-ratio:1/1) and (max-height:780px){.arenaInfo span{display:none}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.arenaInfo span{display:none}}
 body[data-rezhim="arena"] .start .rule{display:none}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.start .g .card h3{overflow-wrap:normal;hyphens:none;font-size:clamp(11px,1.5vw,15px)}}
