@@ -63,7 +63,7 @@ async function start(){
       try{const st=await api('/muha/start',{igra:igraKey(),...(S.den?{den:true}:S.zadano!=null?{zerno:S.zadano}:{})});
         S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}
       catch(e){S.topErr=t('topDown',e.message)}}
-    const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start()}
+    const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start();odinVid()}
   catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);knopkiStarta(false);return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
   S.zadano=null;S.flyVybyla=S.tyVybyl=null;povtor.nachat(S.game);document.body.classList.add('playing');
@@ -74,6 +74,10 @@ async function start(){
   S.popytka=(S.popytka||0)+1;track('muha-start',{igra:S.game,sila:S.sila,popytka:S.popytka});
   tick();
   (S.game==='lines'?hody.linesLoop:hody.tetLoop)(S.token).catch(e=>{console.warn(e);S.flyDone=true;$('note').textContent=t('stumbled')+(e?.message||e)})}
+// Линии бросают вид поля и фон на каждую партию в каждой рамке свой — у мухи ставим тот же, что выпал тебе (Fable 28.11, A).
+// Только вид (data-board-style/back-style на его body), правила и шары не трогаются.
+function odinVid(){if(S.game!=='lines')return;try{const a=$('fYou').contentDocument.body.dataset,b=$('fFly').contentDocument.body.dataset;
+  for(const k of ['boardStyle','backStyle'])if(a[k])b[k]=a[k]}catch{}}
 function scores(){
   const a=hookOf($('fYou'))?.state(),b=hookOf($('fFly'))?.state();
   return {you:S.you?S.you.score:a?.score??0,fly:b?.score??0,youOver:!!S.you||!!a?.gameOver,flyOver:S.flyDone||!!b?.gameOver}}
