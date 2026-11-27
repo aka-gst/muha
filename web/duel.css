@@ -4,31 +4,35 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 button,.nav{min-height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--ink);font:600 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button:disabled{opacity:.5;cursor:default}
 
-/* Шапка: один выход «НА САЙТ», язык, одна фраза, счёт, часы и старт. */
-.bar{display:flex;align-items:center;gap:10px;height:var(--bar);padding:6px 12px;border-bottom:1px solid var(--line)}
+/* Шапка (Сергей 27.11 «нормальный интерфейс»): до старта — выход, язык, «ТЫ против МУХИ»; в партии — по углам «НА САЙТ» и «СДАТЬСЯ»
+   одного размера, по центру ТЫ (рука, зелёный) — таймер крупно — МУХА (аватар, розовый), счёт у каждого. */
+.bar{position:relative;display:flex;align-items:center;gap:10px;height:var(--bar);padding:6px 12px;border-bottom:1px solid var(--line)}
 .bar .lang{min-width:44px;padding:0 8px;color:var(--ink);border-color:var(--hex);letter-spacing:.06em}.bar .lang:hover{box-shadow:inset 0 0 12px -6px var(--hex)}
-.bar .what{margin:0 auto 0 4px;font-size:15px;font-weight:600;line-height:1.2}
-/* Счёт — главное в шапке: крупно, подпись «ты / муха» читается. */
-.score{display:flex;flex-direction:column;align-items:center;min-width:64px;line-height:1}.score small{color:var(--ecto);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}.score b{font-size:30px;color:var(--ecto);font-variant-numeric:tabular-nums}.score.fly small,.score.fly b{color:var(--rose)}
-.clock{display:flex;align-items:center;gap:8px}.clock b{font-size:22px;min-width:52px;text-align:center;color:var(--dust);font-variant-numeric:tabular-nums}
-#go{border-color:var(--ecto);color:#eafff6;min-width:92px}
 .bar .logo{margin:0 auto 0 6px;font:900 22px/1 system-ui;letter-spacing:-.03em}.bar .logo i{font-style:normal;color:#70f27d}.bar .logo em{font-style:normal;color:#f15b70}.bar .logo span{color:var(--ink)}
-body:not(.playing) .bar .what,body:not(.playing) .bar .score,body:not(.playing) .bar .clock{display:none}body.playing .bar .logo{display:none}
+.bar .home,#go{width:112px;min-width:0;padding:0 6px}#go{margin-left:auto;border-color:var(--rose);color:#ffd0db}
+.duelHead{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:min(720px,calc(100% - 300px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(10px,2.5vw,36px)}
+.duelHead .score.you{justify-self:end}.duelHead .score.fly{justify-self:start}
+.duelHead .score{display:flex;align-items:center;gap:8px;line-height:1}.duelHead .score.fly{text-align:right}
+.duelHead img{width:calc(var(--bar) - 12px);height:calc(var(--bar) - 12px);border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.duelHead .score.you img{border-color:#42ffb099}.duelHead .score.fly img{border-color:#ff6b8a99}
+.duelHead small{display:block;font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;white-space:nowrap}
+.duelHead b{font:900 30px/1 system-ui;font-variant-numeric:tabular-nums}
+.duelHead .score.you small,.duelHead .score.you b{color:var(--ecto)}.duelHead .score.fly small,.duelHead .score.fly b{color:var(--rose)}
+#clock{font:900 34px/1 system-ui;color:#efff00;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #efff0055}
+body:not(.playing):not(.over) .duelHead,body:not(.playing) #go{display:none}body.playing .bar .logo,body.over .bar .logo,body.playing .bar .lang,body.over .bar .lang{display:none}
 
-/* Поля — его страницы целиком. Каждая рисуется в своём «родном» размере и уменьшается под ячейку (fit в duel.mjs). */
-.arena{display:grid;grid-template-columns:58fr 42fr;gap:8px;height:calc(100dvh - var(--bar));padding:8px}
-.side{display:flex;flex-direction:column;gap:6px;min-height:0}
-.slot{position:relative;min-height:0;overflow:hidden;border:1px solid var(--line)}
-.slot.you{height:100%}.side .slot.fly{flex:1 1 auto}
+/* Поля — два одинаковых: равные столбцы (телефон стоя — равные строки), один масштаб (ramki.mjs), рамки цветом сторон. */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:calc(100dvh - var(--bar));padding:8px}
+.pole{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;min-height:0;min-width:0}
+.slot{position:relative;min-height:0;overflow:hidden;border:2px solid var(--line)}
+.slot.you{border-color:#42ffb0aa;box-shadow:0 0 18px #42ffb022}.slot.fly{border-color:#ff6b8aaa;box-shadow:0 0 18px #ff6b8a22}
 .frameBox{position:absolute;inset:0}
 .frameBox iframe{position:absolute;left:0;top:0;border:0;background:#000;transform-origin:0 0}
 .slot.fly iframe{pointer-events:none}
-
-/* Какая муха играет — строка над её полем, и что она сейчас делает. */
-.flyinfo{display:flex;flex-direction:column;gap:2px}
-#flyLine{margin:0;color:#ff9db1;font-size:12.5px;line-height:1.25}#flyLine b{color:#ffd0db}
-#think{color:#d9c7ff;font-size:11px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note{margin:0;color:var(--rose);font-size:12px}.note:empty{display:none}
+/* Под каждым полем — одна строка: «твоё поле» / мысль мухи крупно. */
+.podpis{margin:0;min-height:1.35em;font:600 clamp(13px,1.9vh,17px)/1.3 system-ui;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pole.you .podpis{color:#42ffb0}.pole.fly .podpis{color:#ffc2cf}
+.note{margin:0;color:var(--rose);font-size:12px;text-align:center}.note:empty{display:none}
 
 /* Твоя минута вышла, муха доигрывает: твоё поле закрыто, чтобы ход после звонка не путал счёт. */
 .cover{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:#000;text-align:center;padding:12px}
@@ -49,7 +53,7 @@ dialog::backdrop{background:#0004}
 .itogScore b{font:900 54px/1 system-ui}.itogScore .y{color:var(--ecto)}.itogScore .f{color:var(--rose)}.itogScore i{font:900 40px/1.2 system-ui;color:var(--dust);font-style:normal}
 #verdict{text-align:center}#nehvat{margin:0 0 4px;text-align:center;color:#efff00;font-weight:700}#nehvat:empty{display:none}#detail{margin:4px 0 0;text-align:center;color:var(--dust);font-size:13px}
 /* партия окончена: стартовый экран не закрывает доски, в шапке счёт; твоё поле без шторки «минута вышла» */
-body.over .start{display:none}body.over .bar .score{display:flex}body.over .bar .what{display:block}body.over .bar .logo{display:none}
+body.over .start{display:none}
 dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{border-color:var(--hex);font-size:14px}
 #top{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}#top[hidden]{display:none}
 #topNote{margin:0 0 6px}
@@ -60,24 +64,20 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
 #topList{margin:0;padding-left:22px;font-size:13px;line-height:1.45;max-height:min(36vh,240px);overflow:auto}
 #topList li.me{color:var(--ecto)}
 
-/* Телефон стоя: твоё поле сверху, поле мухи под ним на всю ширину (друг Сергея: миниатюра 150 px не читалась). */
+/* Телефон стоя: два поля одинаковыми строками, шапка ниже. */
 @media (max-aspect-ratio:1/1){
   :root{--bar:52px}
-  .bar{gap:4px;padding:4px 6px}.bar .what{display:none}.home{margin-right:auto;padding:0 8px;font-size:12px}
-  #go{min-width:72px;padding:0 6px}.score{min-width:44px}.score b{font-size:24px}.score small{font-size:10px}.clock{gap:4px}.clock b{font-size:18px;min-width:40px}
-  .arena{display:flex;flex-direction:column;gap:4px;padding:4px 6px 6px}
-  .slot.you{flex:58 1 0;height:auto}
-  .side{flex:42 1 0;gap:2px}
-  #flyLine{font-size:11px}#think{font-size:10px}
+  .bar{gap:4px;padding:4px 6px}.bar .home,#go{width:74px;font-size:12px}
+  .duelHead{gap:8px;width:calc(100% - 170px)}.duelHead img{display:none}.duelHead b{font-size:22px}.duelHead small{font-size:9px}#clock{font-size:24px}
+  .arena{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:6px;padding:4px 6px 6px}
+  .podpis{font-size:13px}
 }
-/* Телефон лёжа: твоё поле шире, шапка ниже. */
+/* Телефон лёжа: два поля рядом, шапка ниже. */
 @media (min-aspect-ratio:1/1) and (max-height:520px){
-  :root{--bar:48px}.bar{padding:2px 8px}.bar .what{font-size:12px}
-  .arena{grid-template-columns:62fr 38fr;gap:6px;padding:4px}
-  #flyLine{font-size:10.5px}#think{display:none}
-
+  :root{--bar:48px}.bar{padding:2px 8px}.bar .home,#go{width:92px}
+  .duelHead img{width:34px;height:34px}.duelHead b{font-size:22px}#clock{font-size:24px}
+  .arena{gap:6px;padding:4px}.podpis{font-size:12px}
 }
-
 /* ── Стартовый экран «Арена» (вариант A, Сергей 23.11). Неон и конфеты, как в играх; карточки растут на свободную высоту. ── */
 body:not(.playing){background:repeating-linear-gradient(0deg,#87ffd50c 0 1px,transparent 1px 4px),radial-gradient(120% 80% at 50% 0,#1a1030,#07060d 55%,#020205)}
 .start{position:fixed;left:0;right:0;top:var(--bar);bottom:0;z-index:6;display:grid;gap:12px;padding:12px 16px;
@@ -143,8 +143,7 @@ body.playing .start{display:none}
   .start .lbl{display:none}.card{padding:6px}.card p{display:none}.rule{font-size:12px}.play{min-height:56px;font-size:22px}
   .start .top{padding:5px 8px}.start .top ol{font-size:12px;gap:.2em}.bench,.hint{display:none}.fcard .ic{width:34px;height:34px;font-size:17px}
 }
-@media (max-aspect-ratio:1/1){dialog{margin:58px auto auto}.itogScore b{font-size:44px}}
-@media (max-aspect-ratio:1/1){body.over .bar .what{display:none}}
+@media (max-aspect-ratio:1/1){dialog{margin:auto auto 6px}.itogScore b{font-size:44px}}
 /* Лестница мух (п.3): номер ступени; запертая обученная — приглушена, при нажатии вздрагивает. */
 .step{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:#efff00;color:#040006;font-size:.72em;vertical-align:.15em}
 .card.zamok{opacity:.55;filter:saturate(.4)}.card.zamok .step{background:#5d5670}
@@ -179,3 +178,41 @@ body[data-rezhim="arena"] .start .f{display:none}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.arenaInfo span{display:none}}
 body[data-rezhim="arena"] .start .rule{display:none}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.start .g .card h3{overflow-wrap:normal;hyphens:none;font-size:clamp(11px,1.5vw,15px)}}
+
+/* Окно итога — полоса под полями, не поверх них (Рот 27.11, «и это»): поля после партии ужимаются по высоте и видны целиком;
+   слева счёт и вердикт, справа главная «Ещё раз» крупно, «Вызвать друга» и «Повтор» — второстепенные, «Тот же расклад»/«Закрыть» — ссылками. */
+:root{--itog:176px}
+body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
+#end{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;height:var(--itog);max-height:none;padding:10px 16px;border:0;border-top:2px solid var(--hex);
+  display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center;overflow:hidden}
+#end[open]{display:grid}#end::backdrop{background:transparent}
+#end .itogL{min-width:0}#end .itogScore{justify-content:flex-start;margin:0}#end .itogScore b{font-size:44px}
+#end #verdict,#end #nehvat,#end #detail{text-align:left;margin:2px 0}#end #verdict{font-size:20px}
+.glavnaya{display:flex;width:100%;min-height:56px;border:0;border-radius:10px;background:linear-gradient(135deg,#efff00,#4dff00 56%,#00ffe1);
+  color:#040006;font:900 22px/1 system-ui;letter-spacing:.08em;box-shadow:0 0 22px #7dff0077}
+#itogKnopki .row{grid-template-columns:1fr 1fr;margin-top:8px}#itogKnopki[hidden]{display:none}
+.melko{display:flex;justify-content:center;gap:20px;margin:2px 0 0}
+.ssylka{min-height:44px;padding:0 8px;border:0;background:none;color:var(--dust);text-decoration:underline;font:600 13px system-ui}
+#end #top,#end .povtor{grid-column:1/-1}
+/* таблица и повтор раскрывают полосу во весь экран поверх полей — это уже отдельный взгляд, не итог партии */
+@media (max-aspect-ratio:1/1){:root{--itog:272px}#end{grid-template-columns:1fr;gap:4px;padding:6px 10px}
+  #end .itogScore{justify-content:center}#end #verdict,#end #nehvat,#end #detail{text-align:center}#end .itogScore b{font-size:34px}#end #verdict{font-size:17px}
+  .glavnaya{min-height:52px;font-size:20px}#itogKnopki .row{margin-top:6px}.melko{margin:0}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){:root{--itog:150px}#end .itogScore b{font-size:30px}#end #verdict{font-size:16px}#nehvat,#detail{font-size:12px}
+  .glavnaya{min-height:48px;font-size:18px}#itogKnopki .row{margin-top:4px}.melko{display:none}}
+
+/* В повторе главная «Ещё раз» остаётся (Рот 27.11, п.16), второстепенные прячутся; холст повтора влезает в экран без прокрутки (п.7ф). */
+#itogKnopki.povtorRezhim .row,#itogKnopki.povtorRezhim .melko{display:none}
+/* Повтор и таблица победы — окно на всё место под шапкой; холст повтора занимает остаток по высоте, прокрутки нет (п.7ф). */
+#end.vysokiy{top:var(--bar);height:auto;grid-template-columns:1fr;grid-template-rows:auto auto auto minmax(0,1fr);align-items:stretch;gap:6px;border:1px solid var(--hex)}
+#end.vysokiy .itogScore b{font-size:34px}
+.povtor{display:flex;flex-direction:column;gap:6px;min-height:0}
+.povtor canvas{display:block;width:min(100%,calc(100dvh - var(--bar) - 110px));height:auto;aspect-ratio:1;margin:0 auto;border:1px solid var(--line)}
+@media (max-aspect-ratio:1/1){.povtor canvas{width:min(100%,calc(100dvh - var(--bar) - 300px))}}
+.povtor .row{margin-top:0}
+@media (min-width:900px),(min-aspect-ratio:1/1) and (max-height:520px){#end.vysokiy{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #end.vysokiy .itogL{grid-column:1;grid-row:1}#end.vysokiy #itogKnopki{grid-column:1;grid-row:2}#end.vysokiy #top{grid-column:1;grid-row:3;overflow:hidden}
+  #end.vysokiy .povtor{grid-column:2;grid-row:1/4}}
+#end.vysokiy{grid-template-rows:auto auto auto auto;align-content:start}
+@media (min-width:900px),(min-aspect-ratio:1/1) and (max-height:520px){#end.vysokiy{grid-template-rows:auto auto 1fr}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#end.vysokiy .melko,#end.vysokiy #itogKnopki .row{display:none}.povtor canvas{width:min(100%,calc(100dvh - var(--bar) - 80px))}}

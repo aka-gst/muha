@@ -2,13 +2,13 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS).
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=14';
+import {loadMB,newMBFly} from './mb-ui.mjs?v=6';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=15';
 import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=8';
 import {zapisat,otkryta} from './lichnoe.mjs?v=2';
-import * as ramki from './ramki.mjs?v=1';
+import * as ramki from './ramki.mjs?v=3';
 import * as hody from './hody.mjs?v=1';
-import * as tab from './tablitsa.mjs?v=1';
+import * as tab from './tablitsa.mjs?v=3';
 import * as povtor from './povtor.mjs?v=1';
 const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=tab;
 
@@ -64,7 +64,7 @@ async function start(){
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start()}
   catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);knopkiStarta(false);return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
-  S.zadano=null;povtor.nachat(S.game);document.body.classList.add('playing');
+  S.zadano=null;S.flyVybyla=S.tyVybyl=null;povtor.nachat(S.game);document.body.classList.add('playing');
   Object.assign(S,{state:'playing',t0:performance.now(),moves:0,flyMs:[],you:null,flyDone:false,token:S.token+1});
   $('go').disabled=false;$('go').textContent=t('giveUp');
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=true;
@@ -84,7 +84,10 @@ async function youDone(){
 function tick(){
   if(S.state!=='playing')return;podpravit();
   const s=scores(),left=Math.max(0,MATCH_MS-(performance.now()-S.t0)),sec=Math.ceil(left/1000);
-  povtor.snimok(hookOf($('fYou'))?.state(),hookOf($('fFly'))?.state(),s.you,s.fly);
+  const ys=hookOf($('fYou'))?.state(),fs=hookOf($('fFly'))?.state();povtor.snimok(ys,fs,s.you,s.fly);
+  // доска забита раньше минуты — так и сказать, а не экраном его игры
+  if(fs?.gameOver&&!S.flyVybyla){S.flyVybyla=$('clock').textContent;$('think').textContent=t('muhaVybyla',S.flyVybyla)}
+  if(ys?.gameOver&&!S.tyVybyl)S.tyVybyl=$('clock').textContent;
   $('sYou').textContent=s.you;$('sFly').textContent=s.fly;$('clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
   if((left<=0||s.youOver)&&!S.you)youDone();
   if(S.you&&S.you.log&&s.flyOver)return finish(left<=0?'time':'both');
@@ -92,17 +95,18 @@ function tick(){
 function finish(reason){
   if(S.state!=='playing')return;S.state='over';document.body.classList.remove('playing');clearTimeout(S.timer);
   const s=scores();$('sYou').textContent=s.you;$('sFly').textContent=s.fly;
-  povtor.snimok(hookOf($('fYou'))?.state(),hookOf($('fFly'))?.state(),s.you,s.fly);$('povtorBox').hidden=true;$('itogKnopki').hidden=false;
+  povtor.snimok(hookOf($('fYou'))?.state(),hookOf($('fFly'))?.state(),s.you,s.fly);$('povtorBox').hidden=true;$('itogKnopki').classList.remove('povtorRezhim');
   $('povtorBtn').hidden=!povtor.estPovtor();
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=false;$('go').textContent=t('start');
   const ms=S.flyMs.slice().sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:0;
   S.sdalsya=reason==='quit';const bylaZaperta=!otkryta(S.game);
   S.lich=zapisat(S.game,S.sila,s.you,s.fly);S.otkryla=bylaZaperta&&otkryta(S.game);
-  itog(s.you,s.fly);document.body.classList.remove('youdone');document.body.classList.add('over');
-  $('detail').textContent=t(reason==='time'?'rTime':reason==='quit'?'rQuit':'rBoth');
+  itog(s.you,s.fly);document.body.classList.remove('youdone');document.body.classList.add('over');$('end').classList.remove('vysokiy');
+  $('think').textContent=S.flyVybyla?t('muhaVybyla',S.flyVybyla):'';
+  $('detail').textContent=[t(reason==='time'?'rTime':reason==='quit'?'rQuit':'rBoth'),S.tyVybyl&&t('tyVybyl',S.tyVybyl),S.flyVybyla&&t('muhaVybyla',S.flyVybyla)].filter(Boolean).join(' · ');
   window.__duelReport={reason,...s,flyMoves:S.moves,thinkMedianMs:med,seed:S.seed,sila:S.sila,game:S.game,youLog:S.you?.log||[],
     flyLog:hookOf($('fFly'))?.log?.()||[],flyPieces:hookOf($('fFly'))?.state?.().pieces??null};
-  $('end').showModal();
+  $('end').showModal();fitSoon(); // поля ужались под полосу итога — подогнать
   track('muha-itog',{igra:S.game,sila:S.sila,ty:s.you,muha:s.fly,itog:s.you>s.fly?'pobeda':s.you===s.fly?'nichya':'porazhenie'});
   if(reason!=='quit')tab.showTop();else $('top').hidden=true}
 
@@ -111,8 +115,8 @@ const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
 // Итог крупно: «ты : муха», вердикт и сколько не хватило до победы (судья, если ответил, уточняет числа).
 function itog(y,f){
   $('itY').textContent=y;$('itF').textContent=f;$('verdict').textContent=verdict(y,f);
-  let s=S.sdalsya?'':f>y?t('nehvat',f-y+1):f===y?t('nichyaHint'):S.lich?.rekord?t('noviyRekord',y-f):S.lich?.streak>1?t('seriya',S.lich.streak):'';
-  if(f>y&&S.lich?.rekord)s+=' · '+t('noviyRekord',y-f);
+  let s=S.sdalsya||f>y?'':f===y?t('nichyaHint'):S.lich?.rekord?t('noviyRekord',y-f):S.lich?.streak>1?t('seriya',S.lich.streak):'';
+  if(f>y&&S.lich?.rekord)s=t('noviyRekord',y-f);
   if(S.otkryla)s=t('otkryla');
   if(S.vyzov&&S.vyzov.ty!=null)s=t(y>S.vyzov.ty?'drugPobit':y===S.vyzov.ty?'drugRavno':'drugNe',y,S.vyzov.ty);
   $('nehvat').textContent=s}
@@ -122,7 +126,7 @@ let revansh=false;
 $('end').addEventListener('close',()=>{
   if(S.state!=='over')return;S.vyzov=null;$('drug').textContent=t('drug');
   if(S.otkryla){S.otkryla=false;S.sila='obuchennaya'}
-  setGame(S.game);if(revansh){revansh=false;start()}});
+  setGame(S.game);fitSoon();if(revansh){revansh=false;start()}});
 $('again').onclick=()=>{revansh=true;$('end').close()};$('close').onclick=()=>$('end').close();
 $('tot').onclick=()=>{S.zadano=S.seed;revansh=true;$('end').close()};
 // Повтор и шаринг (разбор Fable 27.11): минута за 10 с на холсте; ролик (webm) и картинка итога (png) — файлом:
@@ -131,8 +135,8 @@ async function otdat(blob,imya){
   const file=new File([blob],imya,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],title:document.title,text:t('drugTekst',+$('itY').textContent)});return}}catch{}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=imya;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('povtorBtn').onclick=async()=>{$('itogKnopki').hidden=true;$('povtorBox').hidden=false;track('muha-povtor',{igra:S.game});await povtor.igrat($('povtorCv'))};
-$('povtorZakr').onclick=()=>{$('povtorBox').hidden=true;$('itogKnopki').hidden=false};
+$('povtorBtn').onclick=async()=>{$('itogKnopki').classList.add('povtorRezhim');$('povtorBox').hidden=false;$('end').classList.add('vysokiy');track('muha-povtor',{igra:S.game});await povtor.igrat($('povtorCv'))};
+$('povtorZakr').onclick=()=>{$('povtorBox').hidden=true;$('itogKnopki').classList.remove('povtorRezhim');$('end').classList.toggle('vysokiy',!$('top').hidden)};
 $('povtorRolik').onclick=async()=>{const b=$('povtorRolik');b.disabled=true;b.textContent=t('pishu');
   try{const v=await povtor.igrat($('povtorCv'),{zapis:true});if(v)await otdat(v,'muha-povtor.webm');b.textContent=v?t('sohrRolik'):t('netZapisi')}finally{b.disabled=false}};
 $('povtorKart').onclick=async()=>{const b=await povtor.kartinka($('povtorCv'));if(b)await otdat(b,'muha-itog.png')};
@@ -147,11 +151,8 @@ $('drug').onclick=async()=>{
 
 // ── стартовый экран: муха, лестница, вызов, дуэль дня ──
 function silaBtns(){return [...document.querySelectorAll('.sila button')]}
-// Сила мухи: строка над её полем — из её же мозга (сколько партий училась, медиана очков за минуту по замеру).
-async function flyLine(){
-  const el=$('flyLine');
-  try{await loadMB();const st=flyStrength(S.game,S.sila);el.innerHTML=st.trainGames?t('flyTrained',st.trainGames,st.median):t('flyNewborn',st.median)}
-  catch(e){el.textContent=t('flyBroken')+(e?.message||e)}}
+// Какая муха играет — подпись под её счётом в шапке (сила — на карточке старта).
+function flyLine(){$('flyLbl').textContent=t(S.sila==='obuchennaya'?'flyLblO':'flyLblN')}
 // Лестница (разбор Fable 27.11, п.3): ступень 1 — новорождённая; обученная заперта, пока не обыграешь новорождённую в этой игре.
 // Ссылка с ?sila=obuchennaya (вызов друга) и дуэль дня замок обходят. Возвращает true, если обученная заперта.
 function lestnica(){

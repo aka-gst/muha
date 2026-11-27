@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=26">
+<link rel="stylesheet" href="duel.css?v=32">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=28"></script>
+<script type="module" src="muha/duel.mjs?v=31"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -28,10 +28,13 @@
   <a class="nav home" id="home" href="/" data-t="home">НА САЙТ</a>
   <button type="button" class="nav lang" id="lang" data-t="langBtn" data-t-aria="langAria">EN</button>
   <p class="logo"><i data-t="vsYou">ТЫ</i> <span data-t="vsAgainst">против</span> <em data-t="vsFlyG">МУХИ</em></p>
-  <p class="what" data-t="what">Слева играешь ты, справа — мозг мухи. Минута. Кто больше.</p>
-  <div class="score"><small data-t="you">ты</small><b id="sYou">0</b></div>
-  <div class="clock"><b id="clock">1:00</b><button type="button" id="go" data-t="start">СТАРТ</button></div>
-  <div class="score fly"><small data-t="fly">муха</small><b id="sFly">0</b></div>
+  <!-- Шапка партии (Сергей 27.11 «нормальный интерфейс»): ТЫ — таймер — МУХА, как на старте; выходы по углам, одного размера -->
+  <div class="duelHead">
+    <div class="score you"><img src="art/igrok-avatar.png?v=1" alt="" width="256" height="256"><span><small data-t="you">ты</small><b id="sYou">0</b></span></div>
+    <b id="clock">1:00</b>
+    <div class="score fly"><span><small id="flyLbl" data-t="fly">муха</small><b id="sFly">0</b></span><img src="art/muha-avatar.png?v=2" alt="" width="256" height="256"></div>
+  </div>
+  <button type="button" class="nav" id="go" data-t="start">СТАРТ</button>
 </header>
 <!-- Стартовый экран «Арена» (Сергей 23.11 выбрал вариант A): кто против кого → во что → какая муха → ИГРАТЬ; справа живая таблица.
      Виден, пока партия не идёт; во время партии — поля (main.arena), как в v6. -->
@@ -68,27 +71,27 @@
     <ol id="startTopList"></ol><p class="bench" id="startBench"></p><p class="hint" id="startHint" data-t="topHint">Обыграй муху — впишешь имя в таблицу</p></aside>
 </section>
 <main class="arena">
-  <section class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div>
+  <section class="pole you"><div class="slot you"><div class="frameBox"><iframe id="fYou" title="Твоя партия" allow="autoplay"></iframe></div>
     <!-- Твоя минута вышла, муха доигрывает: поле закрыто, чтобы ход после звонка не путал счёт. -->
     <div class="cover" id="coverYou">
       <div class="timeup" id="timeup"><b data-t="timeUp">Твоя минута вышла</b><span data-t="timeUpHint"></span></div>
     </div>
     <!-- Тетколор на низком экране лёжа: у его игры в этой раскладке нет экранных стрелок — даём свои, они жмут его же клавиши. -->
     <div class="pad" id="pad" hidden><button type="button" data-k="left" data-t-aria="padLeft">◀</button><button type="button" data-k="cycle" data-t-aria="padCycle">⟳</button><button type="button" data-k="right" data-t-aria="padRight">▶</button><button type="button" data-k="drop" data-t-aria="padDrop">⤓</button></div>
-  </section>
-  <section class="side">
-    <!-- Какая муха играет: сила из данных её мозга (замер за минуту). Над полем, не поверх его логотипа. -->
-    <div class="flyinfo"><p id="flyLine">Муха</p><span id="think"></span></div>
-    <div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
-    <p class="note" id="note"></p>
-  </section>
+  </div>
+    <p class="podpis" data-t="tvoePole">твоё поле</p></section>
+  <section class="pole fly"><div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
+    <!-- мысль мухи — одна строка крупно под её полем -->
+    <p class="podpis" id="think"></p><p class="note" id="note"></p></section>
 </main>
-<dialog id="end"><div class="itogScore" aria-hidden="true"><span class="y"><small data-t="you">ты</small><b id="itY">0</b></span><i>:</i><span class="f"><small data-t="fly">муха</small><b id="itF">0</b></span></div>
-  <h2 id="verdict"></h2><p id="nehvat"></p><p id="detail"></p>
+<dialog id="end"><div class="itogL"><div class="itogScore" aria-hidden="true"><span class="y"><small data-t="you">ты</small><b id="itY">0</b></span><i>:</i><span class="f"><small data-t="fly">муха</small><b id="itF">0</b></span></div>
+  <h2 id="verdict"></h2><p id="nehvat"></p><p id="detail"></p></div>
   <!-- Таблица поединка: облако игр, сервер-судья. В таблицу — только победа над мухой; порядок по разнице «ты − муха». -->
-  <section id="top" hidden><p id="topNote"></p>
+  <div id="itogKnopki"><button type="button" id="again" class="glavnaya" data-t="again">Ещё раз</button>
+    <div class="row"><button type="button" id="drug" data-t="drug">Вызвать друга</button><button type="button" id="povtorBtn" data-t="povtor">▶ Повтор</button></div>
+    <p class="melko"><button type="button" id="tot" class="ssylka" data-t="tot">Тот же расклад</button><button type="button" id="close" class="ssylka" data-t="close">Закрыть</button></p></div>  <section id="top" hidden><p id="topNote"></p>
     <form id="topForm" hidden><input id="topName" maxlength="16" autocomplete="nickname" placeholder="имя для таблицы" data-t-ph="namePh" aria-label="Имя для таблицы"><button type="submit" id="topSend" data-t="toTop">В ТОП</button></form>
     <h3><span data-t="top10">Топ-10</span> · <span id="topGame"></span></h3><ol id="topList"></ol></section><div class="povtor" id="povtorBox" hidden><canvas id="povtorCv" width="1080" height="1080"></canvas><div class="row r3"><button type="button" id="povtorRolik" data-t="sohrRolik">Сохранить ролик</button><button type="button" id="povtorKart" data-t="kartinka">Картинка итога</button><button type="button" id="povtorZakr" data-t="nazad">Назад</button></div></div>
-  <div class="row r3" id="itogKnopki"><button type="button" id="povtorBtn" data-t="povtor">▶ Повтор</button><button type="button" id="drug" data-t="drug">Вызвать друга</button><button type="button" id="tot" data-t="tot">Тот же расклад</button><button type="button" id="again" data-t="again">Ещё раз</button><button type="button" id="close" data-t="close">Закрыть</button></div></dialog>
+</dialog>
 </body>
 </html>

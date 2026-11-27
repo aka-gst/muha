@@ -6,8 +6,9 @@ let S;const $=id=>document.getElementById(id);
 export function svyazat(state){S=state}
 
 const VID={
-  lines:{razmery:[[390,700],[640,560],[860,780]],doska:'#board',chast:['#board','.sidebar-top .meter','.sidebar-top .preview']},
-  tetcolor:{razmery:[[390,780],[960,560],[880,800]],doska:'.well',pole:6,chast:['.well','.panel.stats','.panel.controls .eyebrow','.panel.controls .preview']}};
+  lines:{razmery:[[390,700],[640,560],[860,780]],doska:'#board',chast:['#board','.sidebar-top .preview']},
+  tetcolor:{razmery:[[390,780],[960,560],[880,800]],doska:'.well',pole:6,chast:['.well','.panel.controls .eyebrow','.panel.controls .preview']}};
+// Счёт — один, в шапке поединка: свой счёт игр (СЧЁТ, УРОВЕНЬ) в рамках спрятан и в часть не входит; «следующие» остаются.
 const NIZKO_LEZHA='(min-aspect-ratio:1/1) and (max-height:520px)';
 const nuzhnyStrelki=()=>S.game==='tetcolor'&&matchMedia('(pointer:coarse)').matches&&!matchMedia(NIZKO_LEZHA).matches;
 const frameReady=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,40))));
@@ -29,26 +30,31 @@ function chastOf(f,vw,vh){
     return {l,t,w:r-l,h:b-t,doska:bd.getBoundingClientRect().width,celikom,strelki}
   }catch{return null}}
 
-async function fit(f){f.dataset.fitting='1';try{await fitInner(f)}finally{delete f.dataset.fitting}}
-async function fitInner(f){
-  const tok=f.dataset.fitTok=String(+(f.dataset.fitTok||0)+1),box=f.parentElement.getBoundingClientRect(),W=box.width-4,H=box.height-4;
-  if(W<10||H<10)return;
-  let best=null;
-  for(const [vw,vh] of VID[S.game].razmery){
-    f.style.width=vw+'px';f.style.height=vh+'px';await frameReady();if(f.dataset.fitTok!==tok)return;
-    const c=chastOf(f,vw,vh);if(!c||!c.celikom)continue;
-    // твоё поле на сенсорном экране: размер годится, только если в нём видны его стрелки (лёжа на низком экране — наши, #pad)
-    if(f.id==='fYou'&&nuzhnyStrelki()&&!c.strelki)continue;
-    const k=Math.min(W/c.w,H/c.h,3),pusto=Math.max(0,H-c.h*k)/H,cand={vw,vh,c,k,doska:c.doska*k,pusto};
-    // крупнее доска; при равенстве (±5%) — меньше пустоты сверху-снизу
-    if(!best||cand.doska>best.doska*1.05||(cand.doska>best.doska*.95&&cand.pusto<best.pusto))best=cand}
-  if(!best){const [vw,vh]=VID[S.game].razmery.at(-1),k=Math.min(W/vw,H/vh);best={vw,vh,k,c:{l:0,t:0,w:vw,h:vh}}}
-  const {vw,vh,c}=best;
-  f.style.width=vw+'px';f.style.height=vh+'px';f.style.left='0px';f.style.top='0px';f.dataset.razmer=vw+'x'+vh;navesti(f,c)}
-
+// Подгонка обоих полей вместе (Сергей 27.11: «два одинаковых поля»): один размер страницы на оба — тот, где меньший
+// из двух стаканов на экране крупнее; затем общий масштаб — меньший из двух.
+async function fitOba(){
+  const ff=[$('fYou'),$('fFly')];for(const f of ff)f.dataset.fitting='1';
+  const tok=String(+(ff[0].dataset.fitTok||0)+1);ff[0].dataset.fitTok=tok;
+  try{
+    const boxes=ff.map(f=>f.parentElement.getBoundingClientRect()),WH=boxes.map(b=>[b.width-4,b.height-4]);
+    if(WH.some(([W,H])=>W<10||H<10))return;
+    let best=null;
+    for(const [vw,vh] of VID[S.game].razmery){
+      for(const f of ff){f.style.width=vw+'px';f.style.height=vh+'px'}await frameReady();if(ff[0].dataset.fitTok!==tok)return;
+      const cs=ff.map(f=>chastOf(f,vw,vh));if(cs.some(c=>!c||!c.celikom))continue;
+      // твоё поле на сенсорном экране: размер годится, только если в нём видны его стрелки (лёжа на низком экране — наши, #pad)
+      if(nuzhnyStrelki()&&!cs[0].strelki)continue;
+      const ks=cs.map((c,i)=>Math.min(WH[i][0]/c.w,WH[i][1]/c.h,3)),k=Math.min(...ks),doska=Math.min(...cs.map(c=>c.doska))*k;
+      if(!best||doska>best.doska*1.02)best={vw,vh,cs,k,doska}}
+    if(!best){const [vw,vh]=VID[S.game].razmery.at(-1);best={vw,vh,k:Math.min(...WH.map(([W,H])=>Math.min(W/vw,H/vh))),cs:ff.map(()=>({l:0,t:0,w:vw,h:vh}))}}
+    kObsh=best.k;
+    ff.forEach((f,i)=>{f.style.width=best.vw+'px';f.style.height=best.vh+'px';f.style.left='0px';f.style.top='0px';f.dataset.razmer=best.vw+'x'+best.vh;navesti(f,best.cs[i])})
+  }finally{for(const f of ff)delete f.dataset.fitting}}
 // Навести ячейку на часть страницы; во время партии — заново, если его раскладка сдвинулась (перевод, «УРОВЕНЬ 3!»).
+// Оба поля — один масштаб (Сергей 27.11: «два одинаковых поля»): после подгонки обоих берётся меньший.
+let kObsh=3;
 function navesti(f,c){
-  const box=f.parentElement.getBoundingClientRect(),W=box.width-4,H=box.height-4,k=Math.min(W/c.w,H/c.h,3);
+  const box=f.parentElement.getBoundingClientRect(),W=box.width-4,H=box.height-4,k=Math.min(W/c.w,H/c.h,kObsh);
   f.style.transform=`translate(${2+(W-c.w*k)/2-c.l*k}px,${2+(H-c.h*k)/2-c.t*k}px) scale(${k})`;
   f.dataset.scale=k.toFixed(3);f.dataset.chast=[c.l,c.t,c.w,c.h].map(Math.round).join()}
 export function podpravit(){
@@ -57,14 +63,15 @@ export function podpravit(){
     const c=chastOf(f,vw,vh);if(!c)continue;
     if(!c.celikom){f.dataset.vylez=String(+(f.dataset.vylez||0)+1);if(+f.dataset.vylez>=3){f.dataset.vylez='0';fitSoon()}continue}
     f.dataset.vylez='0';if([c.l,c.t,c.w,c.h].map(Math.round).join()!==f.dataset.chast)navesti(f,c)}}
-export function fitFly(){return Promise.all([fit($('fYou')),fit($('fFly'))])}
+export function fitFly(){return fitOba()}
 let fitT=0;export const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(fitFly,150)};
 
 // В рамке мухи её кнопки не нажимаются (рамка не кликается) — и не рисуются: Тестер 21.11 «нарисованы её кнопки и ПАУЗА».
 // В твоей рамке — то же для его меню (Сергей 23.11 «Да, прячь»): НОВАЯ ИГРА, ЗВУК, МУЗЫКА, ОТКАТ, КАК ИГРАТЬ, ПАУЗА, ⇄.
 // Стрелки Тетколора (.touch) остаются: без них на телефоне не сыграть. Правило кладёт страница поединка внутрь рамки (п.15).
-const SKRYT_OBA='.brand,#message,.records,.sidebar-bottom,.sidebar-top .meter:nth-child(2),.topline,.global-scores,'+
-  '.panel.stats p.eyebrow:nth-of-type(n+3),.panel.stats strong:nth-of-type(n+3)';
+// Экраны конца и паузы игр в поединке не нужны: их заменяет наш итог (Сергей 27.11, «и это»).
+const SKRYT_OBA='.brand,#message,.records,.sidebar-bottom,.sidebar-top .meter,.topline,.global-scores,.panel.stats,'+
+  '.overlay,.game-over,.over-art,.pause-screen';
 const SKRYT={fFly:SKRYT_OBA+',.touch,.keyboard,.swipe-hint,.panel.controls button,.music,.sidebar-bottom .action',
   fYou:SKRYT_OBA+',.action,.panel.controls button,.music,.swap-keys,.sidebar-bottom .action'};
 export function pryatatKnopki(){

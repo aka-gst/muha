@@ -1,7 +1,7 @@
 // Таблица поединка: облако игр (п.30б). Сервер — судья: выдал зерно, принимает журнал ходов и сам считает оба счёта;
 // в таблицу — только победа над мухой (разница > 0), порядок по разнице «ты − муха». ?test — записи с меткой test: (п.30).
 // Дуэль дня (разбор Fable 27.11): один расклад на всех до полуночи по Москве, своя таблица (den у записи).
-import {t} from './i18n.mjs?v=14';
+import {t} from './i18n.mjs?v=15';
 let S,itog;const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
 export function svyazat(state,itogFn){S=state;itog=itogFn}
 const API=(Q.get('oblako')||'/oblako')+'/api';
@@ -23,13 +23,15 @@ export async function api(path,body,ms=6000){
 export async function showTop(){
   $('top').hidden=false;$('topForm').hidden=true;$('topGame').textContent=t(S.game);$('topList').innerHTML='';
   const note=x=>{$('topNote').textContent=x};
-  if(S.sila!=='obuchennaya'){note(t('topNewborn'));return loadTop()}
-  if(!S.startId){note(t('topOff')+(S.topErr||t('topNA')));return loadTop()}
-  note(t('judging'));try{await S.sudP}catch{}
+  if(S.sila!=='obuchennaya'){$('top').hidden=true;return} // тренировка не в зачёте — таблица в итоге только шум
+  if(!S.startId){$('top').hidden=true;if(S.topErr)$('detail').textContent+=' · '+t('topOff')+S.topErr;return}
+  // ждём судью; таблицу раскрываем только при победе (в зачёт) — после проигрыша она шум (Рот 27.11)
+  $('top').hidden=true;try{await S.sudP}catch{}
   const j=S.sud;
-  if(!j)note(t('rejected')+(S.sudErr||t('noAnswer')));
-  else{itog(j.ty,j.muha);$('sYou').textContent=j.ty;$('sFly').textContent=j.muha;
-    if(j.mozhno){note(t('canWin',j.mesto));$('topForm').hidden=false}else note(t('cannot',j.ty,j.muha,j.mesto))}
+  if(!j){$('detail').textContent+=' · '+t('rejected')+(S.sudErr||t('noAnswer'));return}
+  itog(j.ty,j.muha);$('sYou').textContent=j.ty;$('sFly').textContent=j.muha;
+  if(!j.mozhno)return;
+  $('top').hidden=false;$('end').classList.add('vysokiy');note(t('canWin',j.mesto));$('topForm').hidden=false;
   await loadTop()}
 async function loadTop(mine){
   const li=(txt,cls)=>{const e=document.createElement('li');e.textContent=txt;if(cls)e.className=cls;return e};
