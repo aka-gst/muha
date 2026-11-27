@@ -1,6 +1,6 @@
 // Стартовый экран «Арена» (вариант A, Сергей 23.11): превью игр, подписи силы мух под выбранную игру, живая таблица.
 // Выбор и запуск — в duel.mjs (те же id: gLines/gTet, .sila button[data-s], #play); здесь только наполнение.
-import {t} from './i18n.mjs?v=8';import {lichnoe} from './lichnoe.mjs?v=2';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
+import {t} from './i18n.mjs?v=9';import {lichnoe} from './lichnoe.mjs?v=2';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
 const $=id=>document.getElementById(id);
 
 // Превью полей: Линии — его конфетами (/lines/art), Тетколор — его цветами стакана.

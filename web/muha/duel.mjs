@@ -2,7 +2,7 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS):
 // читает доску через крючок его игры, оценивает каждый законный ход и делает его тем же путём, что и игрок —
 // в Линиях тапом (его анимация пути и сгорания), в Тетколоре клавишами ⟳ ◀ ▶ и броском, пока идёт его гравитация.
-import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=8';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=6';import {zapisat,otkryta} from './lichnoe.mjs?v=2';
+import {loadMB,newMBFly,flyStrength} from './mb-ui.mjs?v=6';import {t,lang,setLang,applyStatic,frameEnglish} from './i18n.mjs?v=9';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=1';import {canPlace} from './tet-sim.mjs';import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=6';import {zapisat,otkryta} from './lichnoe.mjs?v=2';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,KEY_MS=110,LINES_PAUSE_MS=350;
 const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null;
@@ -73,18 +73,23 @@ function showSafe(st,d){const p=st.piece,board=st.board,level=Math.floor(st.piec
 function flyThinks(x){if(S.you&&!S.flyDone)x=t('finishing',FLY_MOVES[S.game]-S.moves);think(x)}
 // ── матч ──
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]%4000000000;
-function setGame(g){if(S.state==='playing')return;think(t('waiting'));setTimeout(showPad,0);S.game=g;S.seed=Q.has('seed')?Number(Q.get('seed'))>>>0:newSeed();document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
+// Вызов друга (разбор Fable 27.11, п.5): ?zerno=…&ty=… — тот же расклад и счёт того, кто вызвал. Первая партия — на этом раскладе.
+// «Тот же расклад» в окне итога — реванш на своём зерне. S.zadano — зерно следующего старта (сервер даёт его, если оно в пуле).
+const VYZOV=(()=>{const z=Number(Q.get('zerno')),ty=Number(Q.get('ty'));return Q.has('zerno')&&Number.isInteger(z)&&z>=0?{zerno:z,ty:Number.isFinite(ty)?ty:null}:null})();
+S.vyzov=VYZOV;S.zadano=VYZOV?VYZOV.zerno:null;
+function setGame(g){if(S.state==='playing')return;if(S.game!==g){S.zadano=null;S.vyzov=null} // вызов — только на его игре
+  think(t('waiting'));setTimeout(showPad,0);S.game=g;S.seed=Q.has('seed')?Number(Q.get('seed'))>>>0:S.zadano??newSeed();vyzovStroka();document.body.dataset.game=g;$('gLines').setAttribute('aria-selected',String(g==='lines'));$('gTet').setAttribute('aria-selected',String(g==='tetcolor'));
   flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;$('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');document.body.classList.remove('youdone','over');
   $('play').disabled=false;$('play').textContent=t('play');previews();const zamok=lestnica();silaTexts(g,zamok);moiItog(g,S.sila);startTop(g,api,igraKey,S.sila)}
 async function start(){if(S.state==='playing')return;$('go').disabled=true;$('go').textContent=t('wait');$('play').disabled=true;$('play').textContent=t('wait');
   try{await loadMB();S.fly=newMBFly(S.game,{trained:S.sila==='obuchennaya'});
     // с обученной мухой — зерно у сервера-судьи (таблица); поля перезагружаются на его зерне
     Object.assign(S,{startId:null,sud:null,sudP:null,sudErr:'',topErr:''});
-    if(S.sila==='obuchennaya'&&!Q.has('seed')){try{const st=await api('/muha/start',{igra:igraKey()});S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}catch(e){S.topErr=t('topDown',e.message)}}
+    if(S.sila==='obuchennaya'&&!Q.has('seed')){try{const st=await api('/muha/start',{igra:igraKey(),...(S.zadano!=null?{zerno:S.zadano}:{})});S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}catch(e){S.topErr=t('topDown',e.message)}}
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start()}
   catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);$('go').disabled=false;$('go').textContent=t('start');$('play').disabled=false;$('play').textContent=t('play');return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
-  document.body.classList.add('playing');
+  S.zadano=null;document.body.classList.add('playing');
   Object.assign(S,{state:'playing',t0:performance.now(),moves:0,flyMs:[],you:null,flyDone:false,token:S.token+1});$('go').disabled=false;$('go').textContent=t('giveUp');
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=true;try{$('fYou').contentWindow.focus()}catch{}
   S.popytka=(S.popytka||0)+1;track('muha-start',{igra:S.game,sila:S.sila,popytka:S.popytka});
@@ -157,7 +162,15 @@ $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.y
 // Окно итога закрыто любым путём (Закрыть, Esc) → новый расклад и рабочая ИГРАТЬ (раньше висело «ЖДУ…» навсегда — разбор Fable 27.11).
 // «Ещё раз» — реванш в одно нажатие: закрыть, новый расклад и сразу старт.
 let revansh=false;
-$('end').addEventListener('close',()=>{if(S.state!=='over')return;if(S.otkryla){S.otkryla=false;S.sila='obuchennaya'}setGame(S.game);if(revansh){revansh=false;start()}});
+function vyzovStroka(){const el=$('vyzovTxt');el.hidden=!S.vyzov;if(S.vyzov)el.textContent=S.vyzov.ty!=null?t('vyzovBanner',S.vyzov.ty):t('vyzovBannerBez')}
+// Вызвать друга: ссылка на этот расклад с твоим счётом; «Поделиться» на телефоне, иначе — в буфер обмена.
+$('drug').onclick=async()=>{const y=+$('itY').textContent,u=new URL(location.pathname,location.origin);
+  for(const [k,v] of [['game',S.game],['sila',S.sila],['zerno',S.seed],['ty',y]])u.searchParams.set(k,v);if(Q.has('test'))u.searchParams.set('test','1');
+  const txt=t('drugTekst',y);track('muha-vyzov',{igra:S.game});
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:document.title,text:txt,url:u.href});return}}catch{}
+  try{await navigator.clipboard.writeText(txt+' '+u.href);$('drug').textContent=t('drugSkopir')}catch{prompt(t('drug'),u.href)}};
+$('tot').onclick=()=>{S.zadano=S.seed;revansh=true;$('end').close()};
+$('end').addEventListener('close',()=>{if(S.state!=='over')return;S.vyzov=null;$('drug').textContent=t('drug');if(S.otkryla){S.otkryla=false;S.sila='obuchennaya'}setGame(S.game);if(revansh){revansh=false;start()}});
 $('again').onclick=()=>{revansh=true;$('end').close()};$('close').onclick=()=>$('end').close();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
 // Язык: RU/EN в шапке; поля перезагружаются (его игры по-английски — подменой строк в рамке).
@@ -176,6 +189,7 @@ const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
 // Итог крупно: «ты : муха», вердикт и сколько не хватило до победы (судья, если ответил, уточняет числа).
 function itog(y,f){$('itY').textContent=y;$('itF').textContent=f;$('verdict').textContent=verdict(y,f);$('nehvat').textContent=S.sdalsya?'':f>y?t('nehvat',f-y+1):f===y?t('nichyaHint'):S.lich?.rekord?t('noviyRekord',y-f):S.lich?.streak>1?t('seriya',S.lich.streak):'';
   if(f>y&&S.lich?.rekord)$('nehvat').textContent+=' · '+t('noviyRekord',y-f);
-  if(S.otkryla)$('nehvat').textContent=t('otkryla')}
+  if(S.otkryla)$('nehvat').textContent=t('otkryla');
+  if(S.vyzov&&S.vyzov.ty!=null)$('nehvat').textContent=t(y>S.vyzov.ty?'drugPobit':y===S.vyzov.ty?'drugRavno':'drugNe',y,S.vyzov.ty)}
 morgat();setLang(lang());addEventListener('resize',()=>{fitSoon();showPad();silaTexts(S.game)});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};

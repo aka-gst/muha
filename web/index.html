@@ -9,10 +9,10 @@
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=19">
+<link rel="stylesheet" href="duel.css?v=20">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=21"></script>
+<script type="module" src="muha/duel.mjs?v=22"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -48,7 +48,7 @@
       <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-novorozhdennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span class="step">1</span> <span data-t="newborn">Новорождённая</span></h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
       <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="true"><div class="ic" aria-hidden="true"><img src="art/muha-obuchennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span class="step">2</span> <span data-t="trained">Обученная</span></h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
     </div></div>
-  <div class="rule"><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
+  <div class="rule"><p class="vyzov" id="vyzovTxt" hidden></p><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
     <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
   <button type="button" class="play" id="play" data-t="play">ИГРАТЬ</button>
   <aside class="top" id="startTop"><p class="lbl"><span data-t="topStart">Лучшие против мухи</span> · <span id="startTopGame"></span></p>
@@ -76,6 +76,6 @@
   <!-- Таблица поединка: облако игр, сервер-судья. В таблицу — только победа над мухой; порядок по разнице «ты − муха». -->
   <section id="top" hidden><p id="topNote"></p>
     <form id="topForm" hidden><input id="topName" maxlength="16" autocomplete="nickname" placeholder="имя для таблицы" data-t-ph="namePh" aria-label="Имя для таблицы"><button type="submit" id="topSend" data-t="toTop">В ТОП</button></form>
-    <h3><span data-t="top10">Топ-10</span> · <span id="topGame"></span></h3><ol id="topList"></ol></section><div class="row"><button type="button" id="again" data-t="again">Ещё раз</button><button type="button" id="close" data-t="close">Закрыть</button></div></dialog>
+    <h3><span data-t="top10">Топ-10</span> · <span id="topGame"></span></h3><ol id="topList"></ol></section><div class="row"><button type="button" id="drug" data-t="drug">Вызвать друга</button><button type="button" id="tot" data-t="tot">Тот же расклад</button><button type="button" id="again" data-t="again">Ещё раз</button><button type="button" id="close" data-t="close">Закрыть</button></div></dialog>
 </body>
 </html>
