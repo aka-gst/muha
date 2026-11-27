@@ -146,7 +146,11 @@ for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.s
 $('gLines').onclick=()=>setGame('lines');$('gTet').onclick=()=>setGame('tetcolor');
 $('play').onclick=()=>start();
 $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.you||{score:scores().you,log:null},finish('quit'))):start();
-$('again').onclick=()=>{$('end').close();setGame(S.game)};$('close').onclick=()=>$('end').close();
+// Окно итога закрыто любым путём (Закрыть, Esc) → новый расклад и рабочая ИГРАТЬ (раньше висело «ЖДУ…» навсегда — разбор Fable 27.11).
+// «Ещё раз» — реванш в одно нажатие: закрыть, новый расклад и сразу старт.
+let revansh=false;
+$('end').addEventListener('close',()=>{if(S.state!=='over')return;setGame(S.game);if(revansh){revansh=false;start()}});
+$('again').onclick=()=>{revansh=true;$('end').close()};$('close').onclick=()=>$('end').close();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
 // Язык: RU/EN в шапке; поля перезагружаются (его игры по-английски — подменой строк в рамке).
 $('lang').onclick=()=>{if(S.state==='playing')return;setLang(lang()==='en'?'ru':'en');setGame(S.game)};
