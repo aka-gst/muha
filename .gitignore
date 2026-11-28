@@ -5,7 +5,7 @@ reports/
 .env
 .env.*
 *.zip
-!brain/static/default.zip
+!Game/brain/static/default.zip
 .DS_Store
 trash/
 

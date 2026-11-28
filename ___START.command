@@ -7,7 +7,7 @@ URL="http://127.0.0.1:4420/muha/"
 zanyat(){ lsof -nP -tiTCP:"$1" -sTCP:LISTEN 2>/dev/null | head -1; }
 
 # Уже запущено из этой же папки — просто открыть
-if [ -n "$(zanyat 4420)" ] && curl -fsS --max-time 3 "$URL" 2>/dev/null | cmp -s - web/index.html; then
+if [ -n "$(zanyat 4420)" ] && curl -fsS --max-time 3 "$URL" 2>/dev/null | cmp -s - Game/web/index.html; then
   open "$URL"; echo "Муха уже запущена — открыл в браузере. Это окно можно закрыть."; exit 0
 fi
 for P in 4420 4421 8099; do
@@ -17,7 +17,7 @@ for P in 4420 4421 8099; do
   fi
 done
 
-sh tools/stend.sh > /tmp/muha-stend.log 2>&1 &
+sh Game/tools/stend.sh > /tmp/muha-stend.log 2>&1 &
 STEND=$!
 gasit(){ for P in 4420 4421 8099; do PID=$(zanyat $P); [ -n "$PID" ] && kill "$PID" 2>/dev/null; done; kill "$STEND" 2>/dev/null; }
 trap gasit EXIT

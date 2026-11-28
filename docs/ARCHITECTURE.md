@@ -20,11 +20,11 @@
 ```
 
 **Почему счёт мухи знают заранее.** Муха детерминирована: решение зависит только от доски и зерна (ничьи — `tieRandom(seed)`),
-поэтому `judge/sobrat-zerna.mjs` прогоняет её на 400 зёрнах игры и кладёт счёт в пул. Живая муха на странице набирает ровно его
-(сверка `judge/sverka-muhi.cjs`). Любая правка `duel-core.mjs` — пересобрать пул и проверить, что `zerna.json` не изменился.
+поэтому `Game/judge/sobrat-zerna.mjs` прогоняет её на 400 зёрнах игры и кладёт счёт в пул. Живая муха на странице набирает ровно его
+(сверка `Game/judge/sverka-muhi.cjs`). Любая правка `duel-core.mjs` — пересобрать пул и проверить, что `zerna.json` не изменился.
 
-**Почему судья — копия правил.** Игры Сергея не трогаем (принятые). `judge/lines.cjs` и `judge/tetcolor.cjs` сверены с настоящей
-игрой на записанных партиях (`judge/zapis-partiy.cjs`, 24/24); `judge/storozh-pravil.mjs` падает, если `game.js`/`page.tsx` в main изменились.
+**Почему судья — копия правил.** Игры Сергея не трогаем (принятые). `Game/judge/lines.cjs` и `Game/judge/tetcolor.cjs` сверены с настоящей
+игрой на записанных партиях (`Game/judge/zapis-partiy.cjs`, 24/24); `Game/judge/storozh-pravil.mjs` падает, если `game.js`/`page.tsx` в main изменились.
 
-**Проверки поведением** (стенд `tools/stend.sh`, всё без окна и звука): `proverka-itog` (итог, реванш), `proverka-lestnica`,
+**Проверки поведением** (стенд `Game/tools/stend.sh`, всё без окна и звука): `proverka-ekran` (экран партии и итога), `proverka-itog` (итог, реванш), `proverka-urovni`,
 `proverka-lichnoe`, `proverka-vyzov`, `proverka-mysli`, `start-proverka` (первый экран на 6 размерах), `kontrol-vida` (рамки полей).
