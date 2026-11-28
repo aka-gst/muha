@@ -8,7 +8,7 @@
 set -eu
 G=$HOME/dev/_games
 O=${OBLAKO_DIR:-$HOME/dev/_services/igry-oblako/.claude/worktrees/muha/Game}
-LINES_DIR=${LINES_DIR:-$G/neon-lines/.claude/worktrees/zerno}
+LINES_DIR=${LINES_DIR:-$G/neon-lines/.claude/worktrees/zerno/Game}
 TET_DIR=${TET_DIR:-$G/tetcolor-columns/.claude/worktrees/stend-v3}
 D=${STEND_DB:-$HOME/dev/trash/pb-stend-lider}
 PB=$O/trash/pb-0.40.6-darwin_arm64/pocketbase

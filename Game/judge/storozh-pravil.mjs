@@ -5,7 +5,7 @@
 // Источник: ветка/коммит в репо игр (по умолчанию origin/main; до слияния веток — REF=muha-zerno).
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),G=process.env.GAMES_DIR||path.join(process.env.HOME,'dev/_games'),REF=process.env.REF||'origin/main';
-const FILES=[['lines',path.join(G,'neon-lines'),'game.js'],['tetcolor',path.join(G,'tetcolor-columns'),'app/page.tsx']];
+const FILES=[['lines',path.join(G,'neon-lines'),'Game/game.js'],['tetcolor',path.join(G,'tetcolor-columns'),'app/page.tsx']];
 const ZAPIS=path.join(HERE,'pravila-igr.json');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function seychas(){const out={};for(const [g,repo,f] of FILES){try{execFileSync('git',['fetch','-q','origin'],{cwd:repo,stdio:'ignore'})}catch{}
