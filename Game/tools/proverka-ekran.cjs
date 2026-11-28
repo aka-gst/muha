@@ -26,6 +26,7 @@ for(const game of ['lines','tetcolor'])for(const [w,h,t] of [[1512,860,false],[1
   await pg.waitForFunction(()=>['fYou','fFly'].every(id=>{const w=document.getElementById(id).contentDocument.querySelector('.well');return !w||!w.getAnimations().some(a=>a.playState==='running')}),null,{timeout:3000,polling:50}).catch(()=>{});
   const r=await pg.evaluate(ZAMER,game);if(process.env.OUT)await pg.screenshot({path:`${process.env.OUT}/ekran-${game}-${w}x${h}.png`});
   r.prokrutka=await pg.evaluate(SKROLL);const ok=r.ravny&&r.schet_v_ramkah===0&&r.vyhody_ravny&&r.prokrutka<=0;if(!ok)bad++;
+  if(!ok){const D=require('os').homedir()+'/dev/___trash/muha-sboi',fs=require('fs');fs.mkdirSync(D,{recursive:true});const st=`${Date.now()}-ekran-${game}-${w}x${h}`;fs.writeFileSync(`${D}/${st}.json`,JSON.stringify(r,null,1));await pg.screenshot({path:`${D}/${st}.png`})}
   console.log(game,`${w}x${h}`,ok?'ОК':'ПЛОХО',JSON.stringify(r));
   // конец: Линии, бот забивает свою доску пустыми ходами → экранов конца игр в рамках быть не должно
   if(game==='lines'){
@@ -42,9 +43,9 @@ for(const game of ['lines','tetcolor'])for(const [w,h,t] of [[1512,860,false],[1
       b=f.contentDocument.querySelector('#board').getBoundingClientRect();return fr.top+b.bottom*k<=e.top+1})});
     const sk=SKROLL;const pr1=await pg.evaluate(sk);
     await pg.click('#povtorBtn');await pg.waitForTimeout(1500);const pr2=await pg.evaluate(sk),glavnaya=await pg.evaluate(()=>{const b=document.getElementById('again').getBoundingClientRect();return b.height>=44&&b.bottom<=innerHeight});
-    const ok2=k.length===0&&/твоя доска забита/.test(det)&&nad&&pr1<=0&&pr2<=0&&glavnaya;if(!ok2)bad++;console.log('  конец',ok2?'ОК':'ПЛОХО',JSON.stringify({ekrany_konca:k,detail:det,doski_nad_itogom:nad,skroll_itog:pr1,skroll_povtor:pr2,eshchyo_raz_v_povtore:glavnaya}))}
+    const ok2=k.length===0&&/твоя доска забита/.test(det)&&nad&&pr1<=0&&pr2<=0&&glavnaya;if(!ok2){const D=require('os').homedir()+'/dev/___trash/muha-sboi';require('fs').mkdirSync(D,{recursive:true});await pg.screenshot({path:`${D}/${Date.now()}-ekran-konec-${game}-${w}x${h}.png`})}if(!ok2)bad++;console.log('  конец',ok2?'ОК':'ПЛОХО',JSON.stringify({ekrany_konca:k,detail:det,doski_nad_itogom:nad,skroll_itog:pr1,skroll_povtor:pr2,eshchyo_raz_v_povtore:glavnaya}))}
   if(game==='tetcolor'){pg.once('dialog',d=>d.accept());await pg.click('#go');await zhdat(pg,()=>document.getElementById('end').open,30000);await pg.waitForTimeout(800);
     const k=await pg.evaluate(KONEC),pr1=await pg.evaluate(SKROLL);await pg.click('#povtorBtn');await pg.waitForTimeout(1500);const pr2=await pg.evaluate(SKROLL);
-    const ok2=k.length===0&&pr1<=0&&pr2<=0;if(!ok2)bad++;console.log('  итог',ok2?'ОК':'ПЛОХО',JSON.stringify({ekrany_konca:k,skroll_itog:pr1,skroll_povtor:pr2}))}
+    const ok2=k.length===0&&pr1<=0&&pr2<=0;if(!ok2){const D=require('os').homedir()+'/dev/___trash/muha-sboi';require('fs').mkdirSync(D,{recursive:true});await pg.screenshot({path:`${D}/${Date.now()}-ekran-konec-${game}-${w}x${h}.png`})}if(!ok2)bad++;console.log('  итог',ok2?'ОК':'ПЛОХО',JSON.stringify({ekrany_konca:k,skroll_itog:pr1,skroll_povtor:pr2}))}
   await ctx.close()}
 await br.close();process.exit(bad?1:0)})().catch(e=>{console.log('ПЛОХО',e.message.split('\n')[0]);process.exit(1)});
