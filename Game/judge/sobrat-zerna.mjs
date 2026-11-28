@@ -2,7 +2,7 @@
 // что у живой мухи на странице). Плюс копии судьи. Кладёт в <папка pb_hooks облака>/muha/:
 //   zerna.json   {versiya, hodov, lines:[[зерно,муха]…], tetcolor:[…]}
 //   sud-lines.cjs, sud-tetcolor.cjs, MANIFEST.json (sha256 и коммит muha — сверка «копия = исходник»)
-// Запуск: node judge/sobrat-zerna.mjs ~/dev/_services/igry-oblako/.claude/worktrees/muha/pb_hooks [N=400]
+// Запуск: node Game/judge/sobrat-zerna.mjs ~/dev/_services/igry-oblako/.claude/worktrees/muha/Game/pb_hooks [N=400]
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {execSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {flyGame,FLY_MOVES} from './muha-sim.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.join(HERE,'..');

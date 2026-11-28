@@ -7,7 +7,7 @@
 # Запуск: sh tools/stend.sh   (держит процессы, пока не убить)
 set -eu
 G=$HOME/dev/_games
-O=${OBLAKO_DIR:-$HOME/dev/_services/igry-oblako/.claude/worktrees/muha}
+O=${OBLAKO_DIR:-$HOME/dev/_services/igry-oblako/.claude/worktrees/muha/Game}
 LINES_DIR=${LINES_DIR:-$G/neon-lines/.claude/worktrees/zerno}
 TET_DIR=${TET_DIR:-$G/tetcolor-columns/.claude/worktrees/stend-v3}
 D=${STEND_DB:-$HOME/dev/trash/pb-stend-lider}
