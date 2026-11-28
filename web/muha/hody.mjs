@@ -1,6 +1,6 @@
 // Руки мухи: решение — общий duel-core.mjs (тот же, что считает её счёт на сервере); здесь только ходы в его игре
 // и её мысли словами (mysli.mjs). Линии — его тапом (анимация пути и сгорания), Тетколор — ⟳ ◀ ▶ и точная постановка.
-import {t} from './i18n.mjs?v=16';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=2';
+import {t} from './i18n.mjs?v=17';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=2';
 import {canPlace} from './tet-sim.mjs';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
 let S,hookOf;const $=id=>document.getElementById(id);
 export function svyazat(state,kryuchok){S=state;hookOf=kryuchok}
@@ -23,20 +23,26 @@ export async function tetLoop(tok){
   const f=$('fFly'),rand=tieRandom(S.seed);let done=-1;
   while(S.token===tok&&S.state!=='over'&&S.moves<FLY_MOVES.tetcolor){
     const h=hookOf(f);if(!h){await sleep(100);continue}
-    const st=h.state();if(st.gameOver)break;if(!st.running||st.resolving||st.pieces===done){await sleep(40);continue}
+    // новую тройку ждём часто (10 мс): у высокого стакана его тяготение (125 мс на 11-м уровне) успевало уронить её на место появления
+    // раньше, чем муха ставила (сверка 28.11, зерно 31000: страница — конец партии на 84-й тройке, судья — 85 троек)
+    const st=h.state();if(st.gameOver)break;if(!st.running||st.resolving||st.pieces===done){await sleep(10);continue}
     const t0=performance.now(),d=decideTet(S.fly,st,rand);if(!d){await sleep(40);continue}
     S.flyMs.push(performance.now()-t0);done=st.pieces;flyThinks(mysliTet(d));
     // Показ поворотов и сдвигов — только если тяготение не уронит тройку раньше, чем она дойдёт до места
     // (у высокого стакана успевало: на странице партия кончалась раньше, чем у сервера — 21.11, новорождённая).
-    if(showSafe(st,d)){
+    // темп мухи (пауза перед ходом) — только когда тяготение не успеет уронить тройку; у высокого стакана ставит сразу
+    const safe=showSafe(st,d);if(safe)await sleep(KEY_MS);
+    if(safe){
       for(let i=0;i<d.k;i++){hookOf(f).cycle();await sleep(KEY_MS)}
       for(let n=0;n<8;n++){const cur=hookOf(f).state();if(cur.pieces!==done||cur.piece.x===d.x)break;hookOf(f).move(Math.sign(d.x-cur.piece.x));await sleep(KEY_MS)}}
     // кладёт ровно туда, куда решила (так же считает сервер); на старой игре без placeAt — бросок
     if(hookOf(f).state().pieces===done){if(hookOf(f).placeAt)hookOf(f).placeAt(d.x,d.y,d.colors);else hookOf(f).hardDrop()}
     S.moves++;
-    for(let w=0;w<60&&hookOf(f).state().pieces===done&&!hookOf(f).state().gameOver;w++)await sleep(25);
-    await sleep(KEY_MS)}
-  S.flyDone=true}
+    for(let w=0;w<60&&hookOf(f).state().pieces===done&&!hookOf(f).state().gameOver;w++)await sleep(25)}
+  // счёт мухи фиксируется на её последнем ходе: дальше тяготение его игры может уронить ещё тройку сама (её ход не делала),
+  // и счёт страницы ушёл бы от судьи (сверка 28.11: 86 троек против 85)
+  for(let w=0;w<80&&hookOf(f).state().resolving;w++)await sleep(25);
+  S.flyFinal=hookOf(f).state().score;S.flyDone=true}
 
 function showSafe(st,d){
   const p=st.piece,board=st.board,level=Math.floor(st.pieces/8)+1,every=Math.max(125,620-(level-1)*50);

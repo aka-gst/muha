@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=34">
+<link rel="stylesheet" href="duel.css?v=35">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=34"></script>
+<script type="module" src="muha/duel.mjs?v=37"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -56,9 +56,11 @@
     </div></div>
   <div class="grp f"><p class="lbl" data-t="lblFly">Какая муха</p>
     <div class="cards sila" role="radiogroup" data-t-aria="lblFly">
-      <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-novorozhdennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span class="step">1</span> <span data-t="newborn">Новорождённая</span></h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
-      <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="true"><div class="ic" aria-hidden="true"><img src="art/muha-obuchennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span class="step">2</span> <span data-t="trained">Обученная</span></h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
-    </div></div>
+      <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-novorozhdennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span data-t="newborn">Новорождённая</span></h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
+      <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-obuchennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span data-t="trained">Обученная</span></h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
+    </div>
+    <!-- уровни обученной: та же муха после меньшего числа партий (Сергей 27.11) -->
+    <div class="urovni" id="urovni" role="radiogroup" data-t-aria="lblUroven" hidden></div></div>
   <!-- Арена мух (Винтовые, Сергей 27.11: «внутри, один проект»): тот же мозг мухи (общий модуль mozg-muhi) — пилоты в бою. -->
   <div class="arenaInfo" id="arenaInfo" hidden><video id="arenaVideo" src="art/arena-boy.mp4" poster="art/arena-kadr.jpg" muted loop playsinline preload="none"></video>
     <p><b data-t="arenaZag">Это та же муха — только в бою</b><span data-t="arenaTxt">Мозг мухи из поединка (грибовидное тело, коннектом MaleCNS) управляет самолётом. Четыре мухи-пилота учатся в каждом бою — против людей и друг друга.</span></p></div>

@@ -7,9 +7,11 @@ const GAME=process.env.GAME||'lines',SILA=process.env.SILA||'obuchennaya',N=+(pr
 const J=require(path.join(__dirname,GAME==='lines'?'lines.cjs':'tetcolor.cjs'));
 function server(seed){return JSON.parse(execFileSync('node',['-e',`import(${JSON.stringify(path.join(__dirname,'muha-sim.mjs'))}).then(m=>console.log(JSON.stringify(m.flyGame(${JSON.stringify(GAME)},${JSON.stringify(SILA)},${seed}))))`]).toString())}
 async function one(br,seed){const ctx=await br.newContext({viewport:{width:1512,height:860}});const pg=await ctx.newPage();
-  await pg.goto(`${BASE}/muha/?game=${GAME}&sila=${SILA}&seed=${seed}&quiet&test`);
-  await pg.waitForFunction(()=>!/загружаю/.test(document.getElementById('flyLine').textContent),null,{timeout:20000});await pg.waitForTimeout(2500);
-  await pg.click('#go');
+  // SILA: novorozhdennaya | obuchennaya | obuchennaya:k (уровень) — на странице это ?sila=…&uroven=k
+  const [sila,ur]=SILA.split(':');
+  await pg.goto(`${BASE}/muha/?game=${GAME}&sila=${sila}${ur?'&uroven='+ur:''}&seed=${seed}&quiet&test`);
+  await pg.waitForFunction(()=>!document.getElementById('play').disabled,null,{timeout:20000});await pg.waitForTimeout(2500);
+  await pg.click('#play');
   // человек: пара случайных ходов в первые секунды, чтобы журнал человека был не пустым
   await pg.waitForTimeout(2500);
   for(let i=0;i<6;i++){await pg.evaluate(g=>{const f=document.getElementById('fYou').contentWindow;
@@ -18,6 +20,8 @@ async function one(br,seed){const ctx=await br.newContext({viewport:{width:1512,
   await pg.waitForFunction(()=>window.__duelReport,null,{timeout:150000});
   const r=await pg.evaluate(()=>window.__duelReport);await ctx.close();
   const s=server(seed),jy=J.judge(seed,r.youLog);
+  let razn=-1;for(let i=0;i<Math.max(r.flyLog.length,s.log.length);i++)if(JSON.stringify(r.flyLog[i])!==JSON.stringify(s.log[i])){razn=i;break}
+  if(razn>=0&&process.env.RAZN)console.log('первое расхождение, ход',razn,'стр',JSON.stringify(r.flyLog[razn]),'серв',JSON.stringify(s.log[razn]),'стр-1',JSON.stringify(r.flyLog[razn-1]),'серв-1',JSON.stringify(s.log[razn-1]));
   return {seed,троек_в_игре:r.flyPieces,муха_стр:r.fly,муха_серв:s.score,ходов_стр:r.flyLog.length,ходов_серв:s.moves,журнал_мухи_тот_же:JSON.stringify(r.flyLog)===JSON.stringify(s.log),
     ты_стр:r.you,ты_судья:jy.score,судья_принял:jy.ok,причина:jy.reason||'',совпало:r.fly===s.score&&JSON.stringify(r.flyLog)===JSON.stringify(s.log)&&jy.ok&&jy.score===r.you}}
 (async()=>{const br=await chromium.launch({args:['--mute-audio']});const seeds=Array.from({length:N},(_,i)=>(+(process.env.SEED0||31000))+i*104729);const res=[];

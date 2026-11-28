@@ -6,8 +6,15 @@ let DATA=null,MB=null;
 export async function loadMB(){if(!DATA){const t0=performance.now();const r=await fetch(new URL(`./mb-data.json?v=${MB_V}`,import.meta.url));if(!r.ok)throw new Error(`mb-data ${r.status}`);
   const txt=await r.text();DATA=JSON.parse(txt);MB=fromData(DATA.circuit);DATA.loadMs=performance.now()-t0;DATA.bytes=txt.length}return DATA}
 export const gameKey=g=>g==='tetcolor'?'tetcolor':'lines';
-export function newMBFly(game,{trained}){const N=game==='tetcolor'?TET:LINES,f=new MBFly(MB,{channels:N.channels,seed:(Math.random()*1e9)>>>0});
-  if(trained)f.w=wFromB64(DATA.games[gameKey(game)].weights).slice();return f}
+// Уровни обученной (Сергей 27.11): та же муха после меньшего числа партий — веса снимков лежат рядом, грузятся при выборе.
+// Последний уровень — веса из mb-data.json (полное обучение). Числа — медиана поединка на 200 зёрнах (tools/urovni-obuchennosti.mjs).
+export const UROVNI={lines:[{k:1,partiy:100,median:80},{k:2,partiy:300,median:150}],tetcolor:[{k:1,partiy:1,median:1036}]};
+export const urovniIgry=game=>[...UROVNI[gameKey(game)],{k:UROVNI[gameKey(game)].length+1,partiy:DATA?.games[gameKey(game)].trainGames,median:DATA?.games[gameKey(game)].proof.sila.obuchennaya.median,polnaya:true}];
+const VESA={};
+export async function loadUroven(game,k){const key=`${gameKey(game)}-${k}`;if(!VESA[key]){const r=await fetch(new URL(`./urovni/${key}.json?v=1`,import.meta.url));
+  if(!r.ok)throw new Error(`уровень ${key}: ${r.status}`);VESA[key]=wFromB64((await r.json()).weights)}return VESA[key]}
+export function newMBFly(game,{trained,weights}){const N=game==='tetcolor'?TET:LINES,f=new MBFly(MB,{channels:N.channels,seed:(Math.random()*1e9)>>>0});
+  if(weights)f.w=weights.slice();else if(trained)f.w=wFromB64(DATA.games[gameKey(game)].weights).slice();return f}
 // Сила мухи для строки над полем: из mb-data.json (proof.sila — медиана очков за минуту, 200 раскладов, которых муха не видела).
 export function flyStrength(game,sila){const g=DATA.games[gameKey(game)],m=g.proof.sila;if(!m)throw new Error('нет замера силы');
   return sila==='obuchennaya'?{trainGames:g.trainGames,median:m.obuchennaya.median}:{trainGames:0,median:m.novorozhdennaya.median}}

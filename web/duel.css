@@ -148,11 +148,7 @@ body.playing .start{display:none}
   .start .top{padding:5px 8px}.start .top ol{font-size:12px;gap:.2em}.bench,.hint{display:none}.fcard .ic{width:34px;height:34px;font-size:17px}
 }
 @media (max-aspect-ratio:1/1){dialog{margin:auto auto 6px}.itogScore b{font-size:44px}}
-/* Лестница мух (п.3): номер ступени; запертая обученная — приглушена, при нажатии вздрагивает. */
-.step{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:#efff00;color:#040006;font-size:.72em;vertical-align:.15em}
-.card.zamok{opacity:.55;filter:saturate(.4)}.card.zamok .step{background:#5d5670}
-.card.tryas{animation:tryas .32s}@keyframes tryas{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (max-aspect-ratio:1/1){.fcard{padding-right:20px}.fcard h3{font-size:clamp(11px,3.3vw,15px)}.fcard .step{position:absolute;left:5px;top:5px;font-size:11px}}
+@media (max-aspect-ratio:1/1){.fcard{padding-right:20px}.fcard h3{font-size:clamp(11px,3.3vw,15px)}}
 /* Вызов друга (п.5): строка на старте и кнопки в окне итога — четыре в сетке 2×2. */
 .vyzov{flex:1 0 100%;margin:0 0 4px;padding:8px 12px;border:1px dashed #efff00;color:#efff00;font-weight:700;text-align:center}.vyzov[hidden]{display:none}
 /* Таблица: всё время / дуэль дня */
@@ -231,3 +227,8 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
 /* Телефон стоя: мысль мухи — до двух строк, не обрезается (п.9). */
 @media (max-aspect-ratio:1/1){.pole.fly .podpis{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em;font-size:12.5px;line-height:1.3}}
 #end.vysokiy.povtorM{align-content:center}
+/* Уровни обученной — ряд под карточками мух (Сергей 27.11): три кнопки одного размера, выбранная — жёлтая рамка. */
+.urovni{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}.urovni[hidden]{display:none}
+.urovni button{min-height:44px;flex-direction:column;gap:1px;padding:4px 6px;border-color:var(--line);background:linear-gradient(#101119,#06060b)}
+.urovni button b{font:800 14px/1.1 system-ui;color:var(--ink)}.urovni button small{font:600 11.5px/1.1 system-ui;color:var(--dust)}
+.urovni button[aria-checked="true"]{border:2px solid #efff00;box-shadow:inset 0 0 12px -6px #efff00}.urovni button[aria-checked="true"] small{color:#efff00}

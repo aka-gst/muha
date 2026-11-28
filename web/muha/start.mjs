@@ -1,6 +1,6 @@
 // Стартовый экран «Арена» (вариант A, Сергей 23.11): превью игр, подписи силы мух под выбранную игру, живая таблица.
 // Выбор и запуск — в duel.mjs (те же id: gLines/gTet, .sila button[data-s], #play); здесь только наполнение.
-import {t} from './i18n.mjs?v=16';import {lichnoe} from './lichnoe.mjs?v=2';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
+import {t} from './i18n.mjs?v=17';import {lichnoe} from './lichnoe.mjs?v=3';import {loadMB,flyStrength} from './mb-ui.mjs?v=6';
 const $=id=>document.getElementById(id);
 
 // Превью полей: Линии — его конфетами (/lines/art), Тетколор — его цветами стакана.
@@ -16,10 +16,10 @@ export function previews(){
 // Под «ТЫ» — твой лучший результат против выбранной мухи в этой игре (если уже играл).
 export function moiItog(game,sila){const v=lichnoe(game,sila),el=document.querySelector('[data-t="vsYouSub"]');if(!el)return;
   el.textContent=v?t('moiLuchshiy',v.best,v.games,v.streak):t('vsYouSub')}
-export async function silaTexts(game,zamok){
+export async function silaTexts(game){
   $('ruleText').textContent=t(matchMedia('(max-aspect-ratio:1/1)').matches?'ruleM':'rule');
   try{await loadMB();const n=flyStrength(game,'novorozhdennaya'),o=flyStrength(game,'obuchennaya');
-    for(const p of document.querySelectorAll('.silaP'))p.textContent=p.dataset.k==='obuchennaya'?(zamok?t('zamok'):t('cardTrained',o.trainGames,o.median)):t(game==='tetcolor'?'cardNewbornTet':'cardNewborn',n.median); // Тетколор: каскады дают редкие тысячи (медиана 144, максимум 4144 на зёрнах судьи)
+    for(const p of document.querySelectorAll('.silaP'))p.textContent=p.dataset.k==='obuchennaya'?t(game==='tetcolor'?'cardTrainedTet':'cardTrainedLvl'):t(game==='tetcolor'?'cardNewbornTet':'cardNewborn',n.median); // Тетколор: каскады дают редкие тысячи (медиана 144, максимум 4144 на зёрнах судьи)
     $('startBench').textContent=t('bench',o.median)}
   catch{for(const p of document.querySelectorAll('.silaP'))p.textContent=''}}
 
