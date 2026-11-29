@@ -232,3 +232,6 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
 .urovni button{min-height:44px;flex-direction:column;gap:1px;padding:4px 6px;border-color:var(--line);background:linear-gradient(#101119,#06060b)}
 .urovni button b{font:800 14px/1.1 system-ui;color:var(--ink)}.urovni button small{font:600 11.5px/1.1 system-ui;color:var(--dust)}
 .urovni button[aria-checked="true"]{border:2px solid #efff00;box-shadow:inset 0 0 12px -6px #efff00}.urovni button[aria-checked="true"] small{color:#efff00}
+/* низкое окно (1000×600): с открытым рядом уровней карточка мухи — без подписи и с меньшим значком, иначе текст вылезает (30.11: обученная выбрана сразу) */
+@media (min-aspect-ratio:1/1) and (max-height:700px){.fcard .silaP{display:none}.fcard .ic{width:40px;height:40px}}
+@media (max-aspect-ratio:1/1) and (max-height:780px){.fcard .silaP{display:none}}

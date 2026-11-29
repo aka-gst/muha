@@ -15,16 +15,16 @@ const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=ta
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,BLOKI=['classic','pixel','glass','outline','faceted','neon','crt','chrome','candy','circuit'];
 const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null,UR_URL=/^[1-9]$/.test(Q.get('uroven')||'')?+Q.get('uroven'):null;
-const S={seed:0,you:null,flyDone:false,sila:SILA_URL||'novorozhdennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',
+const S={seed:0,you:null,flyDone:false,sila:SILA_URL||'obuchennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',
   state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const hookOf=f=>{try{return S.game==='lines'?f.contentWindow.__flyLines:f.contentWindow.__flyTetcolor}catch{return null}};
 ramki.svyazat(S);hody.svyazat(S,hookOf);tab.svyazat(S,itog);
-function srcFor(who){
+function srcFor(who,igra=false){ // до ИГРАТЬ рамки тихие: превью на стартовом экране не звучит (Сергей 30.11, вкладка с динамиком)
   const base=S.game==='lines'?'/lines/':'/tetcolor/',p=new URLSearchParams({fly:who,seed:String(S.seed)});
   // Тетколор: один вид блоков у тебя и у мухи (его параметр ?blocks — иначе каждая рамка бросает свой; Fable 28.11, п.3)
   if(S.game==='tetcolor')p.set('blocks',BLOKI[S.seed%BLOKI.length]);
-  if(who==='muha'||QUIET)p.set('quiet','1');if(lang()==='en')p.set('lang','en');if(Q.has('test'))p.set('test','1');
+  if(who==='muha'||QUIET||!igra)p.set('quiet','1');if(lang()==='en')p.set('lang','en');if(Q.has('test'))p.set('test','1');
   return `${base}?${p}`}
 async function waitHook(f,seed){
   for(let i=0;i<200;i++){const h=hookOf(f);if(h&&(seed===undefined||h.seed===seed))return h;await sleep(50)}
@@ -63,8 +63,9 @@ async function start(){
     Object.assign(S,{startId:null,sud:null,sudP:null,sudErr:'',topErr:''});
     if(S.vZachet&&!Q.has('seed')){ // в зачёт (таблица, судья) — только полностью обученная; уровни ниже — тренировка
       try{const st=await api('/muha/start',{igra:igraKey(),...(S.den?{den:true}:S.zadano!=null?{zerno:S.zadano}:{})});
-        S.seed=st.zerno;S.startId=st.start;$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha')}
+        S.seed=st.zerno;S.startId=st.start;$('fFly').src=srcFor('muha')}
       catch(e){S.topErr=t('topDown',e.message)}}
+    await new Promise(r=>{$('fYou').addEventListener('load',r,{once:true});$('fYou').src=srcFor('ty',true)}); // твоё поле — со звуком
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start();odinVid()}
   catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);knopkiStarta(false);return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
