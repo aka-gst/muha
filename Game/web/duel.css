@@ -330,3 +330,13 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
   .arenaInfo{overflow:hidden}.arenaInfo video{height:100%;max-height:100%}}
 body[data-rezhim="arena"] .start .top{display:none}
 .start .g .prev.arena{overflow:hidden}
+/* Обложка 08.12 (Сергей выбрал C: мухи-солдаты, паутина, мёд, мухобойка) — фоном шапки «ТЫ vs МУХА»:
+   слева тёмное небо под «ТЫ», справа бой мух; края притемнены, чтобы надписи читались */
+.start .vs{position:relative;overflow:hidden;border-radius:14px;border:1px solid #ffffff14;min-height:clamp(110px,19vh,190px);
+  background:linear-gradient(90deg,#07060de6 0,#07060d80 26%,#07060d26 50%,#07060d80 78%,#07060de6 100%),linear-gradient(0deg,#07060d99,transparent 40%),
+  url(art/oblozhka-shapka.jpg?v=1) 58% 45%/cover no-repeat #0b0716}
+.start .vs .side small{color:#d9d3ea}
+@media (max-aspect-ratio:1/1){.start .vs{min-height:0;padding:6px 8px;
+  background:linear-gradient(90deg,#07060dd9 0,#07060d66 35%,#07060d33 55%,#07060dd9 100%),url(art/oblozhka-shapka-tel.jpg?v=1) 45% 50%/cover no-repeat #0b0716}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.start .vs{min-height:0;padding:2px 3vw}}
+.start .vs .side b,.start .vs .side small{text-shadow:0 0 2px #000,0 2px 10px #000,0 0 18px #07060d}
