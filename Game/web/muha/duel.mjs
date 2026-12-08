@@ -3,8 +3,8 @@
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
 import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=7';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=18';
-import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=10';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=19';
+import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=11';
 import {zapisat} from './lichnoe.mjs?v=3';
 import * as ramki from './ramki.mjs?v=6';
 import * as hody from './hody.mjs?v=2';

@@ -251,3 +251,82 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
 @media (max-aspect-ratio:1/1) and (max-height:760px){.start .g .card h3{white-space:normal;overflow-wrap:normal;hyphens:none;font-size:11px;line-height:1.1}.start .g .card{gap:3px;padding:4px}}
 /* на низком телефоне шапка «ТЫ vs МУХА» повторяет заголовок «ТЫ против МУХИ» — её место отдаём плиткам игр */
 @media (max-aspect-ratio:1/1) and (max-height:700px){.start .vs{display:none}}
+/* ── Старт 08.12 (Сергей: «красивый интерфейс… таблицу общих рекордов — в строку незаметную»).
+   Refactoring UI, «выделяй, приглушая второстепенное»: игры — крупные живые плитки, муха и уровень — одна полоса,
+   рекорд — строка мелким под ИГРАТЬ. Образец: стартовые экраны Brawl Stars/Clash Royale — большая картинка режима и одна кнопка. */
+.start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;padding:10px max(16px,3vw) 6px}
+.start .g,.start .f,.start .rule,.start .play,.start .top,.arenaInfo{grid-column:1}
+.start .g{grid-row:2}.start .f,.arenaInfo{grid-row:3}.start .rule{grid-row:4}.start .play{grid-row:5}.start .top{grid-row:6}
+/* плитки игр: картинка сверху во всю плитку, название под ней */
+.start .g .cards{gap:14px}
+.start .g .card{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:14px;background:radial-gradient(90% 70% at 50% 35%,#1b1430,#07060d)}
+.start .g .card>div:last-child{flex:none;padding:8px 12px 10px;background:#05050acc;border-top:1px solid var(--line)}
+.start .g .card h3{font-size:clamp(14px,2.4vh,22px);overflow-wrap:normal;hyphens:none;word-break:normal}
+.start .g .card p{margin-top:2px;font-size:clamp(11px,1.5vh,14px)}
+.start .g .prev{flex:1 1 0;min-height:0;height:auto;max-width:calc(100% - 20px);align-self:center;margin:10px;border-radius:6px}
+.start .g .prev.lines,.start .g .prev.tet{width:auto}
+.start .g .prev.arena{width:100%;max-width:100%;margin:0;border:0;border-radius:0;align-self:stretch}
+.start .g .card[aria-selected="true"]{transform:translateY(-2px)}
+.start .g .card:not([aria-selected="true"]){filter:saturate(.75) brightness(.85)}
+.start .g .card:hover{filter:none}
+/* живые плитки: конфеты дышат, стакан мерцает, кадры арен медленно наезжают */
+@media (prefers-reduced-motion:no-preference){
+  .prev.lines span[style]{animation:dyh 2.4s ease-in-out infinite}
+  .prev.lines span:nth-child(3n)[style]{animation-delay:-.8s}.prev.lines span:nth-child(3n+1)[style]{animation-delay:-1.6s}
+  .prev.tet span.k{animation:mig 3s ease-in-out infinite}.prev.tet span.k:nth-child(2n){animation-delay:-1.5s}
+  .prev.arena img{animation:naezd 16s ease-in-out infinite alternate}
+}
+@keyframes dyh{50%{transform:scale(.82)}}
+@keyframes mig{50%{filter:brightness(1.45)}}
+@keyframes naezd{to{transform:scale(1.14) translate(-2%,1%)}}
+/* муха и уровень — одна полоса */
+.start .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+.start .f>.lbl{grid-column:1/-1}
+.start .f:has(#urovni[hidden]) .sila{grid-column:1/-1}
+.start .f .urovni{margin-top:0}
+.start .fcard{padding:6px 12px;gap:10px;border-radius:12px}
+.start .fcard .ic{width:44px;height:44px}
+.start .fcard h3{font-size:clamp(14px,2vh,18px);white-space:nowrap}
+.start .fcard .silaP{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.start .fcard .bars{display:none}
+.start .urovni button{border-radius:10px}
+/* рекорд — строка */
+.start .top{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:0;padding:0;border:0;background:none;color:var(--dust);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.start .top .lbl{margin:0;font-size:10.5px}
+.start .top ol{flex:0 1 auto;display:block;margin:0;padding:0;list-style:none;font-size:12.5px;min-width:0;overflow:hidden}
+.start .top li{display:flex;gap:8px}.start .top li.free{color:var(--dust)}
+.start .top li b{color:var(--dust)}.start .top li.win b{color:var(--ecto)}
+.start .tabsTop{display:flex;gap:0;margin:0}
+.start .tabsTop button{min-height:44px;min-width:44px;padding:0 8px;border:0;background:none;color:#6d6585;font:inherit;font-size:12px}
+.start .tabsTop button[aria-selected="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:4px;box-shadow:none;background:none}
+.start .play{min-height:60px}
+@media (max-aspect-ratio:1/1){
+  .start{grid-template-rows:auto minmax(0,1fr) auto auto auto auto;padding:8px 12px 4px}
+  .start .g .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .start .g .card>div:last-child{padding:5px 8px 6px}
+  .start .g .prev{margin:6px;max-width:calc(100% - 12px)}
+  .start .f{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .start .f .urovni{margin-top:0}
+  .start .fcard{padding:4px 8px}.start .fcard .ic{width:32px;height:32px}.start .fcard .silaP{display:none}
+  .start .top{gap:4px}.start .top .lbl{display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  .start{grid-template-rows:auto minmax(0,1fr) auto auto auto auto;padding:4px 10px 0;gap:5px}
+  .start .g .card>div:last-child{padding:3px 8px}.start .g .card h3{font-size:13px}
+  .start .g .prev{margin:4px;max-width:calc(100% - 8px)}.start .g .prev.arena{margin:0}
+  .start .f>.lbl{display:none}.start .fcard{padding:2px 8px}.start .fcard .ic{width:30px;height:30px}.start .fcard .silaP{display:none}
+  .start .urovni button{min-height:44px}.start .rule{display:none}.start .play{min-height:56px}
+  .start .top{display:none}
+}
+@media (max-aspect-ratio:1/1){
+  .start .fcard{padding:4px 22px 4px 8px}.start .fcard h3{font-size:clamp(12px,3.6vw,15px)}
+  .start .fcard[aria-checked="true"]::after{top:4px;right:6px;font-size:12px}
+  .start .urovni button small{font-size:10.5px;white-space:nowrap;letter-spacing:-.01em}
+}
+.start .fcard .silaP{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+@media (max-width:380px) and (max-aspect-ratio:1/1){.start .fcard{padding:4px 16px 4px 6px;gap:5px}.start .fcard .ic{width:26px;height:26px}.start .fcard h3{font-size:11.5px}}
+/* режим арены: видео не раздувает строку, рекорд дуэли здесь не к месту */
+@media (min-aspect-ratio:1/1){body[data-rezhim="arena"] .start{grid-template-rows:auto minmax(0,1.2fr) minmax(0,1fr) auto auto auto}
+  .arenaInfo{overflow:hidden}.arenaInfo video{height:100%;max-height:100%}}
+body[data-rezhim="arena"] .start .top{display:none}
+.start .g .prev.arena{overflow:hidden}

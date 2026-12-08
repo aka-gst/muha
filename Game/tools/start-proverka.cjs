@@ -16,7 +16,7 @@ for(const [w,h,t] of [[1512,860,false],[390,844,true],[844,390,true],[360,740,tr
    const rvan=[...document.querySelectorAll('#start .card h3')].filter(vis).flatMap(h=>{const out=[];const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const re=/\S+/g;let m;while(m=re.exec(n.data)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const lines=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));if(lines.size>1)out.push(m[0])}}return out});
    const shapka=[...document.querySelectorAll('.bar > *')].filter(vis).map(e=>e.id||e.className);
    // самый большой пустой прямоугольник (сетка 16 px; «пусто» — в точке только фон экрана/контейнер)
-   const S=16,C=Math.ceil(innerWidth/S),R=Math.ceil(innerHeight/S),kont=e=>{if(!e)return true;if(e.closest('.prev,.play,.ic,.bars,.ava,img,summary,.vsmark'))return false;
+   const S=16,C=Math.ceil(innerWidth/S),R=Math.ceil(innerHeight/S),kont=e=>{if(!e)return true;if(e.closest('.prev,.play,.ic,.bars,.ava,img,video,summary,.vsmark'))return false;
      if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return false;return true};
    const hgt=new Array(C).fill(0);let best=0;for(let y=0;y<R;y++){for(let x=0;x<C;x++)hgt[x]=kont(document.elementFromPoint(x*S+S/2,y*S+S/2))?hgt[x]+1:0;
      const st=[];for(let x=0;x<=C;x++){const hh=x<C?hgt[x]:0;let s0=x;while(st.length&&st[st.length-1][1]>=hh){const [i,v]=st.pop();best=Math.max(best,v*(x-i));s0=i}st.push([s0,hh])}}
