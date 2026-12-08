@@ -3,7 +3,7 @@
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
 import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=7';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=17';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=18';
 import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=10';
 import {zapisat} from './lichnoe.mjs?v=3';
 import * as ramki from './ramki.mjs?v=6';
@@ -47,7 +47,7 @@ function setGame(g){
   flyLine();$('fYou').src=srcFor('ty');$('fFly').src=srcFor('muha');S.fly=null;
   $('sYou').textContent='0';$('sFly').textContent='0';$('clock').textContent='1:00';S.state='idle';$('go').textContent=t('start');
   document.body.classList.remove('youdone','over');
-  $('play').disabled=false;$('play').textContent=t(S.arena?'vArenu':'play');
+  $('play').disabled=false;$('play').textContent=t(S.arena==='pulse'?'vPulse':S.arena?'vArenu':'play');
   previews();vybor();loadMB().then(()=>{if(S.game===g)vybor()}).catch(()=>{}); // подписи полного уровня — из данных мозга
   silaTexts(g);moiItog(g,silaKey());startTop(g,api,topFilter,S.sila,S.den?segodnya():'')}
 
@@ -189,14 +189,20 @@ function vyzovStroka(){
 function vkladka(den,zanovo=true){
   S.den=den;$('tVse').setAttribute('aria-selected',String(!den));$('tDen').setAttribute('aria-selected',String(den));if(zanovo)setGame(S.game)}
 $('tVse').onclick=()=>{if(S.state!=='playing')vkladka(false)};$('tDen').onclick=()=>{if(S.state!=='playing')vkladka(true)};
-// Арена мух (Винтовые) — третья карточка: выбор показывает петлю боя вместо мух, ИГРАТЬ ведёт в арену (/muha/arena/).
-const ARENA=Q.get('arena')||'/muha/arena/';
-function rezhimArena(da){S.arena=da;document.body.dataset.rezhim=da?'arena':'';$('arenaInfo').hidden=!da;$('gArena').setAttribute('aria-selected',String(da));
-  if(da){$('gLines').setAttribute('aria-selected','false');$('gTet').setAttribute('aria-selected','false');$('play').textContent=t('vArenu');$('arenaVideo').play().catch(()=>{})}
-  else{$('arenaVideo').pause();$('play').textContent=t('play')}}
-$('gArena').onclick=()=>{if(S.state!=='playing')rezhimArena(true)};
-$('gLines').onclick=()=>{rezhimArena(false);setGame('lines')};$('gTet').onclick=()=>{rezhimArena(false);setGame('tetcolor')};
-$('play').onclick=()=>{if(S.arena){track('muha-arena',{});location.href=ARENA}else start()};
+// Внешние плитки (Сергей 08.12: «везде, где есть мозги мухи… сразу можно начинать»): Арена мух (Винтовые) и Pulse Arena —
+// выбор показывает кадр боя вместо мух, ИГРАТЬ ведёт в игру.
+const VNESH={arena:{href:Q.get('arena')||'/muha/arena/',knopka:'vArenu',zag:'arenaZag',txt:'arenaTxt',video:'art/arena-boy.mp4',poster:'art/arena-kadr.jpg?v=2',sobytie:'muha-arena'},
+  pulse:{href:Q.get('pulse')||'/pulse-arena/',knopka:'vPulse',zag:'pulseZag',txt:'pulseTxt',video:null,poster:'art/pulse-kadr.jpg?v=1',sobytie:'muha-pulse'}};
+const VK={arena:'gArena',pulse:'gPulse'};
+function rezhimArena(kto){kto=kto===true?'arena':kto||null;S.arena=kto;const v=$('arenaVideo'),d=VNESH[kto];
+  document.body.dataset.rezhim=kto?'arena':'';$('arenaInfo').hidden=!kto;for(const [k,id] of Object.entries(VK))$(id).setAttribute('aria-selected',String(k===kto));
+  if(d){$('gLines').setAttribute('aria-selected','false');$('gTet').setAttribute('aria-selected','false');$('play').textContent=t(d.knopka);
+    $('arenaZag').dataset.t=d.zag;$('arenaZag').textContent=t(d.zag);$('arenaTxt').dataset.t=d.txt;$('arenaTxt').textContent=t(d.txt);v.poster=d.poster;
+    if(d.video){if(!v.getAttribute('src'))v.src=d.video;v.play().catch(()=>{})}else{v.pause();v.removeAttribute('src');v.load()}}
+  else{v.pause();$('play').textContent=t('play')}}
+$('gArena').onclick=()=>{if(S.state!=='playing')rezhimArena('arena')};$('gPulse').onclick=()=>{if(S.state!=='playing')rezhimArena('pulse')};
+$('gLines').onclick=()=>{rezhimArena(null);setGame('lines')};$('gTet').onclick=()=>{rezhimArena(null);setGame('tetcolor')};
+$('play').onclick=()=>{const d=VNESH[S.arena];if(d){track(d.sobytie,{});location.href=d.href}else start()};
 $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.you||{score:scores().you,log:null},finish('quit'))):start();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
 // Язык: RU/EN в шапке; поля перезагружаются (его игры по-английски — подменой строк в рамке).

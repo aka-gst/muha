@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=37">
+<link rel="stylesheet" href="duel.css?v=43">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=38"></script>
+<script type="module" src="muha/duel.mjs?v=39"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -53,6 +53,7 @@
       <button type="button" class="card" role="tab" id="gLines" aria-selected="true"><div class="prev lines" id="prevLines" aria-hidden="true"></div><div><h3 data-t="lines">Неон Линии</h3><p data-t="linesSub">Собери пять конфет в ряд</p></div></button>
       <button type="button" class="card" role="tab" id="gTet" aria-selected="false"><div class="prev tet" id="prevTet" aria-hidden="true"></div><div><h3 data-t="tetcolor">Тетколор</h3><p data-t="tetSub">Три цвета в линию — сгорают</p></div></button>
       <button type="button" class="card" role="tab" id="gArena" aria-selected="false"><div class="prev arena" aria-hidden="true"><img src="art/arena-kadr.jpg?v=2" alt="" width="800" height="455"></div><div><h3 data-t="arena">Арена мух</h3><p data-t="arenaSub">мухи-пилоты в бою</p></div></button>
+      <button type="button" class="card" role="tab" id="gPulse" aria-selected="false"><div class="prev arena pulse" aria-hidden="true"><img src="art/pulse-kadr.jpg?v=1" alt="" width="800" height="450"></div><div><h3 data-t="pulse">Pulse Arena</h3><p data-t="pulseSub">боты-мухи в перестрелке</p></div></button>
     </div></div>
   <div class="grp f"><p class="lbl" data-t="lblFly">Какая муха</p>
     <div class="cards sila" role="radiogroup" data-t-aria="lblFly">
@@ -63,7 +64,7 @@
     <div class="urovni" id="urovni" role="radiogroup" data-t-aria="lblUroven" hidden></div></div>
   <!-- Арена мух (Винтовые, Сергей 27.11: «внутри, один проект»): тот же мозг мухи (общий модуль mozg-muhi) — пилоты в бою. -->
   <div class="arenaInfo" id="arenaInfo" hidden><video id="arenaVideo" src="art/arena-boy.mp4" poster="art/arena-kadr.jpg?v=2" muted loop playsinline preload="none"></video>
-    <p><b data-t="arenaZag">Это та же муха — только в бою</b><span data-t="arenaTxt">Мозг мухи из поединка (грибовидное тело, коннектом MaleCNS) управляет самолётом. Четыре мухи-пилота учатся в каждом бою — против людей и друг друга.</span></p></div>
+    <p><b id="arenaZag" data-t="arenaZag">Это та же муха — только в бою</b><span id="arenaTxt" data-t="arenaTxt">Мозг мухи из поединка (грибовидное тело, коннектом MaleCNS) управляет самолётом. Четыре мухи-пилота учатся в каждом бою — против людей и друг друга.</span></p></div>
   <div class="rule"><p class="vyzov" id="vyzovTxt" hidden></p><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
     <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
   <button type="button" class="play" id="play" data-t="play">ИГРАТЬ</button>

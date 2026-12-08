@@ -1,6 +1,6 @@
 // Руки мухи: решение — общий duel-core.mjs (тот же, что считает её счёт на сервере); здесь только ходы в его игре
 // и её мысли словами (mysli.mjs). Линии — его тапом (анимация пути и сгорания), Тетколор — ⟳ ◀ ▶ и точная постановка.
-import {t} from './i18n.mjs?v=17';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=2';
+import {t} from './i18n.mjs?v=18';import {FLY_MOVES,tieRandom,decideLines,decideTet} from './duel-core.mjs?v=2';
 import {canPlace} from './tet-sim.mjs';import {mysliLines,mysliTet} from './mysli.mjs?v=1';
 let S,hookOf;const $=id=>document.getElementById(id);
 export function svyazat(state,kryuchok){S=state;hookOf=kryuchok}
