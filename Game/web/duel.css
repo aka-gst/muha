@@ -244,3 +244,10 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
 /* четыре плитки в узком горизонтальном окне (1000×600): название игры не рвётся по слогам */
 @media (min-aspect-ratio:1/1) and (max-width:1100px){.start .g .card h3{overflow-wrap:normal;hyphens:none;word-break:keep-all;font-size:clamp(11px,1.4vw,17px)}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.start .g .prev{max-width:40%}}
+/* низкий телефон стоя (393×659 Safari, 375×667, 360×640; Сайт 08.12): ряд плиток игр сжимался до 0 — ужимаем шапку, правило и ряд мух */
+@media (max-aspect-ratio:1/1) and (max-height:760px){.start{gap:6px}.start .vs small{display:none}.start .vs .ava{width:44px;height:44px}.start .vsmark{font-size:40px}
+  #ruleText{display:none}.fcard .bars{display:none}.urovni{margin-top:6px;gap:6px}}
+@media (max-aspect-ratio:1/1) and (max-height:760px){#startBench{display:none}.start .top .lbl{margin:4px 0 2px}}
+@media (max-aspect-ratio:1/1) and (max-height:760px){.start .g .card h3{white-space:normal;overflow-wrap:normal;hyphens:none;font-size:11px;line-height:1.1}.start .g .card{gap:3px;padding:4px}}
+/* на низком телефоне шапка «ТЫ vs МУХА» повторяет заголовок «ТЫ против МУХИ» — её место отдаём плиткам игр */
+@media (max-aspect-ratio:1/1) and (max-height:700px){.start .vs{display:none}}
