@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=51">
+<link rel="stylesheet" href="duel.css?v=53">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=40"></script>
+<script type="module" src="muha/duel.mjs?v=42"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -30,7 +30,7 @@
   <p class="logo"><i data-t="vsYou">ТЫ</i> <span data-t="vsAgainst">против</span> <em data-t="vsFlyG">МУХИ</em></p>
   <!-- Шапка партии (Сергей 27.11 «нормальный интерфейс»): ТЫ — таймер — МУХА, как на старте; выходы по углам, одного размера -->
   <div class="duelHead">
-    <div class="score you"><img src="art/igrok-avatar.png?v=1" alt="" width="256" height="256"><span><small data-t="you">ты</small><b id="sYou">0</b></span></div>
+    <div class="score you"><img src="art/igrok-avatar.png?v=1" alt="" width="256" height="256"><span><small id="youLbl" data-t="you">ты</small><b id="sYou">0</b></span></div>
     <b id="clock">1:00</b>
     <div class="score fly"><span><small id="flyLbl" data-t="fly">муха</small><b id="sFly">0</b></span><img src="art/muha-avatar.png?v=2" alt="" width="256" height="256"></div>
   </div>
@@ -66,7 +66,7 @@
   <div class="arenaInfo" id="arenaInfo" hidden><video id="arenaVideo" src="art/arena-boy.mp4" poster="art/arena-kadr.jpg?v=2" muted loop playsinline preload="none"></video>
     <p><b id="arenaZag" data-t="arenaZag">Это та же муха — только в бою</b><span id="arenaTxt" data-t="arenaTxt">Мозг мухи из поединка (грибовидное тело, коннектом MaleCNS) управляет самолётом. Четыре мухи-пилота учатся в каждом бою — против людей и друг друга.</span></p></div>
   <div class="rule"><p class="vyzov" id="vyzovTxt" hidden></p><span id="ruleText" data-t="rule">Минута. Ты слева, муха справа. Кто больше очков — тот победил.</span>
-    <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details></div>
+    <details class="about"><summary data-t="more">подробнее</summary><p data-t="about"></p></details><button type="button" class="smotret" id="smotret" data-t="smotret">▶ смотреть бой мух</button></div>
   <button type="button" class="play" id="play" data-t="play">ИГРАТЬ</button>
   <!-- Рекорд — одна незаметная строка под ИГРАТЬ (Сергей 08.12: «убери таблицу общих рекордов или в строку сделай незаметную») -->
   <aside class="top" id="startTop"><span class="lbl" data-t="topStart">рекорд</span><ol id="startTopList"></ol><span class="tabsTop" role="tablist"><button type="button" role="tab" id="tVse" aria-selected="true" data-t="tVse">Всё время</button><button type="button" role="tab" id="tDen" aria-selected="false" data-t="tDen">Дуэль дня</button></span><span id="startTopGame" hidden></span><p class="bench" id="startBench" hidden></p><p class="hint" id="startHint" hidden></p></aside>
@@ -81,7 +81,7 @@
   </div>
     <!-- Тетколор на сенсорном экране: свои крупные стрелки под твоим полем (его кнопки в рамке ужимались до 42×22 — Fable 28.11, п.1); жмут его же move/cycle/hardDrop. -->
     <div class="pad" id="pad" hidden><button type="button" data-k="left" data-t-aria="padLeft">◀</button><button type="button" data-k="cycle" data-t-aria="padCycle">⟳</button><button type="button" data-k="right" data-t-aria="padRight">▶</button><button type="button" data-k="drop" data-t-aria="padDrop">⤓</button></div>
-    <p class="podpis" data-t="tvoePole">твоё поле</p></section>
+    <p class="podpis" id="levPodpis" data-t="tvoePole">твоё поле</p></section>
   <section class="pole fly"><div class="slot fly"><div class="frameBox"><iframe id="fFly" title="Партия мухи" tabindex="-1"></iframe></div></div>
     <!-- мысль мухи — одна строка крупно под её полем -->
     <p class="podpis" id="think"></p><p class="note" id="note"></p></section>

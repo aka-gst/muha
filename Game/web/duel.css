@@ -340,3 +340,8 @@ body[data-rezhim="arena"] .start .top{display:none}
   background:linear-gradient(90deg,#07060dd9 0,#07060d66 35%,#07060d33 55%,#07060dd9 100%),url(art/oblozhka-shapka-tel.jpg?v=1) 45% 50%/cover no-repeat #0b0716}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.start .vs{min-height:0;padding:2px 3vw}}
 .start .vs .side b,.start .vs .side small{text-shadow:0 0 2px #000,0 2px 10px #000,0 0 18px #07060d}
+/* «смотреть бой мух» (обложка 08.12): вторая кнопка — тише ИГРАТЬ, но ≥44 */
+.rule .smotret{min-height:44px;padding:0 10px;border:1px solid #ff6b8a66;border-radius:10px;background:#ff2bd614;color:#ffb3c6;font:600 13px system-ui}
+.rule .smotret:hover{background:#ff2bd62a;color:#fff}
+body.smotret .pad{visibility:hidden}
+body.smotret .duelHead .score.you img{content:url(art/muha-avatar.png?v=2)}

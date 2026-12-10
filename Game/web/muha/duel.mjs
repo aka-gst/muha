@@ -3,11 +3,11 @@
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
 import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=7';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=19';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=22';
 import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=11';
 import {zapisat} from './lichnoe.mjs?v=3';
 import * as ramki from './ramki.mjs?v=6';
-import * as hody from './hody.mjs?v=2';
+import * as hody from './hody.mjs?v=3';
 import * as tab from './tablitsa.mjs?v=4';
 import * as povtor from './povtor.mjs?v=1';
 const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=tab;
@@ -57,15 +57,17 @@ function knopkiStarta(zhdu){
 async function start(){
   if(S.state==='playing')return;knopkiStarta(true);
   try{
-    await loadMB();const ur=uroven(),weights=S.sila==='obuchennaya'&&!ur.polnaya?await loadUroven(S.game,ur.k):null;
-    S.fly=newMBFly(S.game,{trained:S.sila==='obuchennaya',weights});S.vZachet=S.sila==='obuchennaya'&&ur.polnaya;
+    await loadMB();const ur=S.smotret?urovniIgry(S.game).at(-1):uroven(),obuch=S.smotret||S.sila==='obuchennaya',weights=obuch&&!ur.polnaya?await loadUroven(S.game,ur.k):null;
+    S.fly=newMBFly(S.game,{trained:obuch,weights});S.vZachet=!S.smotret&&S.sila==='obuchennaya'&&ur.polnaya;
+    // «Смотреть» (обложка 08.12: «смотреть, как мухи воюют»): слева муха ур. 1, справа обученная, один расклад, ходов поровну
+    if(S.smotret){const u1=urovniIgry(S.game)[0];S.lev={moves:0,flyMs:[],flyDone:false,flyFinal:null,k:u1.k,partiy:u1.partiy};S.flyL=newMBFly(S.game,{trained:true,weights:await loadUroven(S.game,u1.k)})}
     // с обученной мухой — зерно у сервера-судьи (таблица); поля перезагружаются на его зерне
     Object.assign(S,{startId:null,sud:null,sudP:null,sudErr:'',topErr:''});
     if(S.vZachet&&!Q.has('seed')){ // в зачёт (таблица, судья) — только полностью обученная; уровни ниже — тренировка
       try{const st=await api('/muha/start',{igra:igraKey(),...(S.den?{den:true}:S.zadano!=null?{zerno:S.zadano}:{})});
         S.seed=st.zerno;S.startId=st.start;$('fFly').src=srcFor('muha')}
       catch(e){S.topErr=t('topDown',e.message)}}
-    await new Promise(r=>{$('fYou').addEventListener('load',r,{once:true});$('fYou').src=srcFor('ty',true)}); // твоё поле — со звуком
+    await new Promise(r=>{$('fYou').addEventListener('load',r,{once:true});$('fYou').src=S.smotret?srcFor('muha',true):srcFor('ty',true)}); // твоё поле — со звуком; в «смотреть» — поле второй мухи
     const [hy,hf]=await Promise.all([waitHook($('fYou'),S.seed),waitHook($('fFly'),S.seed)]);hy.start();hf.start();odinVid()}
   catch(e){$('note').textContent=$('startHint').textContent=t('notStarted')+(e?.message||e);knopkiStarta(false);return}
   await fitFly(); // партия уже идёт в рамках — подогнать под её раскладку, пока шторки закрыты
@@ -76,20 +78,22 @@ async function start(){
   try{$('fYou').contentWindow.focus()}catch{}
   S.popytka=(S.popytka||0)+1;track('muha-start',{igra:S.game,sila:silaKey(),popytka:S.popytka});
   tick();
-  (S.game==='lines'?hody.linesLoop:hody.tetLoop)(S.token).catch(e=>{console.warn(e);S.flyDone=true;$('note').textContent=t('stumbled')+(e?.message||e)})}
+  (S.game==='lines'?hody.linesLoop:hody.tetLoop)(S.token).catch(e=>{console.warn(e);S.flyDone=true;$('note').textContent=t('stumbled')+(e?.message||e)});
+  if(S.smotret){document.body.classList.add('smotret');$('youLbl').textContent=t('muhaUr',S.lev.k);$('levPodpis').textContent=t('smPole',S.lev.partiy);$('go').textContent=t('smStop');$('flyLbl').textContent=t('flyLblO');
+    (S.game==='lines'?hody.linesLoop:hody.tetLoop)(S.token,S.lev,'fYou',S.flyL,false).catch(e=>{console.warn(e);S.lev.flyDone=true})}}
 // Линии бросают вид поля и фон на каждую партию в каждой рамке свой — у мухи ставим тот же, что выпал тебе (Fable 28.11, A).
 // Только вид (data-board-style/back-style на его body), правила и шары не трогаются.
 function odinVid(){if(S.game!=='lines')return;try{const a=$('fYou').contentDocument.body.dataset,b=$('fFly').contentDocument.body.dataset;
   for(const k of ['boardStyle','backStyle'])if(a[k])b[k]=a[k]}catch{}}
 function scores(){
   const a=hookOf($('fYou'))?.state(),b=hookOf($('fFly'))?.state();
-  return {you:S.you?S.you.score:a?.score??0,fly:S.flyFinal??b?.score??0,youOver:!!S.you||!!a?.gameOver,flyOver:S.flyDone||!!b?.gameOver}}
+  return {you:S.you?S.you.score:(S.smotret&&S.lev?.flyFinal!=null?S.lev.flyFinal:a?.score??0),fly:S.flyFinal??b?.score??0,youOver:!!S.you||!!a?.gameOver||(S.smotret&&!!S.lev?.flyDone),flyOver:S.flyDone||!!b?.gameOver}}
 // Твоя минута кончилась (или партия): дожидаемся, пока его игра закончит начатый ход, и фиксируем счёт и журнал.
 async function youDone(){
   if(S.you)return;S.you={score:0,log:[]};const h=hookOf($('fYou'));
   const zabita=!!h?.state()?.gameOver;$('timeup').querySelector('b').textContent=t(zabita?'doskaZabita':'timeUp');document.body.classList.add('youdone');
   for(let w=0;w<80&&h;w++){const st=h.state();if(!st.locked&&!st.resolving)break;await sleep(50)}
-  const st=h?.state();S.you={score:st?.score??0,log:h?.log?h.log():[],seed:h?.seed??null};
+  const st=h?.state();S.you={score:(S.smotret&&S.lev?.flyFinal!=null?S.lev.flyFinal:st?.score??0),log:h?.log?h.log():[],seed:h?.seed??null};
   if(S.startId)S.sudP=api('/muha/finish',{start:S.startId,log:S.you.log}).then(j=>{S.sud=j},e=>{S.sudErr=e.message})}
 function tick(){
   if(S.state!=='playing')return;podpravit();
@@ -99,7 +103,7 @@ function tick(){
   if(fs?.gameOver&&!S.flyVybyla){S.flyVybyla=$('clock').textContent;$('think').textContent=t('muhaVybyla',S.flyVybyla)}
   if(ys?.gameOver&&!S.tyVybyl)S.tyVybyl=$('clock').textContent;
   $('sYou').textContent=s.you;$('sFly').textContent=s.fly;$('clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-  if((left<=0||s.youOver)&&!S.you)youDone();
+  if(((left<=0&&!S.smotret)||s.youOver)&&!S.you)youDone(); // в «смотреть» левая муха доигрывает свои ходы, как правая
   if(S.you&&S.you.log&&s.flyOver)return finish(left<=0?'time':'both');
   S.timer=setTimeout(tick,200)}
 function finish(reason){
@@ -110,15 +114,16 @@ function finish(reason){
   for(const b of [$('gLines'),$('gTet'),$('lang'),...silaBtns()])b.disabled=false;$('go').textContent=t('start');
   const ms=S.flyMs.slice().sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:0;
   ramki.perenavesti(); // поля ужимаются под полосу итога — тот же вид, только масштаб (Fable 28.11, п.10)
-  S.sdalsya=reason==='quit';S.lich=zapisat(S.game,silaKey(),s.you,s.fly);
+  S.sdalsya=reason==='quit';S.lich=S.smotret?null:zapisat(S.game,silaKey(),s.you,s.fly);
   // победил — предложить следующую ступень: новорождённая → обученная ур.1 → … (п.9)
-  S.dalshe=s.you>s.fly&&reason!=='quit'?sleduyushiy():null;
-  itog(s.you,s.fly);document.body.classList.remove('youdone');document.body.classList.add('over');$('end').classList.remove('vysokiy','povtorM');
+  S.dalshe=s.you>s.fly&&reason!=='quit'&&!S.smotret?sleduyushiy():null;
+  itog(s.you,s.fly);if(S.smotret){$('verdict').textContent=s.fly>s.you?t('smObuch',s.fly-s.you):s.you>s.fly?t('smUr',S.lev.k,s.you-s.fly):t('draw');$('nehvat').textContent=t('smPodskaz')}document.body.classList.remove('youdone');document.body.classList.add('over');$('end').classList.remove('vysokiy','povtorM');
   $('think').textContent=S.flyVybyla?t('muhaVybyla',S.flyVybyla):'';
   $('detail').textContent=[t(reason==='time'?'rTime':reason==='quit'?'rQuit':'rBoth'),S.tyVybyl&&t('tyVybyl',S.tyVybyl),S.flyVybyla&&t('muhaVybyla',S.flyVybyla)].filter(Boolean).join(' · ');
   window.__duelReport={reason,...s,flyMoves:S.moves,thinkMedianMs:med,seed:S.seed,sila:silaKey(),game:S.game,youLog:S.you?.log||[],
     flyLog:(hookOf($('fFly'))?.log?.()||[]).slice(0,S.moves),flyPieces:hookOf($('fFly'))?.state?.().pieces??null};
   $('end').showModal();ramki.perenavesti();
+  if(S.smotret){track('muha-smotret-itog',{igra:S.game,ur1:s.you,obuchennaya:s.fly});$('top').hidden=true;return}
   track('muha-itog',{igra:S.game,sila:silaKey(),ty:s.you,muha:s.fly,itog:s.you>s.fly?'pobeda':s.you===s.fly?'nichya':'porazhenie'});
   if(reason!=='quit')tab.showTop();else $('top').hidden=true}
 
@@ -138,6 +143,7 @@ let revansh=false;
 $('end').addEventListener('close',()=>{
   if(S.state!=='over')return;S.vyzov=null;$('drug').textContent=t('drug');
   if(S.dalshe&&revansh){S.sila='obuchennaya';S.uroven=S.dalshe.k}S.dalshe=null;
+  if(!revansh)S.smotret=false;document.body.classList.remove('smotret');$('youLbl').textContent=t('you');$('levPodpis').textContent=t('tvoePole');
   setGame(S.game);fitSoon();if(revansh){revansh=false;start()}});
 $('again').onclick=()=>{revansh=true;$('end').close()};$('close').onclick=()=>$('end').close();
 $('tot').onclick=()=>{S.zadano=S.seed;revansh=true;$('end').close()};
@@ -202,7 +208,8 @@ function rezhimArena(kto){kto=kto===true?'arena':kto||null;S.arena=kto;const v=$
   else{v.pause();$('play').textContent=t('play')}}
 $('gArena').onclick=()=>{if(S.state!=='playing')rezhimArena('arena')};$('gPulse').onclick=()=>{if(S.state!=='playing')rezhimArena('pulse')};
 $('gLines').onclick=()=>{rezhimArena(null);setGame('lines')};$('gTet').onclick=()=>{rezhimArena(null);setGame('tetcolor')};
-$('play').onclick=()=>{const d=VNESH[S.arena];if(d){track(d.sobytie,{});location.href=d.href}else start()};
+$('play').onclick=()=>{const d=VNESH[S.arena];if(d){track(d.sobytie,{});location.href=d.href}else{S.smotret=false;start()}};
+$('smotret').onclick=()=>{if(S.state==='playing')return;S.smotret=true;track('muha-smotret',{igra:S.game});start()};
 $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.you||{score:scores().you,log:null},finish('quit'))):start();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
 // Язык: RU/EN в шапке; поля перезагружаются (его игры по-английски — подменой строк в рамке).
