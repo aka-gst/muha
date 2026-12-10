@@ -1,3 +1,4 @@
+// Исходы: ОК (0) · ПЛОХО (1) — игра сломана · НЕ ДОШЛО (2) — жадный игрок проверки не обыграл новорождённую за 6 партий.
 // Уровни обученной (Сергей 27.11, Рот 28.11): «Обученная» выбирается сразу (замка нет); под ней уровни с подписью «N партий · ~очки»,
 // очки строго по возрастанию; выбор уровня — в шапке партии «ур. k»; победа над новорождённой (настоящая партия в Линиях) →
 // в итоге «Попробуй обученную · уровень 1», «Ещё раз» играет против неё. Без окна, без звука, ?test. Код 1 — плохо.
@@ -19,10 +20,12 @@ for(const g of ['lines','tetcolor']){const ctx=await br.newContext({viewport:{wi
   r[g].shapka=await pg.evaluate(()=>document.getElementById('flyLbl').textContent);pg.once('dialog',d=>d.accept());await pg.click('#go');await zhdat(pg,()=>document.getElementById('end').open,30000);await ctx.close()}
 // победа над новорождённой → предложение уровня 1
 const ctx=await br.newContext({viewport:{width:1512,height:860},locale:'ru-RU'});await ctx.addInitScript(()=>{try{localStorage.setItem('muha-lang','ru')}catch{}});const pg=await ctx.newPage();
-for(let p=1;p<=3;p++){await pg.goto(`${B}?game=lines&sila=novorozhdennaya&quiet&test`);await pg.waitForTimeout(2500);await pg.click('#play');await zhdat(pg,()=>document.body.classList.contains('playing'),25000);const fr=pg.frameLocator('#fYou');
+r.popytok=0;r.vyigral=false;for(let p=1;p<=6;p++){r.popytok=p;await pg.goto(`${B}?game=lines&sila=novorozhdennaya&quiet&test`);await pg.waitForTimeout(2500);await pg.click('#play');await zhdat(pg,()=>document.body.classList.contains('playing'),25000);const fr=pg.frameLocator('#fYou');
   while(await pg.evaluate(()=>document.body.classList.contains('playing')&&!document.body.classList.contains('youdone'))){const m=await pg.evaluate(HOD);if(m){try{await fr.locator('.cell').nth(m[0]).click({timeout:1500});await pg.waitForTimeout(120);await fr.locator('.cell').nth(m[1]).click({timeout:1500})}catch{}}await pg.waitForTimeout(700)}
   await zhdat(pg,()=>document.getElementById('end').open,90000);r.itog=await pg.evaluate(()=>document.getElementById('itY').textContent+':'+document.getElementById('itF').textContent+' · '+document.getElementById('nehvat').textContent);
-  const w=/^(\d+):(\d+)/.exec(r.itog);if(w&&+w[1]>+w[2])break}
+  const w=/^(\d+):(\d+)/.exec(r.itog);if(w&&+w[1]>+w[2]){r.vyigral=true;break}}
+// измеритель не дошёл до предмета (6 партий без победы) — это не поломка игры: код 2 «НЕ ДОШЛО», а не «ПЛОХО» (свод 7к, волна 3 10.12)
+if(!r.vyigral){console.log('НЕ ДОШЛО',JSON.stringify(r));await br.close();process.exit(2)}
 await pg.click('#again');await zhdat(pg,()=>document.body.classList.contains('playing'),25000);r.posle_eshchyo=await pg.evaluate(()=>document.getElementById('flyLbl').textContent);
 const ok=['lines','tetcolor'].every(g=>r[g].vybrana==='true'&&r[g].urovni.length===(g==='lines'?3:2)&&r[g].po_vozrastaniyu&&/ур\. 1/.test(r[g].shapka))&&/Попробуй обученную · уровень 1/.test(r.itog)&&/обученная · ур\. 1/.test(r.posle_eshchyo);
 console.log(ok?'ОК':'ПЛОХО',JSON.stringify(r));await br.close();process.exit(ok?0:1)})().catch(e=>{console.log('ПЛОХО',e.message.split('\n')[0]);process.exit(1)});

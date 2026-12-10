@@ -72,7 +72,7 @@ dialog h2{margin:0 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px
 @media (max-aspect-ratio:1/1){
   :root{--bar:52px}
   .bar{gap:4px;padding:4px 6px}.bar .home,#go{width:74px;font-size:12px}
-  .duelHead{gap:8px;width:calc(100% - 170px)}.duelHead img{display:none}.duelHead b{font-size:22px}.duelHead small{font-size:9px}#clock{font-size:24px}
+  .duelHead{gap:8px;width:calc(100% - 170px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.duelHead .score,.duelHead .score span{min-width:0;max-width:100%}.duelHead small{overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}.duelHead img{display:none}.duelHead b{font-size:22px}.duelHead small{font-size:9px}#clock{font-size:24px}
   .arena{grid-template-columns:1fr;grid-template-rows:64fr 36fr;gap:6px;padding:4px 6px 6px}
   .podpis{font-size:13px}
 }
@@ -317,6 +317,9 @@ body.over .arena{height:calc(100dvh - var(--bar) - var(--itog))}
   .start .f>.lbl{display:none}.start .fcard{padding:2px 8px}.start .fcard .ic{width:30px;height:30px}.start .fcard .silaP{display:none}
   .start .urovni button{min-height:44px}.start .rule{display:none}.start .play{min-height:56px}
   .start .top{display:none}
+  /* 844×390: от строки правил остаётся только «смотреть бой мух» — в ряд с ИГРАТЬ (волна 3, 10.12) */
+  .start .rule{display:flex;grid-row:5;justify-self:end;align-self:center}.start .rule>:not(.smotret){display:none}
+  .start .play{margin-right:172px}.rule .smotret{width:164px}
 }
 @media (max-aspect-ratio:1/1){
   .start .fcard{padding:4px 22px 4px 8px}.start .fcard h3{font-size:clamp(12px,3.6vw,15px)}
