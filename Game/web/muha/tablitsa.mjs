@@ -1,7 +1,7 @@
 // Таблица поединка: облако игр (п.30б). Сервер — судья: выдал зерно, принимает журнал ходов и сам считает оба счёта;
 // в таблицу — только победа над мухой (разница > 0), порядок по разнице «ты − муха». ?test — записи с меткой test: (п.30).
 // Дуэль дня (разбор Fable 27.11): один расклад на всех до полуночи по Москве, своя таблица (den у записи).
-import {t} from './i18n.mjs?v=25';
+import {t} from './i18n.mjs?v=26';
 let S,itog;const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
 export function svyazat(state,itogFn){S=state;itog=itogFn}
 const API=(Q.get('oblako')||'/oblako')+'/api';

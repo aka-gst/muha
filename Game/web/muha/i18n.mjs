@@ -68,7 +68,7 @@ const D={
   rostPusk:{ru:'▶ РАСТИТЬ',en:'▶ RAISE'},rostDalshe:{ru:'▶ РАСТИТЬ ДАЛЬШЕ',en:'▶ KEEP RAISING'},rostPauza:{ru:'⏸ ПАУЗА',en:'⏸ PAUSE'},
   rostBoy:{ru:'⚔ СРАЗИТЬСЯ С НЕЙ',en:'⚔ FIGHT IT'},rostZanovo:{ru:'↺ заново',en:'↺ restart'},rostNazad:{ru:'← назад',en:'← back'},
   rostZanovoQ:{ru:'Стереть твою муху и вырастить с нуля? Её партии пропадут.',en:'Erase your fly and raise a new one from zero? Its games will be lost.'},
-  rostSt0:{ru:'личинка',en:'larva'},rostSt1:{ru:'муха',en:'fly'},rostSt2:{ru:'неоновая муха',en:'neon fly'},
+  rostSt0:{ru:'яйцо',en:'egg'},rostSt1:{ru:'муха',en:'fly'},rostSt2:{ru:'неоновая муха',en:'neon fly'},
   rostMomLiniya:{ru:'Впервые собрала линию!',en:'First line ever!'},rostMomRyad:{ru:'Впервые сожгла ряд!',en:'First clear ever!'},
   rostMomRekord:{ru:n=>`Новый рекорд: ${num(n,'ru')}!`,en:n=>`New record: ${num(n,'en')}!`},
   rostDoskaUsk:{ru:(p,x)=>`партия ${p} · ×${x}`,en:(p,x)=>`game ${p} · ×${x}`},rostDoskaReal:{ru:p=>`партия ${p} · темп поединка`,en:p=>`game ${p} · duel speed`},

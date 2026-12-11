@@ -2,7 +2,7 @@
 // Образцы: Creatures (1996) — живой мозг, который растишь сам и к которому возвращаешься; MarI/O — рост виден кривой, а не словами.
 // Муха учится в фоне (rost-worker.js), график — очки поединка за минуту по партиям, линии — уровни других мух (mb-ui urovniIgry).
 // Хранение только в этом браузере: localStorage 'muha-moya:<игра>' = {partiy, w(base64), hist:[[партия, сила]], vehi:[k]}.
-import {wToB64,wFromB64} from './mb-fly.mjs?v=2';import {loadMB,urovniIgry,gameKey} from './mb-ui.mjs?v=8';import {t} from './i18n.mjs?v=25';import {track} from './tablitsa.mjs?v=6';import {doskaRosta} from './povtor.mjs?v=4';import {FLY_MOVES} from './duel-core.mjs';
+import {wToB64,wFromB64} from './mb-fly.mjs?v=2';import {loadMB,urovniIgry,gameKey} from './mb-ui.mjs?v=8';import {t} from './i18n.mjs?v=26';import {track} from './tablitsa.mjs?v=6';import {doskaRosta} from './povtor.mjs?v=4';import {FLY_MOVES} from './duel-core.mjs';
 // Лестница — средние очки уровней на ТЕХ ЖЕ 6 раскладах, что меряет воркер (tools/rost-lestnica.mjs, 11.12); partiy — сколько учились уровни.
 const LESTNICA={lines:[{k:1,s:91.7,partiy:100},{k:2,s:222.5,partiy:300},{k:3,s:226.7,partiy:700,polnaya:true}],tetcolor:[{k:1,s:921.3,partiy:1},{k:2,s:1177,partiy:500,polnaya:true}]};
 const $=id=>document.getElementById(id),KEY=g=>`muha-moya:${gameKey(g)}`;
@@ -12,8 +12,8 @@ export function moyaSila(game){const h=moya(game)?.hist||[];return h.length?Math
 function sokhranit(game,v){try{localStorage.setItem(KEY(game),JSON.stringify(v))}catch{}}
 let W=null,R=null,NZ=null;
 // Существо (образец — Creatures/тамагочи: растишь существо, а не число): стадия по догнанным уровням, свечение — по силе.
-const STADII=[{im:'novorozhdennaya',k:'rostSt0'},{im:'obuchennaya',k:'rostSt1'},{im:'obuchennaya',k:'rostSt2'}];
-const ART=n=>new URL(`../art/muha-${n}.png?v=1`,import.meta.url).href;
+const STADII=[{im:'novorozhdennaya',k:'rostSt0'},{im:'avatar',k:'rostSt1'},{im:'avatar',k:'rostSt2'}];
+const ART=n=>new URL(`../art/muha-${n}.png?v=${n==='avatar'?2:1}`,import.meta.url).href;
 function sushchestvo(){if(!R)return;const v=R.v,st=Math.min(2,v.vehi.length),el=$('rostSushch'),s=v.hist.length?smooth(v.hist):0;
   el.style.setProperty('--svet',Math.min(1,s/R.u.at(-1).s).toFixed(2));if(el.dataset.st!==String(st)){const bylo=el.dataset.st;el.dataset.st=st;
     $('rostSushchImg').src=ART(STADII[st].im);$('rostSushchIm').textContent=t(STADII[st].k);if(bylo!==undefined){el.classList.remove('rost-pop');void el.offsetWidth;el.classList.add('rost-pop')}}}
