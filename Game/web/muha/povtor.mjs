@@ -1,7 +1,7 @@
 // Повтор «как она тебя обыграла» (разбор Fable 27.11, «Добавить»): во время партии каждые 200 мс — снимок обеих досок
 // из крючков его игр (только когда что-то изменилось). После партии — та же минута на холсте 1080×1080 за ~10 с (×6):
 // слева твоя доска, справа доска мухи, сверху счёт. Холст — и ролик (MediaRecorder, webm), и картинка итога (png) для шаринга.
-import {t} from './i18n.mjs?v=24';
+import {t} from './i18n.mjs?v=25';
 const LINES_KONF=['red','yellow','green','blue','violet','pink','orange','wild','bomb','stone'];
 const TET=['#ff2bd6','#efff00','#00ff85','#00d9ff','#9b5cff'];
 const SIDE=1080,SKOROST=6;
@@ -24,6 +24,8 @@ function doska(ctx,board,x,y,w,h){
     if(v===null||v===undefined)continue;
     if(igra==='lines'){const im=konfeta(v);if(im?.complete&&im.naturalWidth)ctx.drawImage(im,px+cell*.06,py+cell*.06,cell*.88,cell*.88);else{ctx.fillStyle='#ccc';ctx.beginPath();ctx.arc(px+cell/2,py+cell/2,cell*.35,0,7);ctx.fill()}}
     else{ctx.fillStyle=TET[v]||'#888';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=cell*.4;ctx.fillRect(px+2,py+2,cell-4,cell-4);ctx.shadowBlur=0}}}
+// доска для экрана роста (rost.mjs): та же отрисовка конфет/стакана
+export function doskaRosta(ctx,board,x,y,w,h,g){igra=g;if(g==='lines')LINES_KONF.forEach((_,i)=>konfeta(i));doska(ctx,board,x,y,w,h)}
 // один кадр повтора (или итога): фон, счёт, обе доски, подпись сайта
 export function risovat(cv,k,chast){
   const ctx=cv.getContext('2d'),f=k||kadry.at(-1);if(!f)return;

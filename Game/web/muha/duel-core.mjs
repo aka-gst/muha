@@ -1,7 +1,7 @@
 // Ход мухи в поединке — одна и та же функция в браузере (duel.mjs) и на сервере (judge/muha-sim.mjs):
 // доска его игры → те же датчики, что при обучении → лучший ход по памяти; ничьи решает зерно партии.
 // Поэтому счёт мухи для зерна сервер знает заранее, а живая муха на странице набирает ровно его.
-import {TET,LINES} from './mb-noses.mjs?v=2';import {canPlace} from './tet-sim.mjs';
+import {TET,LINES} from './mb-noses.mjs?v=3';import {canPlace} from './tet-sim.mjs';
 export const FLY_MOVES={lines:30,tetcolor:85}; // сколько ходов делает муха за поединок (≈ минута в темпе его анимаций)
 export function tieRandom(seed){let a=(seed^0x5EED)>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 export function linesView(st){return {snapshot:()=>({ready:true,board:st.board,nextColors:st.nextColors,score:st.score,turns:st.turns,lines:st.lines,started:st.started,gameOver:st.gameOver,locked:st.locked,free:st.board.flat().filter(v=>v===null).length,wildLeft:st.wildLife?st.wildLife-(st.turns-st.wildBorn):0})}}

@@ -1,5 +1,5 @@
 // Грибовидное тело мухи в поединке: загрузка схемы и обученных весов, ход мухи, учёба «с нуля» в фоне, окно «доказать».
-import {fromData,MBFly,wFromB64} from './mb-fly.mjs?v=2';import {TET,LINES} from './mb-noses.mjs?v=2';
+import {fromData,MBFly,wFromB64} from './mb-fly.mjs?v=2';import {TET,LINES} from './mb-noses.mjs?v=3';
 import {act as tetAct} from './tet-env.mjs';import {act as linesAct} from './neon-env.mjs';
 export const MB_V=3;
 let DATA=null,MB=null;

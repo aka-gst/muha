@@ -374,3 +374,19 @@ body.smotret .duelHead .score.you img{content:url(art/muha-avatar.png?v=2)}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.rost{gap:5px;padding:6px 12px 8px}.rostKnopki button{min-height:44px}.rostPodskaz{display:none}}
 @media (min-aspect-ratio:1/1) and (max-width:1100px){.start .f .sila{gap:6px}.start .f .sila .fcard .ic{display:none}.start .f .sila .fcard{padding:4px 8px;justify-content:center;text-align:center}
   .start .f .sila .fcard h3{font-size:clamp(11px,1.5vw,15px);white-space:nowrap}}
+/* Экран роста, 11.12 (Рот: «кривая не игра»): слева живая доска её партии и само существо, справа график */
+.rostScena{min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:10px}
+.rostDoska{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;border:1px solid #42ffb044;border-radius:14px;background:#06080fcc;box-shadow:inset 0 0 40px -20px #42ffb0}
+.rostDoskaPole{position:relative;min-height:0}.rostDoskaPole canvas{position:absolute;inset:0;display:block}
+.rostDoskaNiz{display:flex;align-items:center;gap:10px;padding:2px 12px 8px;min-height:52px}
+.rostSushch{--svet:0;display:flex;align-items:center;gap:8px;font:900 clamp(14px,1.8vw,19px)/1 system-ui;color:#c9c3dd;white-space:nowrap}
+.rostSushch img{width:calc(34px + 18px*var(--svet));height:auto;transition:width .6s,filter .6s;filter:grayscale(.7) brightness(.75)}
+.rostSushch[data-st="1"]{color:#ffb3c6}.rostSushch[data-st="1"] img{filter:drop-shadow(0 0 calc(2px + 8px*var(--svet)) #ff6b8a)}
+.rostSushch[data-st="2"]{color:#42ffb0;text-shadow:0 0 10px #42ffb0}.rostSushch[data-st="2"] img{filter:saturate(1.5) drop-shadow(0 0 2px #42ffb0) drop-shadow(0 0 calc(6px + 14px*var(--svet)) #42ffb0)}
+.rostSushch.rost-pop img{animation:rostPop .9s cubic-bezier(.2,1.8,.4,1)}@keyframes rostPop{0%{transform:scale(.3) rotate(-20deg)}100%{transform:none}}
+.rostDoskaZag{margin:0 0 0 auto;font:700 clamp(12px,1.5vw,16px)/1.2 system-ui;color:var(--dust);text-align:right;font-variant-numeric:tabular-nums}
+.rostMoment{position:absolute;left:50%;top:14%;transform:translate(-50%,0);margin:0;padding:8px 16px;border-radius:12px;background:#07060de6;font:900 clamp(16px,2.6vw,28px)/1.1 system-ui;text-align:center;white-space:nowrap;pointer-events:none}
+.rostMoment.zel{border:2px solid #42ffb0;color:#42ffb0;text-shadow:0 0 12px #42ffb0}.rostMoment.roz{border:2px solid #ff6b8a;color:#ffd0db;text-shadow:0 0 12px #ff2bd6}
+.rostMoment.vspyshka{animation:moment .7s cubic-bezier(.2,1.6,.4,1)}@keyframes moment{0%{transform:translate(-50%,0) scale(.4);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+@media (max-aspect-ratio:1/1){.rostScena{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}.rostMoment{white-space:normal;width:86%}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.rostDoskaNiz{min-height:40px;padding:0 8px 4px}.rostSushch img{width:calc(26px + 10px*var(--svet))}}

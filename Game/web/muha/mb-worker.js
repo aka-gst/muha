@@ -1,6 +1,6 @@
 // Фоновая учёба грибовидного тела «с нуля у тебя на глазах»: партии подряд на учебных зёрнах,
 // веса KC→MBON уходят на страницу раз в 0,7 с — муха в поединке ходит текущими.
-import {fromData,MBFly,playMB} from './mb-fly.mjs?v=2';import {makeTetNose,makeLinesNose,TET,LINES} from './mb-noses.mjs?v=2';
+import {fromData,MBFly,playMB} from './mb-fly.mjs?v=2';import {makeTetNose,makeLinesNose,TET,LINES} from './mb-noses.mjs?v=3';
 onmessage=async e=>{const m=e.data||{};if(m.cmd!=='train')return;
   const d=await (await fetch(new URL('./mb-data.json?v='+(m.v||1),import.meta.url))).json();const mb=fromData(d.circuit);
   const tet=m.game==='tetcolor',N=tet?TET:LINES,g=tet?makeTetNose():makeLinesNose(),fly=new MBFly(mb,{channels:N.channels,seed:(Math.random()*1e9)>>>0});

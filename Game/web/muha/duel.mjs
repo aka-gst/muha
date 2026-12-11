@@ -2,14 +2,14 @@
 // его сохранение, рекорды и лидерборд). Слева ходишь ты; справа ходит мозг мухи (грибовидное тело MaleCNS).
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
-import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=7';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=24';
-import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=13';import {moya,moyVes,otkryt,podklyuchit} from './rost.mjs?v=6';
+import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=8';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=25';
+import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=13';import {moya,moyVes,otkryt,podklyuchit} from './rost.mjs?v=8';
 import {zapisat} from './lichnoe.mjs?v=3';
 import * as ramki from './ramki.mjs?v=6';
 import * as hody from './hody.mjs?v=5';
 import * as tab from './tablitsa.mjs?v=6';
-import * as povtor from './povtor.mjs?v=3';
+import * as povtor from './povtor.mjs?v=4';
 const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=tab;
 
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');

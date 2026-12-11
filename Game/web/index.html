@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=60">
+<link rel="stylesheet" href="duel.css?v=61">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
 <script type="module" src="muha/duel.mjs?v=44"></script>
@@ -90,7 +90,9 @@
 <!-- «Вырасти свою муху» (11.12): муха учится на глазах, график очков поединка по партиям, вехи — уровни других мух (muha/rost.mjs) -->
 <section class="rost" id="rost" hidden aria-labelledby="rostZag">
   <div class="rostVerh"><button type="button" class="nav" id="rostNazad" data-t="rostNazad">← назад</button><h2 id="rostZag">Твоя муха</h2></div>
-  <div class="rostGraf"><canvas id="rostCanvas" aria-hidden="true"></canvas><p class="rostVeha" id="rostVeha" role="status" hidden></p></div>
+  <div class="rostScena"><div class="rostDoska"><div class="rostDoskaPole"><canvas id="rostDoskaCv" aria-hidden="true"></canvas><p class="rostMoment" id="rostMoment" role="status" hidden></p></div>
+    <div class="rostDoskaNiz"><div class="rostSushch" id="rostSushch"><img id="rostSushchImg" alt="" width="128" height="128"><span id="rostSushchIm"></span></div><p class="rostDoskaZag" id="rostDoskaZag"></p></div></div>
+  <div class="rostGraf"><canvas id="rostCanvas" aria-hidden="true"></canvas><p class="rostVeha" id="rostVeha" role="status" hidden></p></div></div>
   <p class="rostStat" id="rostStat"></p><p class="rostPodskaz" id="rostPodskaz"></p>
   <div class="rostKnopki"><button type="button" class="play" id="rostPusk" data-t="rostPusk">▶ РАСТИТЬ</button><button type="button" class="rostBoy" id="rostBoy" data-t="rostBoy">⚔ СРАЗИТЬСЯ С НЕЙ</button><button type="button" class="rostZanovo" id="rostZanovo" data-t="rostZanovo">↺ заново</button></div>
 </section>

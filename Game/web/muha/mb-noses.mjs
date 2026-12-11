@@ -18,6 +18,7 @@ function adapter(N,E,Make,id,title,result){let game,obs,opts;
     reset(seed){game=new Make(seed);obs=E.observe(game);opts=null},
     candidates(){opts=N.options(game,obs);return opts},
     pick(i){const a=opts[i].action,r=E.act(game,a),next=E.observe(game),ev=E.evaluate(obs,next,r);obs=next;return {reward:ev.reward,done:!!next.terminal||!!ev.terminal}},
-    result(){return result(game)}}}
+    result(){return result(game)},
+    doska(){return {board:game.board.map(r=>r.slice()),score:game.score,linii:game.lines??game.cleared??0}}}}// для экрана роста: что сейчас на её доске
 export const makeTetNose=()=>adapter(TET,TE,TetGame,'tetcolor','Тетколор',g=>({score:g.score,pieces:g.pieces,higherIsBetter:true}));
 export const makeLinesNose=()=>adapter(LINES,NE,NeonGame,'neon-lines','Неон Линии',g=>({score:g.score,lines:g.lines,turns:g.turns,higherIsBetter:true}));
