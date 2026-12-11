@@ -8,7 +8,7 @@ const KONF={r:'red',y:'yellow',g:'green',b:'blue',v:'violet',p:'pink',o:'orange'
 const LINES='..r....yy.b.ggggg.p..o..v.b...r..y..',TET='..m....y....c.c..mgy.cymgymgcy';
 const TETC={m:'#ff2bd6',y:'#efff00',g:'#00ff85',c:'#00d9ff'};
 export function previews(){
-  const pl=$('prevLines'),pt=$('prevTet');if(pl.childElementCount)return;
+  const pl=$('prevLines'),pt=$('prevTet');if(!pl||!pt||pl.childElementCount)return;// 11.12: в карточках живые кадры, схемы не рисуем
   for(const ch of LINES){const s=document.createElement('span');if(KONF[ch])s.style.backgroundImage=`url(/lines/art/ball-konfeta-${KONF[ch]}.png?v=1)`;pl.append(s)}
   for(const ch of TET){const s=document.createElement('span');if(TETC[ch]){s.className='k';s.style.color=TETC[ch]}pt.append(s)}}
 
@@ -33,8 +33,8 @@ export async function startTop(game,api,filtr,sila,den){
   // всегда пять строк: пустые места — «свободно» (пустая колонка не висит тёмным полем — Рот 23.11)
   // одна строка: лучший или «пока никого — обыграй муху» (Сергей 08.12: таблицу — в незаметную строку)
   const pyat=items=>items.length?items.slice(0,1).map(it=>row(it.imya_pokaza||t('noName'),`${it.ty} : ${it.muha}`,it.ty>it.muha?'win':'')):[row(t(sila==='obuchennaya'?'nikogo':'nikogoNov'),'','free')];
-  try{const f=encodeURIComponent(filtr()),r=await api(`/collections/poedinki_muhi/records?perPage=1&sort=-raznost,sozdano&filter=${f}`);ol.replaceChildren(...pyat(r.items))}
-  catch(e){ol.replaceChildren(row(t('topFail')+e.message,'','free'))}}
+  try{const f=encodeURIComponent(filtr()),r=await api(`/collections/poedinki_muhi/records?perPage=1&sort=-raznost,sozdano&filter=${f}`);ol.replaceChildren(...pyat(r.items));$('startTop').classList.remove('net')}
+  catch(e){ol.replaceChildren();$('startTop').classList.add('net');console.warn('таблица:',e.message)}}// нет таблицы — нет строки (Сергей 11.12)
 
 // Муха моргает раз в 3–5 с на 130 мс (Рот 23.11): две картинки друг на друге, класс morg. Без движения — если человек его отключил.
 export function morgat(){const ava=document.querySelector('.ava.fly');if(!ava||matchMedia('(prefers-reduced-motion:reduce)').matches)return;

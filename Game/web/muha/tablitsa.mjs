@@ -39,7 +39,7 @@ async function loadTop(mine){
     const f=encodeURIComponent(topFilter()),r=await api(`/collections/poedinki_muhi/records?perPage=10&sort=-raznost,sozdano&filter=${f}`);
     $('topList').replaceChildren(...r.items.map(it=>li(`${it.imya_pokaza||t('noName')} · ${it.ty} : ${it.muha} · ${it.raznost>0?'+':''}${it.raznost}`,it.id===mine?'me':'')));
     if(!r.items.length)$('topList').append(li(t('empty')))}
-  catch(e){$('topList').replaceChildren(li(t('topFail')+e.message))}}
+  catch(e){$('topList').replaceChildren();console.warn('таблица:',e.message)}}
 export function formaImeni(){
   $('topForm').onsubmit=async e=>{e.preventDefault();$('topSend').disabled=true;
     try{const j=await api('/muha/imya',{start:S.startId,imya:$('topName').value});$('topForm').hidden=true;

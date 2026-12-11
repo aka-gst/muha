@@ -182,11 +182,13 @@ function vybor(){
   if(S.den){S.sila='obuchennaya';S.uroven=null}
   for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.sila));
   const box=$('urovni'),u=urovniIgry(S.game),tek=uroven();box.hidden=(S.sila!=='obuchennaya'&&S.sila!=='moya')||S.den;
+  box.classList.remove('stepper');
   if(S.sila==='moya'){const v=moya(S.game),b=document.createElement('button');b.type='button';b.className='rostVhod';
     b.textContent=t('rostVhod',v?.partiy||0,v?.hist?.length?Math.round(v.hist.slice(-3).reduce((a,x)=>a+x[1],0)/Math.min(3,v.hist.length)):0);b.onclick=()=>{if(S.state!=='playing')otkryt(S.game)};box.replaceChildren(b);return}
-  box.replaceChildren(...u.map(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(x.k===tek.k));
-    b.innerHTML=`<b>${t('urKor',x.k)}</b><small>${t('urPodpis',x.partiy,x.median,x.polnaya)}</small>`;
-    b.onclick=()=>{if(S.state==='playing')return;S.uroven=x.k;setGame(S.game)};return b}))}
+  const i=u.findIndex(x=>x.k===tek.k),shag=d=>{const n=u[i+d];if(!n||S.state==='playing')return;S.uroven=n.k;setGame(S.game)};
+  const kn=(d,tx,aria)=>{const b=document.createElement('button');b.type='button';b.className='urShag';b.textContent=tx;b.setAttribute('aria-label',aria);b.disabled=!u[i+d];b.onclick=()=>shag(d);return b};
+  const mid=document.createElement('p');mid.className='urTek';mid.setAttribute('aria-live','polite');mid.innerHTML=`<b>${t('urKor',tek.k)}</b><small>${t('urPodpis',tek.partiy,tek.median,tek.polnaya)}</small>`;
+  box.classList.add('stepper');box.replaceChildren(kn(-1,'◀',t('urKor',u[i-1]?.k??tek.k)),mid,kn(1,'▶',t('urKor',u[i+1]?.k??tek.k)))}
 for(const b of silaBtns())b.onclick=()=>{
   if(S.state==='playing')return;
   if(S.den&&b.dataset.s!=='obuchennaya')vkladka(false,false);

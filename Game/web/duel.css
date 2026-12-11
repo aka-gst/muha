@@ -390,3 +390,34 @@ body.smotret .duelHead .score.you img{content:url(art/muha-avatar.png?v=2)}
 .rostMoment.vspyshka{animation:moment .7s cubic-bezier(.2,1.6,.4,1)}@keyframes moment{0%{transform:translate(-50%,0) scale(.4);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
 @media (max-aspect-ratio:1/1){.rostScena{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}.rostMoment{white-space:normal;width:86%}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.rostDoskaNiz{min-height:40px;padding:0 8px 4px}.rostSushch img{width:calc(26px + 10px*var(--svet))}}
+/* Старт 11.12 (Сергей: «картинки-фона вообще не видно»). Образец — Clash Royale / Brawl Stars: арт на весь первый экран, одна главная кнопка,
+   выбор мелко снизу; Refactoring UI — иерархия веса. Арт — фон всего .start, снизу тёмная вуаль под кнопки. */
+.start{grid-template-rows:minmax(0,1fr) auto auto auto auto auto;
+  background:linear-gradient(180deg,#07060d00 0%,#07060d00 22%,#07060da6 46%,#07060dee 62%,#07060d 80%),url(art/oblozhka-shapka.jpg?v=1) 50% 0/100% auto no-repeat #07060d}
+.start .vs,.start .vs[class]{background:none;border:0;border-radius:0;min-height:0;align-self:stretch;align-items:end;padding:0 1vw 4px}
+.start .vsmark{opacity:.92}
+.start .g .cards{grid-auto-rows:clamp(80px,14vh,140px)}
+.start .g .card{position:relative;height:100%;transform:none;filter:saturate(.75) brightness(.8);transition:filter .2s}
+.start .g .card[aria-selected="true"],.start .g .card:hover{filter:none;transform:none}
+.start .g .card .prev,.start .g .prev.arena{position:absolute;inset:0;margin:0;width:100%;max-width:none;height:100%;border:0;border-radius:0}
+.start .g .card>div:last-child{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;border:0;background:linear-gradient(#05050a00,#05050ae6 60%)}
+.start .g .card h3{font-size:clamp(13px,2vh,19px)}.start .g .card p{display:none}
+.start .f .fcard{min-height:44px}
+.start .rule{font-size:13px;color:var(--dust)}
+.start .play{min-height:clamp(60px,9vh,86px);font-size:clamp(26px,4.4vh,40px)}
+.start .top.net{display:none}
+.urovni.stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;width:calc((100% - 16px)/3);margin-left:auto;margin-top:4px;
+  border:1px solid #efff0055;border-radius:10px;background:#07060dcc}
+.urovni.stepper .urShag{min-height:44px;padding:0;border:0;background:none;color:#efff00;font:900 18px system-ui}.urovni.stepper .urShag:disabled{color:#4a4560}
+.urTek{margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.1}
+.urTek b{font:800 14px system-ui;color:#efff00}.urTek small{font:600 11px system-ui;color:var(--dust)}
+@media (max-aspect-ratio:1/1){
+  .start{background:linear-gradient(180deg,#07060d00 0%,#07060d00 20%,#07060dd0 40%,#07060d 52%),url(art/oblozhka-shapka-tel.jpg?v=1) 62% 0/auto 50vh no-repeat #07060d}
+  .start .vs,.start .vs[class]{padding:0}
+  .start .g .cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(58px,9vh,96px)}
+  .urovni.stepper{width:100%}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  .start .g .cards{grid-auto-rows:54px}.start .lbl{display:none}.start .play{min-height:56px;font-size:24px}#ruleText,.start .rule .about{display:none}
+  .urovni.stepper{margin-top:2px}.start .fcard{min-height:44px}}
+@media (min-aspect-ratio:1/1){.start .f{grid-template-columns:minmax(0,3fr) minmax(0,1fr);column-gap:8px}
+  .urovni.stepper{width:100%;margin:0;align-self:stretch}.start .f .urovni{align-self:stretch;margin-top:0}}
