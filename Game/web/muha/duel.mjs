@@ -3,18 +3,18 @@
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
 import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=7';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=22';
-import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=11';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=24';
+import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=13';import {moya,moyVes,otkryt,podklyuchit} from './rost.mjs?v=6';
 import {zapisat} from './lichnoe.mjs?v=3';
 import * as ramki from './ramki.mjs?v=6';
-import * as hody from './hody.mjs?v=3';
-import * as tab from './tablitsa.mjs?v=4';
-import * as povtor from './povtor.mjs?v=1';
+import * as hody from './hody.mjs?v=5';
+import * as tab from './tablitsa.mjs?v=6';
+import * as povtor from './povtor.mjs?v=3';
 const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=tab;
 
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
 const MATCH_MS=60000,BLOKI=['classic','pixel','glass','outline','faceted','neon','crt','chrome','candy','circuit'];
-const SILA_URL=['novorozhdennaya','obuchennaya'].includes(Q.get('sila'))?Q.get('sila'):null,UR_URL=/^[1-9]$/.test(Q.get('uroven')||'')?+Q.get('uroven'):null;
+const SILA_URL=['novorozhdennaya','obuchennaya','moya'].includes(Q.get('sila'))?Q.get('sila'):null,UR_URL=/^[1-9]$/.test(Q.get('uroven')||'')?+Q.get('uroven'):null;
 const S={seed:0,you:null,flyDone:false,sila:SILA_URL||'obuchennaya',game:Q.get('game')==='tetcolor'?'tetcolor':'lines',
   state:'idle',t0:0,fly:null,timer:0,moves:0,flyMs:[],token:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -58,7 +58,7 @@ async function start(){
   if(S.state==='playing')return;knopkiStarta(true);
   try{
     await loadMB();const ur=S.smotret?urovniIgry(S.game).at(-1):uroven(),obuch=S.smotret||S.sila==='obuchennaya',weights=obuch&&!ur.polnaya?await loadUroven(S.game,ur.k):null;
-    S.fly=newMBFly(S.game,{trained:obuch,weights});S.vZachet=!S.smotret&&S.sila==='obuchennaya'&&ur.polnaya;
+    const moyW=S.sila==='moya'&&!S.smotret?moyVes(S.game):null;S.fly=newMBFly(S.game,{trained:obuch,weights:moyW||weights});S.vZachet=!S.smotret&&S.sila==='obuchennaya'&&ur.polnaya;
     // «Смотреть» (обложка 08.12: «смотреть, как мухи воюют»): слева муха ур. 1, справа обученная, один расклад, ходов поровну
     if(S.smotret){const u1=urovniIgry(S.game)[0];S.lev={moves:0,flyMs:[],flyDone:false,flyFinal:null,k:u1.k,partiy:u1.partiy};S.flyL=newMBFly(S.game,{trained:true,weights:await loadUroven(S.game,u1.k)})}
     // с обученной мухой — зерно у сервера-судьи (таблица); поля перезагружаются на его зерне
@@ -170,18 +170,20 @@ $('drug').onclick=async()=>{
 // ── стартовый экран: муха, лестница, вызов, дуэль дня ──
 function silaBtns(){return [...document.querySelectorAll('.sila button')]}
 // Какая муха играет — подпись под её счётом в шапке (сила — на карточке старта).
-function flyLine(){$('flyLbl').textContent=S.sila==='obuchennaya'?t('flyLblO')+' · '+t('urKor',uroven().k):t('flyLblN')}
+function flyLine(){$('flyLbl').textContent=S.sila==='moya'?t('flyLblM',moya(S.game)?.partiy||0):S.sila==='obuchennaya'?t('flyLblO')+' · '+t('urKor',uroven().k):t('flyLblN')}
 // Выбор мухи (Сергей 27.11: «обученная доступна сразу с тремя режимами сложности-обученности»): новорождённая — тренировка,
 // обученная — уровни: та же муха после разного числа партий (mb-ui UROVNI); последний уровень — полное обучение, только он в зачёт.
 S.uroven=UR_URL;
 const uroven=()=>{const u=urovniIgry(S.game);return u.find(x=>x.k===S.uroven)||u.at(-1)};
-const silaKey=()=>S.sila==='obuchennaya'?`obuchennaya:${uroven().k}`:'novorozhdennaya';
+const silaKey=()=>S.sila==='obuchennaya'?`obuchennaya:${uroven().k}`:S.sila==='moya'?'moya':'novorozhdennaya';
 // следующая ступень после победы: новорождённая → обученная ур.1; ур.k → ур.k+1; на полной — нет
-function sleduyushiy(){const u=urovniIgry(S.game);if(S.sila!=='obuchennaya')return u[0];const i=u.indexOf(uroven());return u[i+1]||null}
+function sleduyushiy(){const u=urovniIgry(S.game);if(S.sila==='moya')return null;if(S.sila!=='obuchennaya')return u[0];const i=u.indexOf(uroven());return u[i+1]||null}
 function vybor(){
   if(S.den){S.sila='obuchennaya';S.uroven=null}
   for(const x of silaBtns())x.setAttribute('aria-checked',String(x.dataset.s===S.sila));
-  const box=$('urovni'),u=urovniIgry(S.game),tek=uroven();box.hidden=S.sila!=='obuchennaya'||S.den;
+  const box=$('urovni'),u=urovniIgry(S.game),tek=uroven();box.hidden=(S.sila!=='obuchennaya'&&S.sila!=='moya')||S.den;
+  if(S.sila==='moya'){const v=moya(S.game),b=document.createElement('button');b.type='button';b.className='rostVhod';
+    b.textContent=t('rostVhod',v?.partiy||0,v?.hist?.length?Math.round(v.hist.slice(-3).reduce((a,x)=>a+x[1],0)/Math.min(3,v.hist.length)):0);b.onclick=()=>{if(S.state!=='playing')otkryt(S.game)};box.replaceChildren(b);return}
   box.replaceChildren(...u.map(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(x.k===tek.k));
     b.innerHTML=`<b>${t('urKor',x.k)}</b><small>${t('urPodpis',x.partiy,x.median,x.polnaya)}</small>`;
     b.onclick=()=>{if(S.state==='playing')return;S.uroven=x.k;setGame(S.game)};return b}))}
@@ -208,7 +210,7 @@ function rezhimArena(kto){kto=kto===true?'arena':kto||null;S.arena=kto;const v=$
   else{v.pause();$('play').textContent=t('play')}}
 $('gArena').onclick=()=>{if(S.state!=='playing')rezhimArena('arena')};$('gPulse').onclick=()=>{if(S.state!=='playing')rezhimArena('pulse')};
 $('gLines').onclick=()=>{rezhimArena(null);setGame('lines')};$('gTet').onclick=()=>{rezhimArena(null);setGame('tetcolor')};
-$('play').onclick=()=>{const d=VNESH[S.arena];if(d){track(d.sobytie,{});location.href=d.href}else{S.smotret=false;start()}};
+$('play').onclick=()=>{const d=VNESH[S.arena];if(d){track(d.sobytie,{});location.href=d.href}else{S.smotret=false;if(S.sila==='moya'&&!moya(S.game)?.partiy)otkryt(S.game);else start()}};
 $('smotret').onclick=()=>{if(S.state==='playing')return;S.smotret=true;track('muha-smotret',{igra:S.game});start()};
 $('go').onclick=()=>S.state==='playing'?(confirm(t('confirmGiveUp'))&&(S.you=S.you||{score:scores().you,log:null},finish('quit'))):start();
 $('home').onclick=e=>{if(S.state==='playing'&&!confirm(t('confirmLeave')))e.preventDefault()};
@@ -222,6 +224,7 @@ for(const b of $('pad').querySelectorAll('button'))b.onclick=()=>{
   const h=hookOf($('fYou'));if(!h||S.state!=='playing')return;const k=b.dataset.k;
   if(k==='left')h.move(-1);else if(k==='right')h.move(1);else if(k==='cycle')h.cycle();else h.hardDrop()};
 
+podklyuchit({naBoy:g=>{S.sila='moya';S.smotret=false;setGame(g);start()},naZakrytie:()=>setGame(S.game)});
 ramki.pryatatKnopki();tab.formaImeni();morgat();setLang(lang());
 addEventListener('resize',()=>{fitSoon();showPad();silaTexts(S.game)});setGame(S.game);setTimeout(fitFly,0);
 window.__duel={state:()=>({...S,fly:!!S.fly,...scores()}),start,setGame,setSila:s=>silaBtns().find(b=>b.dataset.s===s)?.click()};

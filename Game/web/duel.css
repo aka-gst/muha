@@ -348,3 +348,29 @@ body[data-rezhim="arena"] .start .top{display:none}
 .rule .smotret:hover{background:#ff2bd62a;color:#fff}
 body.smotret .pad{visibility:hidden}
 body.smotret .duelHead .score.you img{content:url(art/muha-avatar.png?v=2)}
+/* «Вырасти свою муху» (11.12): третья карточка силы и экран роста поверх старта */
+.start .f .sila{grid-template-columns:repeat(3,minmax(0,1fr))}
+.urovni .rostVhod{grid-column:1/-1;min-height:44px;border:1px solid #ff6b8a88;border-radius:10px;background:linear-gradient(#2a0f1c,#12060c);color:#ffd0db;font:800 14px/1.15 system-ui;padding:4px 10px}
+.urovni .rostVhod:hover{background:#ff2bd62a;color:#fff}
+.rost{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:8px;padding:10px clamp(10px,3vw,40px) 14px;
+  background:radial-gradient(120% 80% at 70% 10%,#2a0a2a 0%,#07060d 60%);color:var(--ink)}
+.rost[hidden]{display:none}body.rostOtkryt{overflow:hidden}
+.rostVerh{display:flex;align-items:center;gap:12px;min-height:44px}.rostVerh .nav{min-height:44px;width:auto;padding:0 14px}
+.rostVerh h2{margin:0;font:900 clamp(18px,3vw,30px)/1.1 system-ui;background:linear-gradient(90deg,#42ffb0,#ff6b8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rostGraf{position:relative;min-height:0;border:1px solid #ff6b8a44;border-radius:14px;background:#0b0912cc;box-shadow:inset 0 0 40px -20px #ff2bd6}
+.rostGraf canvas{position:absolute;inset:0;display:block}
+.rostVeha{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;padding:10px 18px;border:2px solid #42ffb0;border-radius:12px;background:#07060de6;
+  color:#42ffb0;font:900 clamp(18px,3.2vw,34px)/1.1 system-ui;text-align:center;text-shadow:0 0 14px #42ffb0;box-shadow:0 0 30px -6px #42ffb0;white-space:nowrap}
+.rostVeha.vspyshka{animation:veha .9s cubic-bezier(.2,1.6,.4,1)}@keyframes veha{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.rostStat{margin:0;font:800 clamp(16px,2.4vw,24px)/1.2 system-ui;color:#ffb3c6;font-variant-numeric:tabular-nums}
+.rostPodskaz{margin:0;min-height:1.3em;font:600 clamp(13px,1.6vw,16px)/1.3 system-ui;color:var(--dust)}
+.rostKnopki{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) auto;gap:10px}
+.rostKnopki button{min-height:52px;border-radius:12px}.rostKnopki .play{font-size:clamp(17px,2.4vw,24px)}
+.rostKnopki .rostBoy{border:1px solid #42ffb088;background:linear-gradient(#0d2a1f,#06110c);color:#b9ffe2;font:800 clamp(13px,1.8vw,18px) system-ui}
+.rostKnopki .rostZanovo{border:1px solid var(--line);background:#0b0912;color:var(--dust);font:700 13px system-ui;padding:0 14px}
+.rostKnopki button:disabled{opacity:.4;cursor:default}
+@media (max-aspect-ratio:1/1){.start .f .sila{gap:6px}.start .f .sila .fcard .ic{display:none}.start .f .sila .fcard{padding:4px 6px;justify-content:center;text-align:center}.start .f .sila .fcard h3{font-size:clamp(10px,2.9vw,13px);letter-spacing:-.01em}
+  .rostKnopki{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rostKnopki .play{grid-column:1/-1}.rostVeha{white-space:normal;width:84%}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.rost{gap:5px;padding:6px 12px 8px}.rostKnopki button{min-height:44px}.rostPodskaz{display:none}}
+@media (min-aspect-ratio:1/1) and (max-width:1100px){.start .f .sila{gap:6px}.start .f .sila .fcard .ic{display:none}.start .f .sila .fcard{padding:4px 8px;justify-content:center;text-align:center}
+  .start .f .sila .fcard h3{font-size:clamp(11px,1.5vw,15px);white-space:nowrap}}

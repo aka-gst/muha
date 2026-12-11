@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=57">
+<link rel="stylesheet" href="duel.css?v=60">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=42"></script>
+<script type="module" src="muha/duel.mjs?v=44"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -58,6 +58,7 @@
   <div class="grp f"><p class="lbl" data-t="lblFly">Какая муха</p>
     <div class="cards sila" role="radiogroup" data-t-aria="lblFly">
       <button type="button" class="card fcard" role="radio" data-s="novorozhdennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-novorozhdennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span data-t="newborn">Новорождённая</span></h3><p class="silaP" data-k="novorozhdennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></button>
+      <button type="button" class="card fcard moyaK" role="radio" data-s="moya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-novorozhdennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span data-t="moya">Твоя</span></h3><p class="silaP" data-k="moya"></p></div></button>
       <button type="button" class="card fcard" role="radio" data-s="obuchennaya" aria-checked="false"><div class="ic" aria-hidden="true"><img src="art/muha-obuchennaya.png?v=1" alt="" width="128" height="128"></div><div><h3><span data-t="trained">Обученная</span></h3><p class="silaP" data-k="obuchennaya"></p><div class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></button>
     </div>
     <!-- уровни обученной: та же муха после меньшего числа партий (Сергей 27.11) -->
@@ -86,6 +87,13 @@
     <!-- мысль мухи — одна строка крупно под её полем -->
     <p class="podpis" id="think"></p><p class="note" id="note"></p></section>
 </main>
+<!-- «Вырасти свою муху» (11.12): муха учится на глазах, график очков поединка по партиям, вехи — уровни других мух (muha/rost.mjs) -->
+<section class="rost" id="rost" hidden aria-labelledby="rostZag">
+  <div class="rostVerh"><button type="button" class="nav" id="rostNazad" data-t="rostNazad">← назад</button><h2 id="rostZag">Твоя муха</h2></div>
+  <div class="rostGraf"><canvas id="rostCanvas" aria-hidden="true"></canvas><p class="rostVeha" id="rostVeha" role="status" hidden></p></div>
+  <p class="rostStat" id="rostStat"></p><p class="rostPodskaz" id="rostPodskaz"></p>
+  <div class="rostKnopki"><button type="button" class="play" id="rostPusk" data-t="rostPusk">▶ РАСТИТЬ</button><button type="button" class="rostBoy" id="rostBoy" data-t="rostBoy">⚔ СРАЗИТЬСЯ С НЕЙ</button><button type="button" class="rostZanovo" id="rostZanovo" data-t="rostZanovo">↺ заново</button></div>
+</section>
 <dialog id="end"><div class="itogL"><div class="itogScore" aria-hidden="true"><span class="y"><small data-t="you">ты</small><b id="itY">0</b></span><i>:</i><span class="f"><small data-t="fly">муха</small><b id="itF">0</b></span></div>
   <h2 id="verdict"></h2><p id="nehvat"></p><p id="detail"></p></div>
   <!-- Таблица поединка: облако игр, сервер-судья. В таблицу — только победа над мухой; порядок по разнице «ты − муха». -->
