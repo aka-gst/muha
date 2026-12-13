@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="image_src" href="art/og-muha.png">
 <link rel="icon" href="art/ball-core-green.png">
-<link rel="stylesheet" href="duel.css?v=66">
+<link rel="stylesheet" href="duel.css?v=68">
 <!-- Счётчик сайта (п.30): начало поединка с номером попытки, итог числами, запись в топ — без имени. ?test — не считаем. -->
 <script>if(!new URLSearchParams(location.search).has('test'))document.write('<script defer src="/pulse/script.js" data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"><\/script>')</script>
-<script type="module" src="muha/duel.mjs?v=46"></script>
+<script type="module" src="muha/duel.mjs?v=47"></script>
 </head>
 <body data-game="lines">
 <!-- Поединок на настоящих играх Сергея: оба поля — его страницы /lines/ и /tetcolor/ во фреймах (его код, визуал, темп).
@@ -51,7 +51,7 @@
   <div class="grp g"><p class="lbl" data-t="lblGame">Игра</p>
     <div class="cards" role="tablist" data-t-aria="lblGame">
       <button type="button" class="card" role="tab" id="gLines" aria-selected="true"><div class="prev arena" aria-hidden="true"><img src="art/lines-kadr.jpg?v=1" alt="" width="800" height="450"></div><div><h3 data-t="lines">Неон Линии</h3><p data-t="linesSub">Собери пять конфет в ряд</p></div></button>
-      <button type="button" class="card" role="tab" id="gTet" aria-selected="false"><div class="prev arena" aria-hidden="true"><img src="art/tet-kadr.jpg?v=2" alt="" width="800" height="450"></div><div><h3 data-t="tetcolor">Тетколор</h3><p data-t="tetSub">Три цвета в линию — сгорают</p></div></button>
+      <button type="button" class="card" role="tab" id="gTet" aria-selected="false"><div class="prev arena" aria-hidden="true"><img src="art/tet-kadr.jpg?v=3" alt="" width="800" height="450"></div><div><h3 data-t="tetcolor">Тетколор</h3><p data-t="tetSub">Три цвета в линию — сгорают</p></div></button>
       <button type="button" class="card" role="tab" id="gArena" aria-selected="false"><div class="prev arena" aria-hidden="true"><img src="art/arena-kadr.jpg?v=2" alt="" width="800" height="455"></div><div><h3 data-t="arena">Арена мух</h3><p data-t="arenaSub">мухи-пилоты в бою</p></div></button>
       <button type="button" class="card" role="tab" id="gPulse" aria-selected="false"><div class="prev arena pulse" aria-hidden="true"><img src="art/pulse-kadr.jpg?v=1" alt="" width="800" height="450"></div><div><h3 data-t="pulse">Pulse Arena</h3><p data-t="pulseSub">боты-мухи в перестрелке</p></div></button>
     </div></div>
@@ -92,7 +92,7 @@
   <div class="rostVerh"><button type="button" class="nav" id="rostNazad" data-t="rostNazad">← назад</button><h2 id="rostZag">Твоя муха</h2></div>
   <div class="rostScena"><div class="rostDoska"><div class="rostDoskaPole"><canvas id="rostDoskaCv" aria-hidden="true"></canvas><p class="rostMoment" id="rostMoment" role="status" hidden></p></div>
     <div class="rostDoskaNiz"><p class="rostDoskaZag" id="rostDoskaZag"></p></div></div>
-  <div class="rostPravo"><div class="rostSushch" id="rostSushch"><img id="rostSushchImg" alt="" width="256" height="256"><span id="rostSushchIm"></span></div>
+  <div class="rostPravo"><div class="rostSushch" id="rostSushch"><img id="rostSushchImg" alt="" width="256" height="256"><span id="rostSushchIm"></span><div class="rostCel" id="rostCel"><img id="rostCelSled" alt="" width="48" height="48"><div class="rostCelPol"><i id="rostCelI"></i></div><span id="rostCelTx"></span></div></div>
   <div class="rostGraf"><canvas id="rostCanvas" aria-hidden="true"></canvas><p class="rostVeha" id="rostVeha" role="status" hidden></p></div></div></div>
   <p class="rostStat" id="rostStat"></p><p class="rostPodskaz" id="rostPodskaz"></p>
   <div class="rostKnopki"><button type="button" class="play" id="rostPusk" data-t="rostPusk">▶ РАСТИТЬ</button><button type="button" class="rostBoy" id="rostBoy" data-t="rostBoy">⚔ СРАЗИТЬСЯ С НЕЙ</button><button type="button" class="rostZanovo" id="rostZanovo" data-t="rostZanovo">↺ заново</button></div>

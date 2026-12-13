@@ -2,7 +2,7 @@
 // Образцы: Creatures (1996) — живой мозг, который растишь сам и к которому возвращаешься; MarI/O — рост виден кривой, а не словами.
 // Муха учится в фоне (rost-worker.js), график — очки поединка за минуту по партиям, линии — уровни других мух (mb-ui urovniIgry).
 // Хранение только в этом браузере: localStorage 'muha-moya:<игра>' = {partiy, w(base64), hist:[[партия, сила]], vehi:[k]}.
-import {wToB64,wFromB64} from './mb-fly.mjs?v=2';import {loadMB,urovniIgry,gameKey} from './mb-ui.mjs?v=8';import {t} from './i18n.mjs?v=26';import {track} from './tablitsa.mjs?v=6';import {doskaRosta} from './povtor.mjs?v=4';import {FLY_MOVES} from './duel-core.mjs';
+import {wToB64,wFromB64} from './mb-fly.mjs?v=2';import {loadMB,urovniIgry,gameKey} from './mb-ui.mjs?v=8';import {t} from './i18n.mjs?v=28';import {track} from './tablitsa.mjs?v=6';import {doskaRosta} from './povtor.mjs?v=4';import {FLY_MOVES} from './duel-core.mjs';
 // Лестница — средние очки уровней на ТЕХ ЖЕ 6 раскладах, что меряет воркер (tools/rost-lestnica.mjs, 11.12); partiy — сколько учились уровни.
 const LESTNICA={lines:[{k:1,s:91.7,partiy:100},{k:2,s:222.5,partiy:300},{k:3,s:226.7,partiy:700,polnaya:true}],tetcolor:[{k:1,s:921.3,partiy:1},{k:2,s:1177,partiy:500,polnaya:true}]};
 const $=id=>document.getElementById(id),KEY=g=>`muha-moya:${gameKey(g)}`;
@@ -16,7 +16,14 @@ const STADII=[{im:'novorozhdennaya',k:'rostSt0'},{im:'avatar',k:'rostSt1'},{im:'
 const ART=n=>new URL(`../art/muha-${n}.png?v=${n==='avatar'?2:1}`,import.meta.url).href;
 function sushchestvo(){if(!R)return;const v=R.v,st=Math.min(2,v.vehi.length),el=$('rostSushch'),s=v.hist.length?smooth(v.hist):0;
   el.style.setProperty('--svet',Math.min(1,s/R.u.at(-1).s).toFixed(2));if(el.dataset.st!==String(st)){const bylo=el.dataset.st;el.dataset.st=st;
-    $('rostSushchImg').src=ART(STADII[st].im);$('rostSushchIm').textContent=t(STADII[st].k);if(bylo!==undefined){el.classList.remove('rost-pop');void el.offsetWidth;el.classList.add('rost-pop')}}}
+    $('rostSushchImg').src=ART(STADII[st].im);$('rostSushchIm').textContent=t(STADII[st].k);if(bylo!==undefined){el.classList.remove('rost-pop');void el.offsetWidth;el.classList.add('rost-pop')}}cel(st,s)}
+// Близкая видимая цель (Pokémon: шаги до вылупления; Тамагочи): полоса до следующей стадии и её силуэт. Число партий не обещаем — одна партия скачет 0…300, оценка врала в разы.
+function cel(st,s){const el=$('rostSushch'),u=R.u,dalshe=u[Math.min(st,u.length-1)],posled=st>=u.length-1&&R.v.vehi.length>=u.length;
+  if(posled){el.style.setProperty('--p',1);$('rostCelI').style.width='100%';$('rostCelTx').textContent=t('rostCelVse');$('rostCelSled').hidden=true;return}
+  const ot=st&&u[st-1]?u[st-1].s:0,p=Math.max(0,Math.min(1,(s-ot)/Math.max(1,dalshe.s-ot))),n=0;
+  const sl=STADII[Math.min(2,st+1)],im=st<2?t(sl.k):(dalshe.polnaya?t('rostLiniyaPoln'):t('urKor',dalshe.k));
+  el.style.setProperty('--p',p.toFixed(2));$('rostCelI').style.width=Math.round(p*100)+'%';$('rostCelTx').textContent=t('rostCel',im,Math.round(p*100),n>0&&n<500?n:0);
+  const ci=$('rostCelSled');ci.hidden=false;ci.src=ART(sl.im);ci.dataset.st=Math.min(2,st+1)}
 // Живая доска: воркер после партии присылает партию-показ (минута поединка без учёбы), крутим её ×6; каждая 10-я — в темпе поединка.
 const SKOR=6;
 function prosiPokaz(){if(R?.idyot&&W&&!R.anim)W.postMessage({cmd:'pokaz'})}

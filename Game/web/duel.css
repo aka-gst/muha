@@ -429,3 +429,17 @@ body.smotret .duelHead .score.you img{content:url(art/muha-avatar.png?v=2)}
 @media (max-aspect-ratio:1/1){.rostScena{grid-template-rows:minmax(0,1.45fr) minmax(0,1fr)}.rostPravo{grid-template-rows:none;grid-template-columns:auto minmax(0,1fr)}
   .rostPravo .rostSushch{--baza:clamp(90px,15vh,140px);min-height:0}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.rostPravo{grid-template-rows:none;grid-template-columns:auto minmax(0,1fr)}.rostPravo .rostSushch{--baza:clamp(70px,22vh,110px);min-height:0}}
+/* Цель стадии 13.12: полоса до следующей стадии, силуэт следующей, яйцо качается сильнее ближе к вылуплению */
+.rostSushch{--p:0}
+.rostCel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;row-gap:3px;width:clamp(120px,var(--baza,160px),280px);white-space:normal;text-align:center}
+.rostCel #rostCelSled{width:32px;height:32px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 1.5px #ffffffaa)!important;opacity:.8}
+.rostCel span{grid-column:1/-1}
+.rostCel img[hidden]{display:none}
+.rostCelPol{height:10px;border-radius:6px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22;overflow:hidden}
+.rostCelPol i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff6b8a,#ffd36b,#42ffb0);transition:width .8s}
+.rostCel span{font:700 clamp(11px,1.5vh,14px)/1.2 system-ui;color:#c9c3dd}
+.rostSushch[data-st="0"] img#rostSushchImg{filter:grayscale(.4) brightness(.9) drop-shadow(0 0 calc(4px + 18px*var(--p)) #ffd36b);transform-origin:50% 90%;animation:rostKach calc(3s - 2.2s*var(--p)) ease-in-out infinite}
+@keyframes rostKach{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-7deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+.rostPravo .rostSushch[data-st="0"] img#rostSushchImg{width:calc(var(--baza)*.8)}
+@media (max-aspect-ratio:1/1),(min-aspect-ratio:1/1) and (max-height:520px){.rostCel #rostCelSled{width:24px;height:24px}}
+@media (prefers-reduced-motion:reduce){.rostSushch[data-st="0"] img#rostSushchImg{animation:none}}
