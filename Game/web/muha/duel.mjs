@@ -3,13 +3,13 @@
 // Здесь — партия (старт, минута, итог) и стартовый экран; рамки полей — ramki.mjs, руки мухи — hody.mjs,
 // облако и таблица — tablitsa.mjs, наполнение стартового экрана — start.mjs, личное — lichnoe.mjs.
 import {loadMB,newMBFly,loadUroven,urovniIgry} from './mb-ui.mjs?v=8';
-import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=28';
+import {t,lang,setLang,frameEnglish} from './i18n.mjs?v=29';
 import {previews,silaTexts,startTop,morgat,moiItog} from './start.mjs?v=13';import {moya,moyVes,otkryt,podklyuchit} from './rost.mjs?v=11';
 import {zapisat} from './lichnoe.mjs?v=3';
 import * as ramki from './ramki.mjs?v=6';
 import * as hody from './hody.mjs?v=5';
 import * as tab from './tablitsa.mjs?v=6';
-import * as povtor from './povtor.mjs?v=4';
+import * as povtor from './povtor.mjs?v=5';
 const {fitFly,fitSoon,podpravit}=ramki,{api,igraKey,segodnya,topFilter,track}=tab;
 
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),QUIET=Q.has('quiet')||Q.has('test');
@@ -133,10 +133,20 @@ const verdict=(y,f)=>y>f?t('youWin',y-f):f>y?t('flyWins',f-y):t('draw');
 function itog(y,f){
   $('itY').textContent=y;$('itF').textContent=f;$('verdict').textContent=verdict(y,f);
   let s=S.sdalsya||f>y?'':f===y?t('nichyaHint'):S.lich?.rekord?t('noviyRekord',y-f):S.lich?.streak>1?t('seriya',S.lich.streak):'';
+  if(f>y&&!S.sdalsya&&!S.smotret)s=razbor(y,f)||s;
   if(f>y&&S.lich?.rekord)s=t('noviyRekord',y-f);
   if(S.dalshe)s=t('dalshe',S.dalshe.k,S.dalshe.median);
   if(S.vyzov&&S.vyzov.ty!=null)s=t(y>S.vyzov.ty?'drugPobit':y===S.vyzov.ty?'drugRavno':'drugNe',y,S.vyzov.ty);
   $('nehvat').textContent=s}
+// Разбор поражения (Шелл, «Искусство геймдизайна», линза обратной связи): не «муха сильнее», а где проиграл —
+// «ты вёл до 41-й секунды» или «разрыв набежал на 20–30-й». Видно, что поправимо, — хочется ещё раз.
+function razbor(y,f){const r=povtor.ryad();if(r.length<5)return '';const sek=ms=>Math.min(60,Math.max(1,Math.round(ms/1000)));
+  const malo=f-y<=Math.max(10,f*0.15)?t('razborMalo',f-y)+' ':'';let vel=null,maxV=0;
+  for(const [ms,a,b] of r)if(a>b){vel=ms;maxV=Math.max(maxV,a-b)}
+  if(vel!=null&&maxV>0)return malo+t('razborVel',sek(vel),maxV);
+  let luch=null;for(let i=0;i<r.length;i++){let j=i;while(j+1<r.length&&r[j+1][0]-r[i][0]<=10000)j++;
+    const dy=r[j][1]-r[i][1],df=r[j][2]-r[i][2];if(df-dy>0&&(!luch||df-dy>luch.d))luch={d:df-dy,a:sek(r[i][0]),b:sek(r[j][0]),dy,df}}
+  return luch?malo+t('razborRyvok',luch.a,luch.b,luch.df,luch.dy):malo}
 // Окно итога закрыто любым путём (Закрыть, Esc) → новый расклад и рабочая ИГРАТЬ (раньше висело «ЖДУ…» навсегда — разбор Fable 27.11).
 // «Ещё раз» — реванш в одно нажатие: закрыть, новый расклад и сразу старт.
 let revansh=false;

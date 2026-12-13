@@ -2,7 +2,7 @@
 // Образцы: Creatures (1996) — живой мозг, который растишь сам и к которому возвращаешься; MarI/O — рост виден кривой, а не словами.
 // Муха учится в фоне (rost-worker.js), график — очки поединка за минуту по партиям, линии — уровни других мух (mb-ui urovniIgry).
 // Хранение только в этом браузере: localStorage 'muha-moya:<игра>' = {partiy, w(base64), hist:[[партия, сила]], vehi:[k]}.
-import {wToB64,wFromB64} from './mb-fly.mjs?v=2';import {loadMB,urovniIgry,gameKey} from './mb-ui.mjs?v=8';import {t} from './i18n.mjs?v=28';import {track} from './tablitsa.mjs?v=6';import {doskaRosta} from './povtor.mjs?v=4';import {FLY_MOVES} from './duel-core.mjs';
+import {wToB64,wFromB64} from './mb-fly.mjs?v=2';import {loadMB,urovniIgry,gameKey} from './mb-ui.mjs?v=8';import {t} from './i18n.mjs?v=29';import {track} from './tablitsa.mjs?v=6';import {doskaRosta} from './povtor.mjs?v=5';import {FLY_MOVES} from './duel-core.mjs';
 // Лестница — средние очки уровней на ТЕХ ЖЕ 6 раскладах, что меряет воркер (tools/rost-lestnica.mjs, 11.12); partiy — сколько учились уровни.
 const LESTNICA={lines:[{k:1,s:91.7,partiy:100},{k:2,s:222.5,partiy:300},{k:3,s:226.7,partiy:700,polnaya:true}],tetcolor:[{k:1,s:921.3,partiy:1},{k:2,s:1177,partiy:500,polnaya:true}]};
 const $=id=>document.getElementById(id),KEY=g=>`muha-moya:${gameKey(g)}`;

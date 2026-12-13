@@ -1,7 +1,7 @@
 // Повтор «как она тебя обыграла» (разбор Fable 27.11, «Добавить»): во время партии каждые 200 мс — снимок обеих досок
 // из крючков его игр (только когда что-то изменилось). После партии — та же минута на холсте 1080×1080 за ~10 с (×6):
 // слева твоя доска, справа доска мухи, сверху счёт. Холст — и ролик (MediaRecorder, webm), и картинка итога (png) для шаринга.
-import {t} from './i18n.mjs?v=28';
+import {t} from './i18n.mjs?v=29';
 const LINES_KONF=['red','yellow','green','blue','violet','pink','orange','wild','bomb','stone'];
 const TET=['#ff2bd6','#efff00','#00ff85','#00d9ff','#9b5cff'];
 const SIDE=1080,SKOROST=6;
@@ -15,6 +15,7 @@ export function snimok(you,fly,sy,sf){
   if(!you?.board||!fly?.board)return;const key=JSON.stringify([you.board,fly.board,sy,sf]);if(key===posl)return;posl=key;
   kadry.push({ms:performance.now()-t0,you:you.board.map(r=>r.slice()),fly:fly.board.map(r=>r.slice()),sy,sf})}
 export const estPovtor=()=>kadry.length>1;
+export const ryad=()=>kadry.map(k=>[k.ms,k.sy,k.sf]); // счёт обоих по времени — для разбора поражения
 
 function doska(ctx,board,x,y,w,h){
   const R=board.length,C=board[0].length,cell=Math.min(w/C,h/R),ox=x+(w-cell*C)/2,oy=y+(h-cell*R)/2;
