@@ -25,4 +25,4 @@ http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),p=decodeURICom
   if(p.startsWith('/muha/'))return file(res,path.join(ROOT,'web'),p.slice(5));
   if(p.startsWith('/tetcolor/'))return proxy(req,res,p.slice(9)+u.search);
   return proxy(req,res,p+u.search);   // /_next/…, /favicon.svg и прочее Тетколора
-}).listen(PORT,'127.0.0.1',()=>console.log(`СТЕНД http://127.0.0.1:${PORT}/muha/duel.html`));
+}).listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log(`СТЕНД http://${process.env.HOST||'127.0.0.1'}:${PORT}/muha/`)); // HOST=0.0.0.0 — для телефона и фермы в домашней сети

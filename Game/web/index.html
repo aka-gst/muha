@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Муха против тебя</title>
-<!-- Нет его игр рядом (/lines/ → 404, сборка для друга) — старая арена на копиях игр. На сайте /lines/ есть, перехода нет. -->
-<script>fetch("/lines/",{method:"HEAD",cache:"no-store"}).then(function(r){if(r.status===404)location.replace("arena.html"+location.search)}).catch(function(){})</script>
+<!-- Поединку нужны его игры рядом (/lines/, /tetcolor/). Нет их на этом адресе (ферма, раздача папки) — переходим на стенд того же
+     компьютера (:4420, node tools/stend-poedinka.mjs). Стенда нет — остаёмся здесь: последняя версия, «Твоя муха» работает и без игр.
+     В старую арену (arena.html) больше не уводим — Сергей 15.12: «муха открывает это, а не последнюю версию». -->
+<script>(function(){if(location.port==="4420")return;fetch("/lines/",{method:"HEAD",cache:"no-store"}).then(function(r){if(r.status!==404)return;
+var st=location.protocol+"//"+location.hostname+":4420/muha/";fetch(st,{method:"HEAD",mode:"no-cors",cache:"no-store"}).then(function(){location.replace(st+location.search+location.hash)}).catch(function(){})}).catch(function(){})})()</script>
 <meta name="description" content="Настоящие игры Сергея: слева играешь ты, справа — грибовидное тело мухи из коннектома MaleCNS.">
 <meta name="theme-color" content="#000000">
 <!-- Превью ссылки (вызов друга, разбор Fable 27.11): картинка стартовой сцены; image_src — чтобы сборщик сайта взял файл -->
